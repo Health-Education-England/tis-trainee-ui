@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { dequal } from "dequal";
 import { CctChange, CctProgrammeDetails } from "../../../models/CctTypes";
 import {
   cctChangeIndexFromPointer,
@@ -7,7 +8,6 @@ import {
   toCctChangeDtos
 } from "../../../utilities/CctUtilities";
 import { CCT_PAGE_NAMES, CCT_PAGES } from "../../../utilities/CctConstants";
-import { isDeepEqual } from "../../../utilities/ObjectUtilities";
 import { useCctCalculation } from "../../../utilities/hooks/useCctCalculation";
 import { useCctSpecialties } from "../../../utilities/hooks/useCctSpecialties";
 import history from "../../navigation/history";
@@ -65,8 +65,8 @@ export function CctForm() {
   };
   const hasUnsavedChanges =
     isSubFormDirty ||
-    !isDeepEqual(programmeDetails, openedRef.current.programmeDetails) ||
-    !isDeepEqual(
+    !dequal(programmeDetails, openedRef.current.programmeDetails) ||
+    !dequal(
       toCctChangeDtos(changes),
       toCctChangeDtos(openedRef.current.changes)
     );
