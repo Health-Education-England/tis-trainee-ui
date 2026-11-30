@@ -42,4 +42,21 @@ describe("Loading", () => {
     expect(output?.parentElement).toHaveClass("nhsuk-body");
     expect(container.querySelector('[data-cy="loading"]')).not.toBeNull();
   });
+
+  it("holds the text back for at least 300ms even with no delay", () => {
+    const { container } = render(<Loading text="Calculating…" />);
+    const output = container.querySelector("output");
+    expect(output?.textContent).toBe("");
+
+    act(() => {
+      jest.advanceTimersByTime(299);
+    });
+    expect(output?.textContent).toBe("");
+
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(container.querySelector("output")).toBe(output);
+    expect(output?.textContent).toBe("Calculating…");
+  });
 });

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import ReactLoading, { LoadingType } from "react-loading";
 
+const MIN_TEXT_DELAY = 300;
+
 type LoadingProps = Readonly<{
   color?: string;
   height?: any;
@@ -21,13 +23,14 @@ export default function Loading({
   text
 }: LoadingProps) {
   const loadingType: LoadingType = type;
-  const [isShown, setIsShown] = useState(delay === 0);
+  const effectiveDelay = text ? Math.max(delay, MIN_TEXT_DELAY) : delay;
+  const [isShown, setIsShown] = useState(effectiveDelay === 0);
 
   useEffect(() => {
-    if (delay === 0) return;
-    const timer = setTimeout(() => setIsShown(true), delay);
+    if (effectiveDelay === 0) return;
+    const timer = setTimeout(() => setIsShown(true), effectiveDelay);
     return () => clearTimeout(timer);
-  }, [delay]);
+  }, [effectiveDelay]);
 
   if (!isShown && !text) return null;
 
