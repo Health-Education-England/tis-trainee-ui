@@ -42,6 +42,11 @@ export const Checkboxes: React.FC<CheckboxesProps> = ({
         fieldError ? " nhsuk-form-group--error" : ""
       }`}
     >
+      {fieldError && (
+        <span id={errorId} className="nhsuk-error-message">
+          <span className="nhsuk-u-visually-hidden">Error:</span> {fieldError}
+        </span>
+      )}
       <div className="nhsuk-checkboxes">
         <div className="nhsuk-checkboxes__item">
           <input
@@ -76,12 +81,6 @@ export const Checkboxes: React.FC<CheckboxesProps> = ({
           >
             {label}
           </label>
-          {fieldError && (
-            <span id={errorId} className="nhsuk-error-message">
-              <span className="nhsuk-u-visually-hidden">Error:</span>{" "}
-              {fieldError}
-            </span>
-          )}
         </div>
 
         {conditional && checked && (

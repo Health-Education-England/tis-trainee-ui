@@ -16,6 +16,7 @@ import {
 } from "../../../utilities/CctConstants";
 import {
   deriveCctAdjustedLengthMonths,
+  findCctEighteenMonthFinalGrade,
   formatCctDate,
   isOpenLtftChange,
   mapFormDataToProgrammeDetails,
@@ -97,6 +98,25 @@ export const cctProgrammeDetailsValidationSchema = yup.object({
 });
 
 export const cctGradeProgressionValidationSchema = yup.object({
+  hasEighteenMonthFinalYear: yup
+    .mixed()
+    .nullable()
+    .test(
+      "eighteen-month-final-year",
+      "",
+      messageTest((value, formData) => {
+        const { startGrade, lengthMonths, skippedGrade } =
+          mapFormDataToProgrammeDetails(formData);
+        return value &&
+          !findCctEighteenMonthFinalGrade(
+            startGrade,
+            lengthMonths,
+            skippedGrade
+          )
+          ? "Untick the 18-month final year to continue."
+          : null;
+      })
+    ),
   eighteenMonthFinalGradeNotes: requiredText(
     "Please enter a reason for the 18-month final year."
   ),
