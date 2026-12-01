@@ -3,6 +3,7 @@ import {
   Button,
   Card,
   ErrorMessage,
+  InsetText,
   SummaryList,
   Table
 } from "nhsuk-react-components";
@@ -34,6 +35,17 @@ import { cctGradeProgressionValidationSchema } from "./cctValidationSchema";
 
 const CCT_GRADE_PROGRESSION_HINT =
   "These change how your grades progress, not your total training time.";
+
+const findEighteenMonthUnavailableReason = (
+  lengthMonths: number,
+  skippedGrade: string | null
+) => {
+  if (lengthMonths % 12 !== 6)
+    return "An 18-month final year needs a programme length of whole years plus 6 months.";
+  return skippedGrade
+    ? `An 18-month final year isn't possible with ${skippedGrade} skipped. It would go past the highest grade.`
+    : "An 18-month final year isn't possible here. It would go past the highest grade.";
+};
 
 type CctGradeProgressionSectionProps = {
   programmeDetails: CctProgrammeDetails;
@@ -167,12 +179,16 @@ function CctGradeProgressionFormBody({
       formData.skippedGrade
     )
   };
-  const eighteenMonthFinalGrade =
-    findCctEighteenMonthFinalGrade(
-      programmeDetails.startGrade,
-      programmeDetails.lengthMonths,
-      formData.skippedGrade as string | null
-    ) ?? programmeDetails.eighteenMonthFinalGrade;
+  const { skippedGrade } = mapFormDataToProgrammeDetails(formData);
+  const eighteenMonthFinalGrade = findCctEighteenMonthFinalGrade(
+    programmeDetails.startGrade,
+    programmeDetails.lengthMonths,
+    skippedGrade
+  );
+  const showEighteenMonthCheckbox =
+    !!eighteenMonthFinalGrade ||
+    !!programmeDetails.eighteenMonthFinalGrade ||
+    !!formData.hasEighteenMonthFinalYear;
   const [eighteenMonthCheckbox, eighteenMonthNotes, ...skippedGradeFields] =
     cctGradeProgressionFields;
   const eighteenMonthNotesFields = isEighteenMonthDefault
@@ -204,7 +220,17 @@ function CctGradeProgressionFormBody({
           });
       }}
     >
-      {eighteenMonthFinalGrade && (
+      {!eighteenMonthFinalGrade && !!formData.hasEighteenMonthFinalYear && (
+        <InsetText data-cy="cct-eighteen-month-unavailable">
+          <p>
+            {findEighteenMonthUnavailableReason(
+              programmeDetails.lengthMonths,
+              skippedGrade
+            )}
+          </p>
+        </InsetText>
+      )}
+      {showEighteenMonthCheckbox && (
         <CctFields
           fields={[eighteenMonthCheckbox]}
           options={options}

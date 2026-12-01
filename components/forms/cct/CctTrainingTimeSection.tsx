@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   ErrorMessage,
+  InsetText,
   SummaryList,
   Table
 } from "nhsuk-react-components";
@@ -123,6 +124,9 @@ export function CctTrainingTimeSection({
           <div key={kind.label} data-cy={`cct-${kind.label}-time`}>
             <h3 className="nhsuk-heading-s">{kind.title}</h3>
             <p>{kind.intro}</p>
+            <InsetText data-cy={`cct-${kind.label}-time-inset`}>
+              <p>{kind.inset}</p>
+            </InsetText>
             <CctTrainingTimeTable
               kind={kind}
               entries={entries}

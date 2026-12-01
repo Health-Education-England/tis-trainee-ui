@@ -1451,6 +1451,14 @@ describe("Cct training time and grade progression adjustments", () => {
     mountCct();
     saveProgrammeDetails();
     clickContinue();
+    cy.get('[data-cy="cct-accelerated-time-inset"]').should(
+      "contain.text",
+      'You can take off up to 12 months in total across all grades, but each grade must still last at least 1 month after any adjustments. To take a full 12 months off a single grade, use "Skip one grade year" in Grade progression adjustments (next page).'
+    );
+    cy.get('[data-cy="cct-additional-time-inset"]').should(
+      "contain.text",
+      "You can add time to as many grades as you need, up to 24 months in total."
+    );
     cy.get('[data-cy="cct-add-accelerated-time"]').click();
     cy.get('[data-cy="cct-training-time-form-submit"]').click();
     cy.get('[data-cy="errorSummary"]')
@@ -1584,7 +1592,8 @@ describe("Cct training time and grade progression adjustments", () => {
     mountCct();
     saveProgrammeDetails();
     clickContinue();
-    addTrainingTime("accelerated", "ST1", "12", "Prior learning");
+    addTrainingTime("accelerated", "ST1", "8", "Prior learning");
+    addTrainingTime("accelerated", "ST2", "4", "More prior learning");
 
     clickBack();
     cy.get('[data-cy="cct-edit-programme-details"]').click();
@@ -1851,6 +1860,96 @@ describe("Cct training time and grade progression adjustments", () => {
     cy.get('[data-cy="cct-grade-progression-form"]').should(
       "contain.text",
       "Please enter a reason for the 18-month final year."
+    );
+  });
+
+  it("blocks a default 18-month final year that a skipped grade pushes past the highest grade", () => {
+    mountCct();
+    selectOption(
+      "specialty",
+      "Intensive care with Acute internal medicine, and GIM"
+    );
+    cy.get('[data-cy="startDate-input"]').type("2023-08-02");
+    cy.get('[data-cy="cct-programme-details-submit"]').click();
+    cy.wait("@calculate")
+      .its("request.body.programmeDetails")
+      .should("deep.include", {
+        lengthMonths: 90,
+        startGrade: "ST3",
+        eighteenMonthFinalGrade: "ST9"
+      });
+    clickContinue(2);
+    cy.get('[data-cy="cct-edit-grade-progression"]').click();
+    cy.get('[data-cy="cct-eighteen-month-final-grade"]').should(
+      "contain.text",
+      "Final grade lasting 18 months: ST9"
+    );
+
+    cy.get('[data-cy="hasSkippedGrade-checkbox"]').check();
+    selectOption("skippedGrade", "ST4");
+    cy.get("#skippedGradeNotes").type("Core competencies");
+    cy.get('[data-cy="cct-eighteen-month-final-grade"]').should("not.exist");
+    cy.get('[data-cy="cct-grade-progression-form"]').should(
+      "not.contain.text",
+      "ST9"
+    );
+    cy.get('[data-cy="cct-eighteen-month-unavailable"]').should(
+      "contain.text",
+      "An 18-month final year isn't possible with ST4 skipped. It would go past the highest grade."
+    );
+
+    cy.get('[data-cy="cct-grade-progression-submit"]').click();
+    cy.get('[data-cy="errorSummary"]').should(
+      "contain.text",
+      "Untick the 18-month final year to continue."
+    );
+    cy.get('[data-cy="cct-grade-progression-form"]').should("exist");
+
+    cy.get('[data-cy="hasEighteenMonthFinalYear-checkbox"]').uncheck();
+    cy.get('[data-cy="cct-eighteen-month-unavailable"]').should("not.exist");
+    cy.get('[data-cy="cct-grade-progression-submit"]').click();
+    cy.wait("@calculate")
+      .its("request.body.programmeDetails")
+      .should("deep.include", {
+        eighteenMonthFinalGrade: null,
+        skippedGrade: "ST4"
+      });
+  });
+
+  it("explains a saved 18-month final year that the programme length no longer allows", () => {
+    mountCct();
+    selectOption("specialty", "Paediatrics");
+    cy.get('[data-cy="startDate-input"]').type("2023-08-02");
+    cy.get("#lengthMonths").clear();
+    cy.get("#lengthMonths").type("90");
+    cy.get("#lengthOverrideNotes").type("Agreed locally");
+    cy.get('[data-cy="cct-programme-details-submit"]').click();
+    clickContinue(2);
+    cy.get('[data-cy="cct-edit-grade-progression"]').click();
+    cy.get('[data-cy="hasEighteenMonthFinalYear-checkbox"]').check();
+    cy.get("#eighteenMonthFinalGradeNotes").type("ICM dual specialty");
+    cy.get('[data-cy="cct-grade-progression-submit"]').click();
+
+    clickBack(2);
+    cy.get('[data-cy="cct-edit-programme-details"]').click();
+    cy.get("#lengthMonths").clear();
+    cy.get("#lengthMonths").type("96");
+    cy.get("#lengthOverrideNotes").clear();
+    cy.get("#lengthOverrideNotes").type("Agreed locally");
+    cy.get('[data-cy="cct-programme-details-submit"]').click();
+    clickContinue(2);
+    cy.get('[data-cy="cct-edit-grade-progression"]').click();
+    cy.get('[data-cy="hasEighteenMonthFinalYear-checkbox"]').should(
+      "be.checked"
+    );
+    cy.get('[data-cy="cct-eighteen-month-unavailable"]').should(
+      "contain.text",
+      "An 18-month final year needs a programme length of whole years plus 6 months."
+    );
+    cy.get('[data-cy="cct-grade-progression-submit"]').click();
+    cy.get('[data-cy="errorSummary"]').should(
+      "contain.text",
+      "Untick the 18-month final year to continue."
     );
   });
 
