@@ -735,7 +735,7 @@ describe("LTFT Form View - CCT calculation snapshot", () => {
     store.dispatch(resetCctCalculations());
   });
 
-  it("offers the calculator in a new tab when there are no saved calculations", () => {
+  it("links to the calculator (same tab) when there are no saved calculations", () => {
     mountEditable(null, []);
 
     cy.get('[data-cy="cctSnapshotHeading"]').should(
@@ -750,11 +750,15 @@ describe("LTFT Form View - CCT calculation snapshot", () => {
       "contain.text",
       "You have no saved CCT calculations"
     );
-    cy.get('[data-cy="cctSnapshotCalculatorLink"]')
-      .should("have.attr", "href", "/cct")
-      .and("have.attr", "target", "_blank");
     cy.get('[data-cy="cctSnapshotOptions"]').should("not.exist");
     cy.get('[data-cy="cctSnapshotAttach"]').should("not.exist");
+    cy.get('[data-cy="cctSnapshotCalculatorLink"]')
+      .should("have.attr", "href", "/cct")
+      .and("not.have.attr", "target");
+    cy.get('[data-cy="cctSnapshotCalculatorLink"]').click();
+    cy.then(() => {
+      expect(history.location.pathname).to.equal("/cct");
+    });
   });
 
   it("attaches the chosen calculation and carries it into the saved application", () => {

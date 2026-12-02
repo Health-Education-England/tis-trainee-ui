@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { Link } from "react-router-dom";
 import {
   Button,
   Card,
@@ -185,17 +186,12 @@ export function LtftCctSnapshotCard({
   } else if (calculations.length === 0) {
     picker = (
       <p data-cy="cctSnapshotNoCalculations">
-        {"You have no saved CCT calculations. "}
-        <a
-          href="/cct"
-          target="_blank"
-          rel="noreferrer"
-          data-cy="cctSnapshotCalculatorLink"
-        >
-          Open the CCT Calculator in a new tab
-        </a>
+        {"You have no saved CCT calculations. To make one, you can "}
+        <Link to="/cct" data-cy="cctSnapshotCalculatorLink">
+          go to the CCT calculator
+        </Link>
         {
-          " to make one. Your saved CCT calculations are reloaded when you come back to this page."
+          ". Your saved CCT calculations are reloaded when you come back to this page."
         }
       </p>
     );
