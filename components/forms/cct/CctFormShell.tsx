@@ -40,6 +40,9 @@ export function CctFormShell({
           ? "Back to CCT home"
           : `Back to ${pageNames[currentPage - 1]}`}
       </BackLink>
+      <h2 className="hide-from-print" data-cy="cct-calculator-subheading">
+        CCT Calculator
+      </h2>
       <div data-cy="progress-header">
         <h3 className="hide-from-print">
           {`Step ${currentPage + 1} of ${pageNames.length} - ${
