@@ -36,6 +36,7 @@ import { CctCalculationStatus } from "../../../utilities/hooks/useCctCalculation
 import { CctSpecialtiesStatus } from "../../../utilities/hooks/useCctSpecialties";
 import { CctProgrammeDetailsForm } from "./CctProgrammeDetailsForm";
 import { CctRequestError } from "./CctRequestError";
+import { CctTraineeProgrammes } from "./CctTraineeProgrammes";
 import { editButtonId as trainingTimeEditButtonId } from "./CctTrainingTimeSection";
 import { CCT_TRAINING_TIME_KINDS } from "./cctTrainingTimeKinds";
 
@@ -85,11 +86,14 @@ export function CctProgrammeDetailsSection({
     onEditingChange(false);
   };
 
+  const isFormOpen = isEditing || !programmeDetails;
+
   return (
     <>
+      {isFormOpen && <CctTraineeProgrammes />}
       <Card feature>
         <Card.Heading>Programme details</Card.Heading>
-        {isEditing || !programmeDetails ? (
+        {isFormOpen ? (
           <>
             {specialtiesStatus === "loading" && <Loading />}
             {specialtiesStatus === "failed" && (

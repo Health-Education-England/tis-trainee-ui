@@ -21,7 +21,7 @@ export const cctSpecialtyFields: Field[] = [
     visible: true,
     optionsKey: "specialties",
     placeholder: "Select your specialty",
-    hint: "The programme length and start grade are defaulted from your specialty."
+    hint: "The programme length and start grade are defaulted from the chosen specialty."
   }
 ];
 

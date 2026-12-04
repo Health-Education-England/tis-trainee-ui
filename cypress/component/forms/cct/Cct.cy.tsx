@@ -6,7 +6,11 @@ import { mount } from "cypress/react";
 import day from "dayjs";
 import cctReferenceReducer from "../../../../redux/slices/cctReferenceSlice";
 import cctReducer from "../../../../redux/slices/cctSlice";
-import traineeProfileReducer from "../../../../redux/slices/traineeProfileSlice";
+import traineeProfileReducer, {
+  initialState as traineeProfileInitialState,
+  updatedTraineeProfileData
+} from "../../../../redux/slices/traineeProfileSlice";
+import { programmePanelTemplate } from "../../../../models/ProgrammeMembership";
 import { Cct } from "../../../../components/forms/cct/Cct";
 import history from "../../../../components/navigation/history";
 import { mockCctCalculateResponses } from "../../../../mock-data/mock-cct-calculate-responses";
@@ -40,10 +44,10 @@ const createStore = () =>
     }
   });
 
-const mountCct = (path = "/cct/create") => {
+const mountCct = (path = "/cct/create", store = createStore()) => {
   history.push(path);
   mount(
-    <Provider store={createStore()}>
+    <Provider store={store}>
       <Router history={history}>
         <Cct />
       </Router>
@@ -275,6 +279,10 @@ describe("Cct", () => {
     mountCct();
 
     cy.get('[data-cy="cct-header"]').should("exist");
+    cy.get('[data-cy="cct-calculator-subheading"]').should(
+      "have.text",
+      "CCT Calculator"
+    );
     cy.get('[data-cy="progress-header"]').should(
       "contain.text",
       "Step 1 of 5 - Programme details"
@@ -282,6 +290,32 @@ describe("Cct", () => {
     cy.get('[data-cy="cct-programme-details-form"]').should("exist");
     cy.get('[data-cy="cct-back-link"]').should("have.text", "Back to CCT home");
     cy.get('[data-cy="cct-continue"]').should("not.exist");
+  });
+
+  it("shows the trainee's programmes only while the programme details form is open", () => {
+    const store = createStore();
+    store.dispatch(
+      updatedTraineeProfileData({
+        ...traineeProfileInitialState.traineeProfileData,
+        programmeMemberships: [
+          {
+            ...programmePanelTemplate,
+            tisId: "pm-1",
+            programmeName: "London Paediatrics",
+            startDate: day().subtract(30, "day").format("YYYY-MM-DD"),
+            endDate: day().add(1000, "day").format("YYYY-MM-DD")
+          }
+        ]
+      })
+    );
+    mountCct("/cct/create", store);
+
+    cy.get('[data-cy="cct-trainee-programmes"]').should("exist");
+    saveProgrammeDetails();
+    cy.get('[data-cy="cct-programme-details-summary"]').should("exist");
+    cy.get('[data-cy="cct-trainee-programmes"]').should("not.exist");
+    cy.get('[data-cy="cct-edit-programme-details"]').click();
+    cy.get('[data-cy="cct-trainee-programmes"]').should("exist");
   });
 
   it("shows Confirm programme details only once a specialty is picked", () => {
