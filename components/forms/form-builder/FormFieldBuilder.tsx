@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { Field, FormErrorsType } from "./FormBuilder";
 import { FormDtoBuilder } from "./FormDtoBuilder";
 import { Text } from "./form-fields/Text";
@@ -7,12 +7,16 @@ import { filteredOptions } from "../../../utilities/FormBuilderUtilities";
 import { InfoText } from "./form-fields/InfoText";
 import { Selector } from "./form-fields/Selector";
 import { Dates } from "./form-fields/Dates";
-import { Phone } from "./form-fields/Phone";
 import { Checkboxes } from "./form-fields/Checkboxes";
 import { Radios } from "./form-fields/Radios";
 import { FormArrayPanelBuilder } from "./FormArrayPanelBuilder";
 import { useScrollToField } from "../../../utilities/hooks/useScrollToField";
 import { useFormContext } from "./FormContext";
+import { lazyWithReload } from "../../../utilities/LazyUtilities";
+
+const Phone = lazyWithReload(() =>
+  import("./form-fields/Phone").then(m => ({ default: m.Phone }))
+);
 
 type FormFieldBuilderProps = {
   field: Field;
@@ -159,15 +163,17 @@ export function FormFieldBuilder({
 
     case "phone":
       return (
-        <Phone
-          name={name}
-          label={label}
-          fieldError={error}
-          value={value}
-          arrayIndex={arrayIndex}
-          arrayName={arrayName}
-          dtoName={dtoName}
-        />
+        <Suspense fallback={null}>
+          <Phone
+            name={name}
+            label={label}
+            fieldError={error}
+            value={value}
+            arrayIndex={arrayIndex}
+            arrayName={arrayName}
+            dtoName={dtoName}
+          />
+        </Suspense>
       );
     case "info":
       return (
