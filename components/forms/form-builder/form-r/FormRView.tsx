@@ -80,9 +80,9 @@ export function FormRView({ formType }: Readonly<UnifiedFormRViewProps>) {
     if (id) {
       if (!fromCreate || formData?.lifecycleState === LifeCycleState.New) {
         if (formType === "A") {
-          dispatch(loadSavedFormA({ id }));
+          void dispatch(loadSavedFormA({ id }));
         } else {
-          dispatch(loadSavedFormB({ id }));
+          void dispatch(loadSavedFormB({ id }));
         }
       }
     }
