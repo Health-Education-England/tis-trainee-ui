@@ -6,10 +6,12 @@ import { Provider } from "react-redux";
 import { Router } from "react-router-dom";
 import { createMemoryHistory } from "history";
 import * as FormBuilderUtilities from "../../../../utilities/FormBuilderUtilities";
+import * as FormRunnerUtilities from "../../form-builder/FormRunnerUtilities";
 import { configureStore } from "@reduxjs/toolkit";
 import { mockLtftFormObjAfterFirstSave } from "../../../../mock-data/mock-ltft-data";
 
 jest.mock("../../../../utilities/FormBuilderUtilities");
+jest.mock("../../form-builder/FormRunnerUtilities");
 jest.mock("../../../../utilities/hooks/useSelectFormData", () => ({
   useSelectFormData: () => ({
     ...mockLtftFormObjAfterFirstSave,
@@ -121,7 +123,7 @@ describe("LtftFormView - Modal Display Tests", () => {
     jest.clearAllMocks();
     // Note: the module is auto-mocked, so validateFields returns undefined and the Start date section check would throw on .then - give it a promise to chain off.
 
-    (FormBuilderUtilities.validateFields as jest.Mock).mockResolvedValue(
+    (FormRunnerUtilities.validateFields as jest.Mock).mockResolvedValue(
       undefined
     );
     mockStoreState = {

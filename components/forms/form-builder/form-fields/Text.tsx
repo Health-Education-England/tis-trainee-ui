@@ -1,8 +1,5 @@
 import React from "react";
-import {
-  handleKeyDown,
-  handleNumberInput
-} from "../../../../utilities/FormBuilderUtilities";
+import { handleKeyDown, handleNumberInput } from "../FormRunnerUtilities";
 import FieldWarningMsg from "../../FieldWarningMsg";
 import { useFormContext } from "../FormContext";
 import { HintText } from "nhsuk-react-components";

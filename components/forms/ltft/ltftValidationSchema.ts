@@ -5,7 +5,7 @@ import { CHECK_PHONE_REGEX } from "../../../utilities/Constants";
 import store from "../../../redux/store/store";
 import { isPastIt } from "../../../utilities/DateUtilities";
 import { findLinkedProgramme } from "../../../utilities/ProfileUtilities";
-import { isDateWithin16WeeksOfFirstDate } from "../../../utilities/FormBuilderUtilities";
+import { isDateWithin16WeeksOfFirstDate } from "../form-builder/FormRunnerUtilities";
 
 export const LtftVisaError =
   "Please select Yes or No for Skilled Worker visa status";

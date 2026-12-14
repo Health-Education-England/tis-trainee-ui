@@ -11,15 +11,17 @@ import {
   Row
 } from "nhsuk-react-components";
 import {
-  createErrorObject,
   getEditPageNumber,
-  validateFields,
-  formatFieldName,
-  showFormField,
   continueToConfirm,
   saveDraftForm,
   FormDataType
 } from "../../../utilities/FormBuilderUtilities";
+import {
+  createErrorObject,
+  validateFields,
+  formatFieldName,
+  showFormField
+} from "./FormRunnerUtilities";
 import { Link, useLocation } from "react-router-dom";
 import { ImportantText } from "./form-sections/ImportantText";
 import { AutosaveMessage } from "../AutosaveMessage";

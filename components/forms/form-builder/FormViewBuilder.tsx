@@ -1,11 +1,10 @@
 import { Field, Form, FormData, FormErrorsType, FormName } from "./FormBuilder";
 import { Card, SummaryList } from "nhsuk-react-components";
 import {
-  formatFieldName,
   getEditPageLocation,
-  setEditPageNumber,
-  showFormField
+  setEditPageNumber
 } from "../../../utilities/FormBuilderUtilities";
+import { formatFieldName, showFormField } from "./FormRunnerUtilities";
 import { DateUtilities } from "../../../utilities/DateUtilities";
 import { strDateRegex } from "../../../utilities/Constants";
 import { Link } from "react-router-dom";
