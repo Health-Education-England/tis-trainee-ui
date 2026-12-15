@@ -13,10 +13,7 @@ import {
   setTextFieldWidth,
   sumFieldValues
 } from "./FormRunnerUtilities";
-import useFormAutosave from "../../../utilities/hooks/useFormAutosave";
-import { FormRPartA } from "../../../models/FormRPartA";
-import { FormRPartB } from "../../../models/FormRPartB";
-import { LtftObjNew } from "../../../models/LtftTypes";
+import useFormAutosave from "./useFormAutosave";
 
 type FormContextType = {
   formData: FormData;
@@ -48,6 +45,7 @@ type FormContextType = {
     React.SetStateAction<ReturnedWidthData | null>
   >;
   isAutosaving: boolean;
+  onAutosave?: (formData: FormData) => Promise<unknown>;
 };
 
 const FormContext = createContext<FormContextType>({} as FormContextType);
@@ -67,7 +65,7 @@ type FormProviderProps = {
   initialPageFields: Field[];
   // Note: a form with no draft-save endpoint (e.g. CCT) provides neither, and uses the fields without the FormBuilder engine.
   jsonForm?: Form;
-  autosave?: boolean;
+  onAutosave?: (formData: FormData) => Promise<unknown>;
   children: React.ReactNode;
 };
 
@@ -76,7 +74,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({
   initialData,
   initialPageFields,
   jsonForm,
-  autosave = true
+  onAutosave
 }) => {
   const [formData, setFormData] = useState<FormData>(initialData);
   const [isFormDirty, setIsFormDirty] = useState<boolean>(false);
@@ -87,14 +85,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({
   >({});
   const [fieldWidthData, setFieldWidthData] =
     useState<ReturnedWidthData | null>(null);
-  const [isAutosaving, setIsAutosaving] = useState<boolean>(false);
-
-  useFormAutosave(
-    jsonForm,
-    formData as FormRPartA | FormRPartB | LtftObjNew,
-    setIsAutosaving,
-    autosave
-  );
+  const isAutosaving = useFormAutosave(formData, onAutosave);
 
   const updateFormData = (
     name: string,
@@ -237,7 +228,8 @@ export const FormProvider: React.FC<FormProviderProps> = ({
       setFieldWarningMsgs,
       fieldWidthData,
       setFieldWidthData,
-      isAutosaving
+      isAutosaving,
+      onAutosave
     }),
     [
       formData,
@@ -248,7 +240,8 @@ export const FormProvider: React.FC<FormProviderProps> = ({
       handleChange,
       fieldWarningMsgs,
       fieldWidthData,
-      isAutosaving
+      isAutosaving,
+      onAutosave
     ]
   );
 

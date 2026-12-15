@@ -3,6 +3,10 @@ import { useSelectFormData } from "../../../utilities/hooks/useSelectFormData";
 import ErrorPage from "../../common/ErrorPage";
 import { Form, FormName } from "../form-builder/FormBuilder";
 import { FormProvider } from "../form-builder/FormContext";
+import {
+  FormDataType,
+  saveDraftForm
+} from "../../../utilities/FormBuilderUtilities";
 import ltftJson from "./ltft.json";
 import { LtftFormBuilder } from "./LtftFormBuilder";
 import { ltftValidationSchema } from "./ltftValidationSchema";
@@ -58,7 +62,17 @@ export function LtftForm({ pmOptions }: LtftFormProps) {
       <FormProvider
         initialData={formData}
         initialPageFields={initialPageFields}
-        jsonForm={ltftJson as Form}
+        jsonForm={formJson}
+        onAutosave={data =>
+          saveDraftForm(
+            formJson,
+            data as FormDataType,
+            true,
+            false,
+            false,
+            false
+          )
+        }
       >
         <LtftFormBuilder
           options={{ yesNo, ltftReasons, ltftRoles, pmOptions }}

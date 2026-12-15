@@ -12,9 +12,7 @@ import {
 } from "nhsuk-react-components";
 import {
   getEditPageNumber,
-  continueToConfirm,
-  saveDraftForm,
-  FormDataType
+  continueToConfirm
 } from "../../../utilities/FormBuilderUtilities";
 import {
   createErrorObject,
@@ -115,6 +113,7 @@ type FormBuilderProps = {
   options: any;
   validationSchema: any;
   pageNotices?: Record<string, React.ReactNode>;
+  onSaveAndExit: (formData: FormData) => Promise<unknown>;
 };
 export type MatcherName =
   | "prevDateTest"
@@ -145,7 +144,8 @@ type LocationState = {
 export default function FormBuilder({
   options,
   validationSchema,
-  pageNotices
+  pageNotices,
+  onSaveAndExit
 }: Readonly<FormBuilderProps>) {
   const {
     formData,
@@ -155,7 +155,8 @@ export default function FormBuilder({
     currentPageFields,
     setCurrentPageFields,
     jsonForm,
-    isAutosaving
+    isAutosaving,
+    onAutosave
   } = useFormContext();
 
   const conditionalChildNames = new Set(
@@ -249,14 +250,7 @@ export default function FormBuilder({
     validateFields(currentPageFields, formData, validationSchema)
       .then(() => {
         if (currentPage === lastPage || isShortcut) {
-          saveDraftForm(
-            builderForm,
-            formData as FormDataType,
-            true,
-            false,
-            false,
-            false
-          );
+          void onAutosave?.(formData); // Note: use void to keep 'straight-to-Confirm' behaviour.
           continueToConfirm(jsonFormName, formData);
         } else {
           goToPage(currentPage + 1);
@@ -272,7 +266,7 @@ export default function FormBuilder({
 
   const handleSaveBtnClick = async () => {
     setIsSubmitting(true);
-    await saveDraftForm(builderForm, formData as FormDataType);
+    await onSaveAndExit(formData);
     setIsSubmitting(false);
   };
 

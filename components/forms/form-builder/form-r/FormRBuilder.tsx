@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import FormBuilder from "../FormBuilder";
+import FormBuilder, { Form } from "../FormBuilder";
 import { useFormContext } from "../FormContext";
 import { useAppSelector } from "../../../../redux/hooks/hooks";
 import { selectTraineeProfile } from "../../../../redux/slices/traineeProfileSlice";
@@ -18,6 +18,10 @@ import {
   formRPrefillUnavailableNotice,
   PROG_LINK_PAGE_NAME
 } from "../../../../utilities/Constants";
+import {
+  FormDataType,
+  saveDraftForm
+} from "../../../../utilities/FormBuilderUtilities";
 
 type FormRBuilderProps = {
   options: any;
@@ -31,7 +35,7 @@ export function FormRBuilder({
   validationSchema,
   prefillResult
 }: Readonly<FormRBuilderProps>) {
-  const { formData, setFormData } = useFormContext();
+  const { formData, setFormData, jsonForm } = useFormContext();
   const programmesArr =
     useAppSelector(selectTraineeProfile).programmeMemberships;
 
@@ -91,6 +95,9 @@ export function FormRBuilder({
       options={{ ...options, arcpOptions, linkedProgrammeOptions }}
       validationSchema={validationSchema}
       pageNotices={{ [PROG_LINK_PAGE_NAME]: linkageNotice }}
+      onSaveAndExit={data =>
+        saveDraftForm(jsonForm as Form, data as FormDataType)
+      }
     />
   );
 }

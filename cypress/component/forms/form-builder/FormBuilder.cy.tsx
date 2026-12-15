@@ -28,6 +28,7 @@ const mountBuilder = (initialData: FormData, pageIndex = 0) =>
         pageNotices={{
           "Your details": <p data-cy="detailsNotice">A page notice</p>
         }}
+        onSaveAndExit={cy.stub().as("onSaveAndExit").resolves()}
       />
     </>,
     initialData,
@@ -182,7 +183,7 @@ describe("FormBuilder - validation and page navigation", () => {
   });
 });
 
-describe("FormBuilder - app seams (replaced by callbacks in 1.4-1.6)", () => {
+describe("FormBuilder - app seams (saving by callback; the rest replaced in 1.5-1.6)", () => {
   beforeEach(resetRunnerTestState);
 
   it("should save the draft and go to the review page from the last page", () => {
@@ -190,10 +191,12 @@ describe("FormBuilder - app seams (replaced by callbacks in 1.4-1.6)", () => {
     mountBuilder(validRunnerData, 1);
 
     cy.get("[data-cy=navNext]").click();
-    cy.get("@updateFormA").should("have.been.calledWithMatch", {
-      id: "test-form-1",
-      fullName: "Ann Example"
-    });
+    cy.get("@onAutosave")
+      .should("have.been.calledOnce")
+      .and("have.been.calledWithMatch", {
+        id: "test-form-1",
+        fullName: "Ann Example"
+      });
     cy.wrap(history)
       .its("location.pathname")
       .should("eq", "/formr-a/test-form-1/view");
@@ -205,7 +208,7 @@ describe("FormBuilder - app seams (replaced by callbacks in 1.4-1.6)", () => {
 
     cy.get("[data-cy=navNext]").click();
     cy.get(errorSummary).should("exist");
-    cy.get("@updateFormA").should("not.have.been.called");
+    cy.get("@onAutosave").should("not.have.been.called");
     cy.wrap(history).its("location.pathname").should("eq", "/");
   });
 
@@ -234,7 +237,7 @@ describe("FormBuilder - app seams (replaced by callbacks in 1.4-1.6)", () => {
 
     cy.get("[data-cy=startOverButton]").should("not.exist");
     cy.get("[data-cy=BtnShortcutToConfirm]").click();
-    cy.get("@updateFormA").should("have.been.calledWithMatch", {
+    cy.get("@onAutosave").should("have.been.calledWithMatch", {
       id: "test-form-1"
     });
     cy.wrap(history)
@@ -242,25 +245,26 @@ describe("FormBuilder - app seams (replaced by callbacks in 1.4-1.6)", () => {
       .should("eq", "/formr-a/test-form-1/view");
   });
 
-  it("should save and go to the form's home page on Save & exit", () => {
+  it("should pass the form data to onSaveAndExit on Save & exit", () => {
     mountBuilder(validRunnerData);
 
     cy.get("[data-cy=BtnSaveExit-formA]").click();
-    cy.get("@updateFormA").should("have.been.calledWithMatch", {
-      id: "test-form-1",
-      fullName: "Ann Example"
-    });
-    cy.wrap(history).its("location.pathname").should("eq", "/formr-a");
+    cy.get("@onSaveAndExit")
+      .should("have.been.calledOnce")
+      .and("have.been.calledWithMatch", {
+        id: "test-form-1",
+        fullName: "Ann Example"
+      });
+    cy.get("@onAutosave").should("not.have.been.called");
   });
 
-  it("should autosave an edit after a pause", () => {
+  it("should autosave an edit once, after a pause", () => {
     mountBuilder(validRunnerData);
 
-    cy.get("[data-cy=fullName-input]").type("!");
-    cy.get("@updateFormA", { timeout: 5000 }).should(
-      "have.been.calledWithMatch",
-      { fullName: "Ann Example!" }
-    );
+    cy.get("[data-cy=fullName-input]").type("!?");
+    cy.get("@onAutosave", { timeout: 5000 })
+      .should("have.been.calledOnce")
+      .and("have.been.calledWithMatch", { fullName: "Ann Example!?" });
     cy.wrap(history).its("location.pathname").should("eq", "/");
   });
 });

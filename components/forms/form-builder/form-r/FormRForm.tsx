@@ -18,6 +18,10 @@ import {
 } from "../../../../utilities/FormRUtilities";
 import { selectAllSubmittedforms } from "../../../../redux/slices/formsSlice";
 import { ActionModal } from "../../../common/ActionModal";
+import {
+  FormDataType,
+  saveDraftForm
+} from "../../../../utilities/FormBuilderUtilities";
 
 type FormRParams = {
   id: string | undefined;
@@ -106,9 +110,9 @@ export function FormRForm({ formType }: Readonly<UnifiedFormRFormProps>) {
   useEffect(() => {
     if (id && loadedFormIdRef.current !== id) {
       if (formType === "A") {
-        store.dispatch(loadSavedFormA({ id }));
+        void store.dispatch(loadSavedFormA({ id }));
       } else {
-        store.dispatch(loadSavedFormB({ id }));
+        void store.dispatch(loadSavedFormB({ id }));
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -166,6 +170,9 @@ export function FormRForm({ formType }: Readonly<UnifiedFormRFormProps>) {
       initialData={initialData}
       initialPageFields={initialPageFields}
       jsonForm={formJson}
+      onAutosave={data =>
+        saveDraftForm(formJson, data as FormDataType, true, false, false, false)
+      }
     >
       <FormRBuilder
         options={formOptions}
