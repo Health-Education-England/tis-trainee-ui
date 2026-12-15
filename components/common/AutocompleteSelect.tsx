@@ -1,6 +1,6 @@
 import { Label } from "nhsuk-react-components";
 import Select, { Theme } from "react-select";
-import { colourStyles } from "../../utilities/FormBuilderUtilities";
+import { colourStyles } from "../forms/form-builder/FormRunnerUtilities";
 import CreatableSelect from "react-select/creatable";
 
 type AutocompleteSelectProps = {

@@ -3,7 +3,7 @@ import { Field, FormErrorsType } from "./FormBuilder";
 import { FormDtoBuilder } from "./FormDtoBuilder";
 import { Text } from "./form-fields/Text";
 import { TextArea } from "./form-fields/TextArea";
-import { filteredOptions } from "../../../utilities/FormBuilderUtilities";
+import { filteredOptions } from "./FormRunnerUtilities";
 import { InfoText } from "./form-fields/InfoText";
 import { Selector } from "./form-fields/Selector";
 import { Dates } from "./form-fields/Dates";

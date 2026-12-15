@@ -4,7 +4,7 @@ import { Field, FormData } from "../form-builder/FormBuilder";
 import {
   createErrorObject,
   showFormField
-} from "../../../utilities/FormBuilderUtilities";
+} from "../form-builder/FormRunnerUtilities";
 import {
   CctChangeDto,
   CctProgrammeDetails,

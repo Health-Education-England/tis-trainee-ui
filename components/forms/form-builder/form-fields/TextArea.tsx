@@ -1,6 +1,6 @@
 import React from "react";
 import { CharacterCount, Textarea } from "nhsuk-react-components";
-import { handleKeyDown } from "../../../../utilities/FormBuilderUtilities";
+import { handleKeyDown } from "../FormRunnerUtilities";
 import FieldWarningMsg from "../../FieldWarningMsg";
 import { useFormContext } from "../FormContext";
 import { FieldWrapper } from "./FieldWrapper";

@@ -26,11 +26,10 @@ import {
 } from "../../../../utilities/Constants";
 import {
   saveDraftForm,
-  createErrorObject,
   getEditPageLocation,
-  setEditPageNumber,
-  validateFields
+  setEditPageNumber
 } from "../../../../utilities/FormBuilderUtilities";
+import { createErrorObject, validateFields } from "../FormRunnerUtilities";
 import { ActionModal } from "../../../common/ActionModal";
 import history from "../../../navigation/history";
 import { StartOverButton } from "../../StartOverButton";
@@ -81,9 +80,9 @@ export function FormRView({ formType }: Readonly<UnifiedFormRViewProps>) {
     if (id) {
       if (!fromCreate || formData?.lifecycleState === LifeCycleState.New) {
         if (formType === "A") {
-          dispatch(loadSavedFormA({ id }));
+          void dispatch(loadSavedFormA({ id }));
         } else {
-          dispatch(loadSavedFormB({ id }));
+          void dispatch(loadSavedFormB({ id }));
         }
       }
     }

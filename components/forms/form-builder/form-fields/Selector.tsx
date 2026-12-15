@@ -1,9 +1,6 @@
 import React from "react";
 import Select from "react-select";
-import {
-  colourStyles,
-  handleKeyDown
-} from "../../../../utilities/FormBuilderUtilities";
+import { colourStyles, handleKeyDown } from "../FormRunnerUtilities";
 import { useFormContext } from "../FormContext";
 import { FieldWrapper } from "./FieldWrapper";
 

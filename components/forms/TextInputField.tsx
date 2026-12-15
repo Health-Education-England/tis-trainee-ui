@@ -2,7 +2,10 @@ import React, { FunctionComponent } from "react";
 import { useField, connect } from "formik";
 import { TextInput, Textarea } from "nhsuk-react-components";
 import InputFooterLabel from "./InputFooterLabel";
-import { handleKeyDown } from "../../utilities/FormBuilderUtilities";
+import {
+  handleKeyDown,
+  handleNumberInput
+} from "./form-builder/FormRunnerUtilities";
 interface Props {
   name: string;
   label: string;
@@ -95,13 +98,3 @@ const TextInputField: FunctionComponent<Props> = props => {
 };
 
 export default connect(TextInputField);
-
-function handleNumberInput(
-  isNumberField: boolean | undefined,
-  e: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>
-) {
-  if (isNumberField) {
-    const input = e.target as HTMLInputElement;
-    input.value = input.value.replace(/\D/g, "");
-  }
-}

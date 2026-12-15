@@ -1,10 +1,7 @@
 import React from "react";
 import { Field } from "./FormBuilder";
 import { Button, Card } from "nhsuk-react-components";
-import {
-  formatFieldName,
-  showFormField
-} from "../../../utilities/FormBuilderUtilities";
+import { formatFieldName, showFormField } from "./FormRunnerUtilities";
 import { FormFieldBuilder } from "./FormFieldBuilder";
 import { useFormContext } from "./FormContext";
 import { useScrollToField } from "../../../utilities/hooks/useScrollToField";
