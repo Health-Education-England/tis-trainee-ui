@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import store from "../../../../redux/store/store";
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useAppSelector } from "../../../../redux/hooks/hooks";
 import { FormProvider } from "../FormContext";
 import { FormRBuilder } from "./FormRBuilder";
 import Loading from "../../../common/Loading";
 import ErrorPage from "../../../common/ErrorPage";
 import { LifeCycleState } from "../../../../models/LifeCycleState";
-import { loadSavedFormA } from "../../../../redux/slices/formASlice";
-import { loadSavedFormB } from "../../../../redux/slices/formBSlice";
 import history from "../../../navigation/history";
+import { useFormLoad } from "../../../../utilities/hooks/useFormLoad";
 import { useFormRConfig } from "../../../../utilities/hooks/useFormRConfig";
 import {
   FormRPrefillResult,
@@ -19,17 +17,16 @@ import {
 import { selectAllSubmittedforms } from "../../../../redux/slices/formsSlice";
 import { ActionModal } from "../../../common/ActionModal";
 
-type FormRParams = {
-  id: string | undefined;
-};
-
 type UnifiedFormRFormProps = {
   formType: "A" | "B";
 };
 
 export function FormRForm({ formType }: Readonly<UnifiedFormRFormProps>) {
-  const { id } = useParams<FormRParams>();
-  const isNewForm = id === undefined;
+  const loadStatus = useFormLoad(
+    formType === "A" ? "formA" : "formB",
+    "create"
+  );
+  const isNewForm = loadStatus === "new";
   const basePath = formType === "A" ? "/formr-a" : "/formr-b";
   const locationState = useLocation<{
     prefillResult?: FormRPrefillResult;
@@ -40,14 +37,6 @@ export function FormRForm({ formType }: Readonly<UnifiedFormRFormProps>) {
 
   const { formJson, validationSchema, formOptions, initialData } =
     useFormRConfig(formType);
-
-  const formLoadStatus = useAppSelector(state =>
-    formType === "A" ? state.formA.status : state.formB.status
-  );
-
-  const newFormId = useAppSelector(state =>
-    formType === "A" ? state.formA.newFormId : state.formB.newFormId
-  );
 
   const traineeProfileData = useAppSelector(
     state => state.traineeProfile.traineeProfileData
@@ -67,9 +56,6 @@ export function FormRForm({ formType }: Readonly<UnifiedFormRFormProps>) {
 
   const showRecentSubmissionModal =
     !!recentSubmissionWarning && !hasConfirmedNewForm;
-
-  const loadedFormIdRef = useRef(initialData?.id);
-  loadedFormIdRef.current = initialData?.id;
 
   const isInitialisedRef = useRef(false);
 
@@ -97,26 +83,9 @@ export function FormRForm({ formType }: Readonly<UnifiedFormRFormProps>) {
     prefillResult
   ]);
 
-  useEffect(() => {
-    if (isNewForm && newFormId) {
-      history.replace(`${basePath}/${newFormId}/create`, { prefillResult });
-    }
-  }, [isNewForm, newFormId, basePath, prefillResult]);
+  if (loadStatus === "loading") return <Loading />;
 
-  useEffect(() => {
-    if (id && loadedFormIdRef.current !== id) {
-      if (formType === "A") {
-        store.dispatch(loadSavedFormA({ id }));
-      } else {
-        store.dispatch(loadSavedFormB({ id }));
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, formType]);
-
-  if (formLoadStatus === "loading") return <Loading />;
-
-  if (formLoadStatus === "failed") {
+  if (loadStatus === "failed") {
     return (
       <ErrorPage
         message={`Failed to load your Form R Part ${formType}. Please try again.`}
@@ -148,14 +117,6 @@ export function FormRForm({ formType }: Readonly<UnifiedFormRFormProps>) {
   }
 
   if (isNewForm && !initialData?.traineeTisId) return <Loading />;
-
-  if (!isNewForm && initialData?.lifecycleState === LifeCycleState.New) {
-    return (
-      <ErrorPage
-        message={`Please return to the Form R Part ${formType} home page and try again.`}
-      />
-    );
-  }
 
   const initialPageFields = formJson.pages[0].sections.flatMap(
     section => section.fields

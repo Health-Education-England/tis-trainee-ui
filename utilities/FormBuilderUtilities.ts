@@ -85,19 +85,14 @@ export function resetForm(formName: string) {
 }
 
 function handleFormrToConfirm(formName: FormName, formData: FormData) {
-  const redirectPath = formName === "formA" ? "/formr-a" : "/formr-b";
-  let id: string | undefined;
+  const id = getDraftFormId(formData as FormDataType, formName) ?? undefined;
 
   if (formName === "formA") {
-    id = formData.id ?? store.getState().formA.newFormId;
-    store.dispatch(updatedFormA(formData as FormRPartA));
+    store.dispatch(updatedFormA({ ...(formData as FormRPartA), id }));
   } else if (formName === "formB") {
-    id = formData.id ?? store.getState().formB.newFormId;
-    store.dispatch(updatedFormB(formData as FormRPartB));
+    store.dispatch(updatedFormB({ ...(formData as FormRPartB), id }));
   }
-  const suffix = id ? `/${id}/view` : "/new/view";
-  const fullPath = `${redirectPath}${suffix}`;
-  history.push(fullPath, { fromFormCreate: true });
+  history.push(`/${mapFormNameToUrl(formName)}/${id || "new"}/view`);
 }
 
 export function prepLtftFormData(

@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
 import FormViewBuilder from "../FormViewBuilder";
 import ScrollTo from "../../ScrollTo";
 import FormSavePDF from "../../FormSavePDF";
@@ -37,68 +36,28 @@ import { Form, FormData, FormErrors } from "../FormBuilder";
 import Declarations from "../../Declarations";
 import { FormRPartA } from "../../../../models/FormRPartA";
 import { FormRPartB } from "../../../../models/FormRPartB";
-import { useAppDispatch, useAppSelector } from "../../../../redux/hooks/hooks";
+import { useAppDispatch } from "../../../../redux/hooks/hooks";
 import { LifeCycleState } from "../../../../models/LifeCycleState";
 import Loading from "../../../common/Loading";
 import ErrorPage from "../../../common/ErrorPage";
-import {
-  loadSavedFormA,
-  updatedFormA
-} from "../../../../redux/slices/formASlice";
-import {
-  loadSavedFormB,
-  updatedFormB
-} from "../../../../redux/slices/formBSlice";
+import { updatedFormA } from "../../../../redux/slices/formASlice";
+import { updatedFormB } from "../../../../redux/slices/formBSlice";
+import { useFormLoad } from "../../../../utilities/hooks/useFormLoad";
 import { useFormRViewConfig } from "../../../../utilities/hooks/useFormRViewConfig";
-
-type FormRParams = {
-  id: string | undefined;
-};
-
-type LocationState = {
-  fromFormCreate?: boolean;
-};
 
 type UnifiedFormRViewProps = {
   formType: "A" | "B";
 };
 
 export function FormRView({ formType }: Readonly<UnifiedFormRViewProps>) {
-  const { id } = useParams<FormRParams>();
-  const location = useLocation<LocationState>();
-  const dispatch = useAppDispatch();
-  const fromCreate = location.state?.fromFormCreate;
+  const loadStatus = useFormLoad(formType === "A" ? "formA" : "formB", "view");
 
   const { formData, formJson, validationSchemaForView, formOptions } =
     useFormRViewConfig(formType);
 
-  const formLoadStatus = useAppSelector(state =>
-    formType === "A" ? state.formA.status : state.formB.status
-  );
+  if (loadStatus === "loading") return <Loading />;
 
-  useEffect(() => {
-    if (id) {
-      if (!fromCreate || formData?.lifecycleState === LifeCycleState.New) {
-        if (formType === "A") {
-          void dispatch(loadSavedFormA({ id }));
-        } else {
-          void dispatch(loadSavedFormB({ id }));
-        }
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, formType, fromCreate]);
-
-  if (
-    formLoadStatus === "loading" ||
-    (id &&
-      formLoadStatus === "idle" &&
-      formData?.lifecycleState === LifeCycleState.New)
-  ) {
-    return <Loading />;
-  }
-
-  if (formLoadStatus === "failed") {
+  if (loadStatus === "failed") {
     return (
       <ErrorPage
         message={`Failed to load your Form R Part ${formType}. Please try again.`}

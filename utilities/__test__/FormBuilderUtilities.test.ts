@@ -31,6 +31,8 @@ import {
 import { FormRPartA } from "../../models/FormRPartA";
 import { FormRPartB } from "../../models/FormRPartB";
 import history from "../../components/navigation/history";
+import { resetToInitFormA, saveFormA } from "../../redux/slices/formASlice";
+import { resetToInitFormB, saveFormB } from "../../redux/slices/formBSlice";
 import { updatedFormsRefreshNeeded } from "../../redux/slices/formsSlice";
 import {
   resetToInitLtft,
@@ -382,5 +384,47 @@ describe("LTFT form ids", () => {
     expect(getEditPageLocation("ltft", "wte").pathname).toBe(
       `/ltft/${savedId}/create`
     );
+  });
+});
+
+describe("Form R form ids", () => {
+  const savedId = "saved-formr-id";
+
+  beforeEach(() => {
+    jest.restoreAllMocks();
+    jest.clearAllMocks();
+    store.dispatch(resetToInitFormA());
+    store.dispatch(resetToInitFormB());
+  });
+
+  it.each([
+    ["formA" as const, "/formr-a", saveFormA.fulfilled.type],
+    ["formB" as const, "/formr-b", saveFormB.fulfilled.type]
+  ])(
+    "should keep the saved id in the store when %s goes to review",
+    (formName, url, saved) => {
+      const unsavedCopy = { forename: "edited" };
+      store.dispatch({
+        type: saved,
+        payload: { data: { id: savedId }, isAutoSave: false, isSubmit: false }
+      });
+
+      continueToConfirm(formName, unsavedCopy);
+
+      expect(store.getState()[formName].formData).toEqual({
+        forename: "edited",
+        id: savedId
+      });
+      expect(history.push).toHaveBeenCalledWith(`${url}/${savedId}/view`);
+    }
+  );
+
+  it.each([
+    ["formA" as const, "/formr-a"],
+    ["formB" as const, "/formr-b"]
+  ])("should review an unsaved %s on the new route", (formName, url) => {
+    continueToConfirm(formName, {});
+
+    expect(history.push).toHaveBeenCalledWith(`${url}/new/view`);
   });
 });

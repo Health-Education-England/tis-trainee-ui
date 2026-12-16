@@ -4,8 +4,9 @@ import {
   updatedLtft,
   updatedLtftSaveStatus
 } from "../../../redux/slices/ltftSlice";
-import { useLtftFormLoad } from "../../../utilities/hooks/useLtftFormLoad";
-import { Form as FormType } from "../form-builder/FormBuilder";
+import { useFormLoad } from "../../../utilities/hooks/useFormLoad";
+import { useSelectFormData } from "../../../utilities/hooks/useSelectFormData";
+import { Form as FormType, FormName } from "../form-builder/FormBuilder";
 import ltftJson from "./ltft.json";
 import FormViewBuilder from "../form-builder/FormViewBuilder";
 import { ReactNode, useEffect, useState } from "react";
@@ -66,7 +67,8 @@ export const LtftFormView = () => {
   const { currentAction, resetAction, setAction } = useActionState();
 
   const { isSubmitting, startSubmitting, stopSubmitting } = useSubmitting();
-  const { formData, loadStatus } = useLtftFormLoad("view");
+  const formData = useSelectFormData(ltftJson.name as FormName) as LtftObjNew;
+  const loadStatus = useFormLoad("ltft", "view");
   const canEditStatus = isLtftEditable(formData);
 
   const formJson = ltftJson as FormType;
@@ -164,7 +166,9 @@ export const LtftFormView = () => {
     resetAction();
   };
 
-  if (loadStatus === "notStarted") return <Redirect to="/ltft" />;
+  if (loadStatus === "new" && !formData?.declarations?.discussedWithTpd) {
+    return <Redirect to="/ltft" />;
+  }
 
   if (loadStatus === "failed") {
     return (
