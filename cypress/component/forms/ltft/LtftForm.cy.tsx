@@ -51,7 +51,7 @@ const mountLtftWithMockData = (mockLtftObj: LtftObjNew) => {
 
   mount(
     <Provider store={store}>
-      <MemoryRouter initialEntries={["/ltft/create"]}>
+      <MemoryRouter initialEntries={["/ltft/new/create"]}>
         <LtftForm pmOptions={pmOptions} />
       </MemoryRouter>
     </Provider>
@@ -140,7 +140,9 @@ describe("LtftForm - draft", () => {
     cy.get("#canGiveCompliantStartDate-error").should("not.exist");
     cy.get('[data-cy="earliestStartDateInfo-info"]')
       .should("be.visible")
-      .contains("ensure that the selected date meets any additional requirements");
+      .contains(
+        "ensure that the selected date meets any additional requirements"
+      );
     cy.get('[data-cy="exceptionalReasons-text-area-input"]').should(
       "not.exist"
     );
@@ -254,7 +256,7 @@ describe("LtftForm - draft", () => {
     // part 10
     cy.get("h3").contains("Part 10 of 10 - Personal Details");
     cy.navNext();
-    cy.url().should("include", "/ltft/confirm");
+    cy.url().should("match", /\/ltft\/[^/]+\/view$/);
   });
 });
 

@@ -16,7 +16,6 @@ export const initialState: LtftState = {
   formData: {} as LtftObjNew,
   status: "idle",
   error: "",
-  canEdit: false,
   editPageNumber: 0,
   saveStatus: "idle",
   newFormId: undefined,
@@ -135,9 +134,6 @@ const ltftSlice = createSlice({
     },
     updatedLtft(state, action: PayloadAction<LtftObjNew>) {
       state.formData = action.payload;
-    },
-    updatedCanEditLtft(state, action: PayloadAction<boolean>) {
-      state.canEdit = action.payload;
     },
     updatedEditPageNumberLtft(state, action: PayloadAction<number>) {
       state.editPageNumber = action.payload;
@@ -337,7 +333,6 @@ const ltftSlice = createSlice({
 export const {
   resetToInitLtft,
   updatedLtft,
-  updatedCanEditLtft,
   updatedEditPageNumberLtft,
   updatedLtftSaveStatus,
   updatedLtftStatus

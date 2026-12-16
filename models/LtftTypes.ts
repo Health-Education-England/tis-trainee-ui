@@ -142,7 +142,6 @@ export type LtftState = {
   formData: LtftObjNew;
   status: string;
   error: any;
-  canEdit: boolean;
   editPageNumber: number;
   saveStatus: SaveStatusProps;
   newFormId: string | undefined;

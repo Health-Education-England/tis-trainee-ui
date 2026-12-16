@@ -1,12 +1,11 @@
-import { useAppDispatch, useAppSelector } from "../../../redux/hooks/hooks";
-import { useParams } from "react-router-dom";
+import { useAppDispatch } from "../../../redux/hooks/hooks";
+import { Redirect } from "react-router-dom";
 import {
-  loadSavedLtft,
   updatedLtft,
   updatedLtftSaveStatus
 } from "../../../redux/slices/ltftSlice";
-import { useSelectFormData } from "../../../utilities/hooks/useSelectFormData";
-import { Form as FormType, FormName } from "../form-builder/FormBuilder";
+import { useLtftFormLoad } from "../../../utilities/hooks/useLtftFormLoad";
+import { Form as FormType } from "../form-builder/FormBuilder";
 import ltftJson from "./ltft.json";
 import FormViewBuilder from "../form-builder/FormViewBuilder";
 import { ReactNode, useEffect, useState } from "react";
@@ -23,6 +22,7 @@ import {
 import Declarations from "../Declarations";
 import { StartOverButton } from "../StartOverButton";
 import {
+  getEditPageLocation,
   saveDraftForm,
   setEditPageNumber
 } from "../../../utilities/FormBuilderUtilities";
@@ -53,6 +53,7 @@ import {
   clearStartDateSection,
   findLatestSubmissionDate,
   hasLegacyStartDateData,
+  isLtftEditable,
   stampLtftStartDateOnSubmit
 } from "../../../utilities/ltftUtilities";
 import history from "../../navigation/history";
@@ -62,13 +63,11 @@ const START_DATE_PAGE_NAME = "Start date";
 
 export const LtftFormView = () => {
   const dispatch = useAppDispatch();
-  const { id } = useParams<{ id: string }>();
   const { currentAction, resetAction, setAction } = useActionState();
 
-  const ltftStatus = useAppSelector(state => state.ltft.status);
   const { isSubmitting, startSubmitting, stopSubmitting } = useSubmitting();
-  const formData = useSelectFormData(ltftJson.name as FormName) as LtftObjNew;
-  const canEditStatus = useAppSelector(state => state.ltft.canEdit);
+  const { formData, loadStatus } = useLtftFormLoad("view");
+  const canEditStatus = isLtftEditable(formData);
 
   const formJson = ltftJson as FormType;
   const [canSubmit, setCanSubmit] = useState(false);
@@ -80,12 +79,6 @@ export const LtftFormView = () => {
   const startDatePageIndex = formJson.pages.findIndex(
     page => page.pageName === START_DATE_PAGE_NAME
   );
-
-  useEffect(() => {
-    if (id) {
-      void dispatch(loadSavedLtft(id));
-    }
-  }, [id, dispatch]);
 
   const isStartDateSectionValid = useStartDateSectionValidity(
     formJson,
@@ -99,10 +92,9 @@ export const LtftFormView = () => {
 
   const goToStartDatePage = () => {
     setEditPageNumber(formJson.name, startDatePageIndex);
-    history.push({
-      pathname: "/ltft/create",
-      state: { fieldName: "canGiveCompliantStartDate" }
-    });
+    history.push(
+      getEditPageLocation(formJson.name, "canGiveCompliantStartDate")
+    );
   };
 
   const handleLegacyStartDateEditConfirm = () => {
@@ -172,9 +164,9 @@ export const LtftFormView = () => {
     resetAction();
   };
 
-  if (ltftStatus === "loading") return <Loading />;
+  if (loadStatus === "notStarted") return <Redirect to="/ltft" />;
 
-  if (ltftStatus === "failed") {
+  if (loadStatus === "failed") {
     return (
       <LtftViewWrapper>
         <ErrorPage message="There was a problem loading your application." />
@@ -182,125 +174,125 @@ export const LtftFormView = () => {
     );
   }
 
-  if (ltftStatus === "succeeded" || canEditStatus)
-    return (
-      <LtftViewWrapper>
-        <div style={{ display: "flex", alignItems: "flex-start", gap: "1rem" }}>
-          <Button
-            data-cy="savePdfBtn"
-            disabled={!formData.id}
-            onClick={() => {
-              downloadLtftPdf(formData.id ?? "");
-            }}
-          >
-            Save a copy as a PDF
-          </Button>
-          {!formData.id && (
-            <InfoTooltip
-              tooltipId={"pdfButtonInfo"}
-              content="Please save before downloading the PDF."
-            />
-          )}
-        </div>
-        {formData.status?.current?.state !== "DRAFT" && (
-          <LtftStatusDetails {...formData} />
-        )}
-        <h2 data-cy="reviewSubmitHeading">
-          Review & submit your LTFT training application
-        </h2>
-        <FormViewBuilder
-          jsonForm={formJson}
-          formData={formData}
-          canEdit={canEditStatus}
-          formErrors={{}}
-          pageNotices={
-            startDatePageNotice
-              ? { [START_DATE_PAGE_NAME]: startDatePageNotice }
-              : undefined
-          }
-        />
-        <LtftChangeSummaryCard
-          formData={formData}
-          hasLegacyStartDate={hasLegacyStartDate}
-        />
-        <LtftCctSnapshotCard
-          snapshot={formData.cctSnapshot ?? null}
-          canEdit={canEditStatus}
-          onChange={cctSnapshot =>
-            dispatch(updatedLtft({ ...formData, cctSnapshot }))
-          }
-        />
-        <WarningCallout>
-          <WarningCallout.Heading>Declarations</WarningCallout.Heading>
+  if (loadStatus === "loading") return <Loading />;
 
-          <Declarations
-            setCanSubmit={setCanSubmit}
-            canEdit={canEditStatus}
-            formDeclarations={formJson.declarations}
+  return (
+    <LtftViewWrapper>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: "1rem" }}>
+        <Button
+          data-cy="savePdfBtn"
+          disabled={!formData.id}
+          onClick={() => {
+            downloadLtftPdf(formData.id ?? "");
+          }}
+        >
+          Save a copy as a PDF
+        </Button>
+        {!formData.id && (
+          <InfoTooltip
+            tooltipId={"pdfButtonInfo"}
+            content="Please save before downloading the PDF."
           />
-          {canEditStatus && (
-            <LtftPreSubForm
-              initialName={formData.name ?? ""}
-              currentState={formData.status?.current?.state}
-              isSubmitting={isSubmitting}
-              canSubmit={canSubmit}
-              isStartDateSectionSubmittable={isStartDateSectionSubmittable}
-              onSubmit={handleSubClick}
-            />
-          )}
-        </WarningCallout>
-        {canEditStatus && (
-          <Container>
-            <Row>
-              <Col width="one-quarter">
-                <Button
-                  secondary
-                  onClick={async () => {
-                    startSubmitting();
-                    await saveDraftForm(formJson, formData);
-                    stopSubmitting();
-                  }}
-                  disabled={isSubmitting}
-                  data-cy="BtnSaveDraft"
-                >
-                  {"Save & exit"}
-                </Button>
-              </Col>
-              {formData.status.current.state === "DRAFT" ? (
-                <Col width="one-quarter">
-                  <StartOverButton
-                    formName={formJson.name}
-                    btnLocation="formView"
-                  />
-                </Col>
-              ) : null}
-            </Row>
-          </Container>
         )}
-        <ActionModal
-          onSubmit={handleModalFormSubmit}
-          isOpen={showModal}
-          onClose={handleModalFormClose}
-          cancelBtnText="Cancel"
-          warningLabel={currentAction.type ?? ""}
-          warningText={currentAction.warningText}
-          submittingBtnText={currentAction.submittingText}
-          isSubmitting={isSubmitting}
-          additionalInfo={currentAction.additionalInfo}
+      </div>
+      {formData.status?.current?.state !== "DRAFT" && (
+        <LtftStatusDetails {...formData} />
+      )}
+      <h2 data-cy="reviewSubmitHeading">
+        Review & submit your LTFT training application
+      </h2>
+      <FormViewBuilder
+        jsonForm={formJson}
+        formData={formData}
+        canEdit={canEditStatus}
+        formErrors={{}}
+        pageNotices={
+          startDatePageNotice
+            ? { [START_DATE_PAGE_NAME]: startDatePageNotice }
+            : undefined
+        }
+      />
+      <LtftChangeSummaryCard
+        formData={formData}
+        hasLegacyStartDate={hasLegacyStartDate}
+      />
+      <LtftCctSnapshotCard
+        snapshot={formData.cctSnapshot ?? null}
+        canEdit={canEditStatus}
+        onChange={cctSnapshot =>
+          dispatch(updatedLtft({ ...formData, cctSnapshot }))
+        }
+      />
+      <WarningCallout>
+        <WarningCallout.Heading>Declarations</WarningCallout.Heading>
+
+        <Declarations
+          setCanSubmit={setCanSubmit}
+          canEdit={canEditStatus}
+          formDeclarations={formJson.declarations}
         />
-        <ActionModal
-          onSubmit={handleLegacyStartDateEditConfirm}
-          isOpen={showLegacyStartDateModal}
-          onClose={() => setShowLegacyStartDateModal(false)}
-          cancelBtnText="Cancel"
-          warningLabel="Start date process updated"
-          warningText="Editing the start date section will clear the start date details you gave under the previous process. You'll need to complete this section again in the updated format."
-          submittingBtnText=""
-          isSubmitting={false}
-        />
-      </LtftViewWrapper>
-    );
-  return null;
+        {canEditStatus && (
+          <LtftPreSubForm
+            initialName={formData.name ?? ""}
+            currentState={formData.status?.current?.state}
+            isSubmitting={isSubmitting}
+            canSubmit={canSubmit}
+            isStartDateSectionSubmittable={isStartDateSectionSubmittable}
+            onSubmit={handleSubClick}
+          />
+        )}
+      </WarningCallout>
+      {canEditStatus && (
+        <Container>
+          <Row>
+            <Col width="one-quarter">
+              <Button
+                secondary
+                onClick={async () => {
+                  startSubmitting();
+                  await saveDraftForm(formJson, formData);
+                  stopSubmitting();
+                }}
+                disabled={isSubmitting}
+                data-cy="BtnSaveDraft"
+              >
+                {"Save & exit"}
+              </Button>
+            </Col>
+            {formData.status.current.state === "DRAFT" ? (
+              <Col width="one-quarter">
+                <StartOverButton
+                  formName={formJson.name}
+                  btnLocation="formView"
+                />
+              </Col>
+            ) : null}
+          </Row>
+        </Container>
+      )}
+      <ActionModal
+        onSubmit={handleModalFormSubmit}
+        isOpen={showModal}
+        onClose={handleModalFormClose}
+        cancelBtnText="Cancel"
+        warningLabel={currentAction.type ?? ""}
+        warningText={currentAction.warningText}
+        submittingBtnText={currentAction.submittingText}
+        isSubmitting={isSubmitting}
+        additionalInfo={currentAction.additionalInfo}
+      />
+      <ActionModal
+        onSubmit={handleLegacyStartDateEditConfirm}
+        isOpen={showLegacyStartDateModal}
+        onClose={() => setShowLegacyStartDateModal(false)}
+        cancelBtnText="Cancel"
+        warningLabel="Start date process updated"
+        warningText="Editing the start date section will clear the start date details you gave under the previous process. You'll need to complete this section again in the updated format."
+        submittingBtnText=""
+        isSubmitting={false}
+      />
+    </LtftViewWrapper>
+  );
 };
 
 // Note: This check is to make sure a legacy start date page reset can't be left incomplete

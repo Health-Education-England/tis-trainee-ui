@@ -1,7 +1,9 @@
-import { LtftObjNew } from "../../../models/LtftTypes";
-import { useSelectFormData } from "../../../utilities/hooks/useSelectFormData";
+import { Redirect } from "react-router-dom";
+import { useLtftFormLoad } from "../../../utilities/hooks/useLtftFormLoad";
+import { isLtftEditable } from "../../../utilities/ltftUtilities";
 import ErrorPage from "../../common/ErrorPage";
-import { Form, FormName } from "../form-builder/FormBuilder";
+import Loading from "../../common/Loading";
+import { Form } from "../form-builder/FormBuilder";
 import { FormProvider } from "../form-builder/FormContext";
 import ltftJson from "./ltft.json";
 import { LtftFormBuilder } from "./LtftFormBuilder";
@@ -12,7 +14,7 @@ type LtftFormProps = {
 };
 
 export function LtftForm({ pmOptions }: LtftFormProps) {
-  const formData = useSelectFormData(ltftJson.name as FormName) as LtftObjNew;
+  const { formData, loadStatus } = useLtftFormLoad("create");
   const formJson = ltftJson as Form;
   const initialPageFields = formJson.pages[0].sections.flatMap(
     section => section.fields
@@ -52,7 +54,23 @@ export function LtftForm({ pmOptions }: LtftFormProps) {
     { value: "Trust Administrator", label: "Trust Administrator" }
   ];
 
-  return formData?.declarations?.discussedWithTpd ? (
+  if (loadStatus === "notStarted") return <Redirect to="/ltft" />;
+
+  if (loadStatus === "failed") {
+    return (
+      <ErrorPage message="There was a problem loading your application." />
+    );
+  }
+
+  if (loadStatus === "loading") return <Loading />;
+
+  if (!isLtftEditable(formData)) {
+    return (
+      <ErrorPage message="This application has already been submitted and cannot be edited." />
+    );
+  }
+
+  return (
     <div>
       <h2>Application form</h2>
       <FormProvider
@@ -66,7 +84,5 @@ export function LtftForm({ pmOptions }: LtftFormProps) {
         />
       </FormProvider>
     </div>
-  ) : (
-    <ErrorPage message="Please try again" />
   );
 }

@@ -11,8 +11,11 @@ import store from "../../redux/store/store";
 import {
   BtnLocation,
   checkPush,
+  continueToConfirm,
   getDraftFormId,
+  getEditPageLocation,
   handleSaveRedirect,
+  prepLtftFormData,
   setDraftFormRProps,
   setFormRDataForSubmit,
   transformReferenceData
@@ -29,6 +32,12 @@ import { FormRPartA } from "../../models/FormRPartA";
 import { FormRPartB } from "../../models/FormRPartB";
 import history from "../../components/navigation/history";
 import { updatedFormsRefreshNeeded } from "../../redux/slices/formsSlice";
+import {
+  resetToInitLtft,
+  saveLtft,
+  updatedLtft
+} from "../../redux/slices/ltftSlice";
+import { mockLtftNewFormObj } from "../../mock-data/mock-ltft-data";
 import { updatedLtftFormsRefreshNeeded } from "../../redux/slices/ltftSummaryListSlice";
 
 describe("transformReferenceData", () => {
@@ -309,4 +318,69 @@ describe("checkPush", () => {
       expect(history.push).toHaveBeenCalledWith(expectedPath);
     }
   );
+});
+
+describe("LTFT form ids", () => {
+  const savedId = "saved-ltft-id";
+  const unsavedCopy = {
+    ...mockLtftNewFormObj,
+    pmId: mockTraineeProfile.programmeMemberships[0].tisId as string
+  };
+  const recordFirstSave = () =>
+    store.dispatch({
+      type: saveLtft.fulfilled.type,
+      payload: {
+        data: { ...unsavedCopy, id: savedId, lastModified: new Date() },
+        isAutoSave: true,
+        isSubmit: false,
+        showFailToastOnly: false
+      }
+    });
+
+  beforeEach(() => {
+    jest.restoreAllMocks();
+    jest.clearAllMocks();
+    store.dispatch(resetToInitLtft());
+    store.dispatch(
+      updatedTraineeProfileData({
+        ...mockTraineeProfile,
+        programmeMemberships: [
+          {
+            ...mockTraineeProfile.programmeMemberships[0],
+            endDate: "2999-01-01"
+          }
+        ]
+      })
+    );
+    store.dispatch(updatedLtft(unsavedCopy));
+  });
+
+  it("should keep the saved id when the form data being prepped has none", () => {
+    recordFirstSave();
+
+    prepLtftFormData(unsavedCopy);
+
+    expect(store.getState().ltft.formData.id).toBe(savedId);
+  });
+
+  it("should review and edit an unsaved form on the new routes", () => {
+    continueToConfirm("ltft", unsavedCopy);
+
+    expect(history.push).toHaveBeenCalledWith("/ltft/new/view");
+    expect(getEditPageLocation("ltft", "wte")).toEqual({
+      pathname: "/ltft/new/create",
+      state: { fieldName: "wte" }
+    });
+  });
+
+  it("should review and edit a saved form on its id routes", () => {
+    recordFirstSave();
+
+    continueToConfirm("ltft", unsavedCopy);
+
+    expect(history.push).toHaveBeenCalledWith(`/ltft/${savedId}/view`);
+    expect(getEditPageLocation("ltft", "wte").pathname).toBe(
+      `/ltft/${savedId}/create`
+    );
+  });
 });

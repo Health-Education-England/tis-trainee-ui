@@ -4,7 +4,6 @@ import { Route, Router, Switch } from "react-router-dom";
 import store from "../../../../redux/store/store";
 import history from "../../../../components/navigation/history";
 import {
-  updatedCanEditLtft,
   updatedEditPageNumberLtft,
   updatedLtft,
   updatedLtftStatus
@@ -72,7 +71,6 @@ describe("LTFT Form View - new flow: Yes path (>= 16 weeks' notice)", () => {
   const draftStartDate = dayjs().add(20, "week").format("YYYY-MM-DD");
   before(() => {
     store.dispatch(updatedLtftStatus("idle"));
-    store.dispatch(updatedCanEditLtft(true));
     mountLtftViewWithMockData({
       ...mockLtftSubmittedFormObj,
       formRef: "",
@@ -230,7 +228,6 @@ describe("LTFT Form View - new flow: Yes path (>= 16 weeks' notice)", () => {
 describe("LTFT Form View - new flow: No path (exceptional)", () => {
   it("editable DRAFT before submission: shows the exceptional answers and the derived 16-week preview, with no stamped startDate yet", () => {
     store.dispatch(updatedLtftStatus("idle"));
-    store.dispatch(updatedCanEditLtft(true));
     // Note: No path, still draft: startDate has not been stamped yet.
     mountLtftViewWithMockData({
       ...mockLtftSubmittedFormObj,
@@ -268,7 +265,6 @@ describe("LTFT Form View - new flow: No path (exceptional)", () => {
 
   it("submitted (read-only): shows the stamped compliant startDate and the requested short-notice date.", () => {
     store.dispatch(updatedLtftStatus("succeeded"));
-    store.dispatch(updatedCanEditLtft(false));
     mountLtftViewWithMockData(mockLtftSubmittedFormObj);
 
     cy.get('[data-cy="backLink-to-back-to-ltft-home"]').should("exist");
@@ -306,7 +302,6 @@ describe("LTFT Form View - new flow: No path (exceptional)", () => {
 
   it("stamps the derived 16-week startDate onto the form when a No-path draft is submitted", () => {
     store.dispatch(updatedLtftStatus("idle"));
-    store.dispatch(updatedCanEditLtft(true));
     mountLtftViewWithMockData({
       ...mockLtftSubmittedFormObj,
       formRef: "",
@@ -371,7 +366,6 @@ describe("LTFT Form View - new flow: No path (exceptional)", () => {
 
   it("editable UNSUBMITTED with a stamped startDate: shows it read-only with no Change link", () => {
     store.dispatch(updatedLtftStatus("idle"));
-    store.dispatch(updatedCanEditLtft(true));
     // Note: No path, previously stamped, now editable again after an unsubmit.
     mountLtftViewWithMockData(mockLtftUnsubmittedFormObj);
 
@@ -387,7 +381,6 @@ describe("LTFT Form View - new flow: No path (exceptional)", () => {
 
   it("editable UNSUBMITTED after the stamped startDate was cleared on edit: re-shows the derived 16-week preview", () => {
     store.dispatch(updatedLtftStatus("idle"));
-    store.dispatch(updatedCanEditLtft(true));
     mountLtftViewWithMockData({
       ...mockLtftUnsubmittedFormObj,
       canGiveCompliantStartDate: false,
@@ -408,7 +401,6 @@ describe("LTFT Form View - new flow: No path (exceptional)", () => {
 describe("LTFT Form View - new flow: 'can give...' answer", () => {
   it("SUBMITTED (read-only): shows the 'can give' answer and no legacy note", () => {
     store.dispatch(updatedLtftStatus("succeeded"));
-    store.dispatch(updatedCanEditLtft(false));
     mountLtftViewWithMockData(mockLtftSubmittedFormObj);
 
     cy.get('[data-cy="canGiveCompliantStartDate-value"]').should("exist");
@@ -418,7 +410,6 @@ describe("LTFT Form View - new flow: 'can give...' answer", () => {
 
   it("UNSUBMITTED (editable): shows the 'can give' answer with an edit link, editable declarations and no legacy note", () => {
     store.dispatch(updatedLtftStatus("idle"));
-    store.dispatch(updatedCanEditLtft(true));
     mountLtftViewWithMockData(mockLtftUnsubmittedFormObj);
 
     cy.get('[data-cy="UNSUBMITTED-header"]').should("exist");
@@ -451,7 +442,6 @@ describe("LTFT Form View - legacy: retrospective 16-week warning", () => {
 
   const mountWarningCase = (changeStartDate: Date) => {
     store.dispatch(updatedLtftStatus("idle"));
-    store.dispatch(updatedCanEditLtft(true));
     mountLtftViewWithMockData({
       ...mockLtftUnsubmittedFormObj,
       canGiveCompliantStartDate: null,
@@ -502,7 +492,6 @@ describe("LTFT Form View - legacy: read-only display & Update migration", () => 
 
   it("SUBMITTED (read-only): hides the 'can give' question, shows a read-only legacy note, displays dates read-only", () => {
     store.dispatch(updatedLtftStatus("succeeded"));
-    store.dispatch(updatedCanEditLtft(false));
     mountLtftViewWithMockData(makeLegacy(mockLtftSubmittedFormObj));
 
     cy.get('[data-cy="pageHeader-Start date"]').should("exist");
@@ -521,7 +510,6 @@ describe("LTFT Form View - legacy: read-only display & Update migration", () => 
 
   it("UNSUBMITTED (editable): hides the 'can give' question and its edit link, shows the Update action, no per-field edit links", () => {
     store.dispatch(updatedLtftStatus("idle"));
-    store.dispatch(updatedCanEditLtft(true));
     mountLtftViewWithMockData(makeLegacy(mockLtftUnsubmittedFormObj));
 
     cy.get('[data-cy="canGiveCompliantStartDate-value"]').should("not.exist");
@@ -545,15 +533,19 @@ describe("LTFT Form View - legacy: read-only display & Update migration", () => 
       mockProgrammeMemberships,
       qualifyingProgrammes
     );
-    history.push("/ltft/confirm");
+    history.push(`/ltft/${mockLtftObj.id}/view`);
     mount(
       <Provider store={store}>
         <Router history={history}>
           <Switch>
-            <Route exact path="/ltft/confirm" render={() => <LtftFormView />} />
             <Route
               exact
-              path="/ltft/create"
+              path="/ltft/:id/view"
+              render={() => <LtftFormView />}
+            />
+            <Route
+              exact
+              path="/ltft/:id/create"
               render={() => <LtftForm pmOptions={pmOptions} />}
             />
           </Switch>
@@ -564,7 +556,6 @@ describe("LTFT Form View - legacy: read-only display & Update migration", () => 
 
   it("UNSUBMITTED: confirming the Update lands the trainee on the LtftForm Start date page with the section cleared, ready to re-answer from scratch", () => {
     store.dispatch(updatedLtftStatus("idle"));
-    store.dispatch(updatedCanEditLtft(true));
     mountLegacyEditJourney(makeLegacy(mockLtftUnsubmittedFormObj));
 
     cy.get('[data-cy="updateLegacyStartDate"]').click();
@@ -615,7 +606,6 @@ describe("LTFT Form View - incomplete Start date section", () => {
 
   beforeEach(() => {
     store.dispatch(updatedLtftStatus("idle"));
-    store.dispatch(updatedCanEditLtft(true));
   });
 
   it("UNSUBMITTED: shows the incomplete notice, not the legacy one, and blocks re-submission", () => {
@@ -669,7 +659,6 @@ describe("LTFT Form View - incomplete Start date section", () => {
 
   it("SUBMITTED (read-only): shows neither notice and offers no submit action", () => {
     store.dispatch(updatedLtftStatus("succeeded"));
-    store.dispatch(updatedCanEditLtft(false));
     mountLtftViewWithMockData(makeSectionReset(mockLtftSubmittedFormObj));
 
     cy.get('[data-cy="legacyStartDateNote"]').should("not.exist");
@@ -695,14 +684,12 @@ describe("LTFT Form View - CCT calculation snapshot", () => {
   ) => {
     interceptCctList({ body: calculations });
     store.dispatch(updatedLtftStatus("idle"));
-    store.dispatch(updatedCanEditLtft(true));
     mountLtftViewWithMockData({ ...mockLtftUnsubmittedFormObj, cctSnapshot });
   };
 
   const mountReadOnly = (cctSnapshot: LtftObjNew["cctSnapshot"]) => {
     interceptCctList();
     store.dispatch(updatedLtftStatus("succeeded"));
-    store.dispatch(updatedCanEditLtft(false));
     mountLtftViewWithMockData({ ...mockLtftSubmittedFormObj, cctSnapshot });
   };
 
@@ -1023,7 +1010,6 @@ describe("LTFT Form View - CCT calculation snapshot", () => {
   it("does not block submission when the saved calculations cannot be loaded", () => {
     interceptCctList({ statusCode: 500, body: {} });
     store.dispatch(updatedLtftStatus("idle"));
-    store.dispatch(updatedCanEditLtft(true));
     mountLtftViewWithMockData({
       ...mockLtftUnsubmittedFormObj,
       cctSnapshot: null
@@ -1046,7 +1032,6 @@ describe("LTFT Form View - CCT calculation snapshot", () => {
   it("reloads the saved calculations when the failed list is retried", () => {
     interceptCctList({ statusCode: 500, body: {} });
     store.dispatch(updatedLtftStatus("idle"));
-    store.dispatch(updatedCanEditLtft(true));
     mountLtftViewWithMockData({
       ...mockLtftUnsubmittedFormObj,
       cctSnapshot: null
@@ -1177,7 +1162,6 @@ describe("LTFT Form View - CCT calculation snapshot", () => {
       const attached = mockCctCalculation({ id: "calc-1", name: "My plan" });
       interceptCctList({ statusCode: 500, body: {} });
       store.dispatch(updatedLtftStatus("idle"));
-      store.dispatch(updatedCanEditLtft(true));
       mountLtftViewWithMockData({
         ...mockLtftUnsubmittedFormObj,
         cctSnapshot: buildLtftCctSnapshot(attached)

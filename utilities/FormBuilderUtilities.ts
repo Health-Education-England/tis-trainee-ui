@@ -5,7 +5,6 @@ import {
   saveFormA,
   updateFormA,
   deleteFormA,
-  loadSavedFormA,
   resetToInitFormA,
   updatedEditPageNumber,
   updatedFormA,
@@ -22,7 +21,6 @@ import {
   saveFormB,
   updateFormB,
   deleteFormB,
-  loadSavedFormB,
   resetToInitFormB,
   updatedEditPageNumberB,
   updatedFormB,
@@ -35,10 +33,8 @@ import { IFormR } from "../models/IFormR";
 import history from "../components/navigation/history";
 import {
   deleteLtft,
-  loadSavedLtft,
   resetToInitLtft,
   saveLtft,
-  updatedCanEditLtft,
   updatedEditPageNumberLtft,
   updatedLtft,
   updateLtft
@@ -65,24 +61,6 @@ export function mapItemToNewFormat(item: KeyValue): {
 
 // ----------------------------------------------------------
 // Note - Lots of these functions below repeat the same logic for formA and formB - look to combine the form slices into one slice?
-
-export async function loadTheSavedForm(
-  pathName: string,
-  id: string,
-  history: any
-) {
-  if (pathName === "/formr-a") {
-    await store.dispatch(loadSavedFormA({ id }));
-  } else if (pathName === "/formr-b") {
-    await store.dispatch(loadSavedFormB({ id }));
-  } else if (pathName === "/ltft" || pathName === "/ltft/confirm") {
-    await store.dispatch(loadSavedLtft(id));
-  }
-  if (pathName === "/ltft/confirm") {
-    store.dispatch(updatedCanEditLtft(true));
-    history.push(pathName);
-  } else history.push(`${pathName}/create`);
-}
 
 // This is used in FormBuilder to set the initial page value (needed because when reviewing/editing mutli-page form needs to take user to the correct page)
 export function getEditPageNumber(formName: string) {
@@ -144,6 +122,7 @@ export function prepLtftFormData(
 
     const preppedData = {
       ...formData,
+      id: getDraftFormId(formData, "ltft") ?? undefined,
       pmName: programmeName ?? "",
       pmNumber: programmeNumber ?? "",
       pmStartDate: startDate ?? "",
@@ -162,8 +141,8 @@ export function prepLtftFormData(
 
 function handleLtftToConfirm(formData: FormData) {
   prepLtftFormData(formData as LtftObjNew);
-  store.dispatch(updatedCanEditLtft(true));
-  history.push("/ltft/confirm");
+  const id = getDraftFormId(formData as LtftObjNew, "ltft");
+  history.push(`/ltft/${id || "new"}/view`);
 }
 
 export function continueToConfirm(formName: FormName, formData: FormData) {
@@ -185,56 +164,12 @@ export function setEditPageNumber(formName: string, pageNumber: number) {
   }
 }
 
-// TODO: Rename function  and refactor these blocks when LTFT is added ----------------
-function getFormREditPageLocation(
-  formName: Extract<FormName, "formA" | "formB">,
-  fieldName: string
-) {
-  // TODO: change Type to FormName when LTFT is added
-  const getPath = (name: Extract<FormName, "formA" | "formB">, id?: string) => {
-    const urlName = mapFormNameToUrl(name);
-    return id ? `/${urlName}/${id}/create` : `/${urlName}/new/create`;
-  };
-
-  const pathnameMap: Record<
-    Extract<FormName, "formA" | "formB">,
-    () => string
-  > = {
-    formA: () => {
-      const id =
-        store.getState().formA.formData?.id ?? store.getState().formA.newFormId;
-      return getPath("formA", id);
-    },
-    formB: () => {
-      const id =
-        store.getState().formB.formData?.id ?? store.getState().formB.newFormId;
-      return getPath("formB", id);
-    }
-    // ,
-    // ltft: () => {
-    //   const id =
-    //     store.getState().ltft.formData?.id ?? store.getState().ltft.newFormId;
-    //   return getPath("ltft", id);
-    // }
-  };
-
-  const pathname = pathnameMap[formName]();
-
+export function getEditPageLocation(formName: FormName, fieldName: string) {
+  const id = getDraftFormId(store.getState()[formName].formData, formName);
   return {
-    pathname,
+    pathname: `/${mapFormNameToUrl(formName)}/${id || "new"}/create`,
     state: { fieldName }
   };
-}
-
-export function getEditPageLocation(formName: FormName, fieldName: string) {
-  if (formName === "ltft") {
-    return {
-      pathname: "/ltft/create",
-      state: { fieldName }
-    };
-  } else {
-    return getFormREditPageLocation(formName, fieldName);
-  }
 }
 
 // ----------------------------------------------------------------------

@@ -50,7 +50,7 @@ const mountLtftWithPms = () => {
 
   mount(
     <Provider store={store}>
-      <MemoryRouter initialEntries={["/ltft/create"]}>
+      <MemoryRouter initialEntries={["/ltft/new/create"]}>
         <LtftForm pmOptions={pmOptions} />
       </MemoryRouter>
     </Provider>

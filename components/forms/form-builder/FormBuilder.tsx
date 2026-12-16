@@ -26,7 +26,6 @@ import { Link, useLocation } from "react-router-dom";
 import { ImportantText } from "./form-sections/ImportantText";
 import { AutosaveMessage } from "../AutosaveMessage";
 import { AutosaveNote } from "../AutosaveNote";
-import { useAppSelector } from "../../../redux/hooks/hooks";
 import { StartOverButton } from "../StartOverButton";
 import ScrollToTop from "../../common/ScrollToTop";
 import { ExpanderMsg, ExpanderNameType } from "../../common/ExpanderMsg";
@@ -185,7 +184,6 @@ export default function FormBuilder({
   const [pendingGatePage, setPendingGatePage] = useState<number | null>(
     gatedInitialPage
   );
-  const canEditStatusLtft = useAppSelector(state => state.ltft.canEdit);
   const location = useLocation<LocationState>();
 
   useEffect(() => {
@@ -399,9 +397,8 @@ export default function FormBuilder({
       </nav>
       <Container>
         <Row>
-          {/* TODO: remove canEditStatusLtft after LTFT routes are refactored */}
-          {(canEditStatusLtft ||
-            location.state?.fieldName ||
+          {(location.state?.fieldName ||
+            formData.status?.current?.state === "UNSUBMITTED" ||
             formData.lifecycleState === LifeCycleState.Unsubmitted) && (
             <Col width="one-half">
               <Button
