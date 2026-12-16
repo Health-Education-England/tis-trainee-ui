@@ -45,7 +45,6 @@ type FormContextType = {
     React.SetStateAction<ReturnedWidthData | null>
   >;
   isAutosaving: boolean;
-  onAutosave?: (formData: FormData) => Promise<unknown>;
 };
 
 const FormContext = createContext<FormContextType>({} as FormContextType);
@@ -228,8 +227,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({
       setFieldWarningMsgs,
       fieldWidthData,
       setFieldWidthData,
-      isAutosaving,
-      onAutosave
+      isAutosaving
     }),
     [
       formData,
@@ -240,8 +238,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({
       handleChange,
       fieldWarningMsgs,
       fieldWidthData,
-      isAutosaving,
-      onAutosave
+      isAutosaving
     ]
   );
 

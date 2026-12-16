@@ -1,5 +1,5 @@
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks/hooks";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import {
   loadSavedLtft,
   updatedLtft,
@@ -23,6 +23,7 @@ import {
 import Declarations from "../Declarations";
 import { StartOverButton } from "../StartOverButton";
 import {
+  getEditPageLocation,
   saveDraftForm,
   setEditPageNumber
 } from "../../../utilities/FormBuilderUtilities";
@@ -212,6 +213,13 @@ export const LtftFormView = () => {
           jsonForm={formJson}
           formData={formData}
           canEdit={canEditStatus}
+          renderChangeLink={({ fieldName, pageIndex }, linkProps) => (
+            <Link
+              {...linkProps}
+              to={getEditPageLocation(formJson.name, fieldName)}
+              onClick={() => setEditPageNumber(formJson.name, pageIndex)}
+            />
+          )}
           formErrors={{}}
           pageNotices={
             startDatePageNotice

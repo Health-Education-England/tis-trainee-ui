@@ -62,6 +62,47 @@ describe("FormRForm (Part A) - new form /new/create", () => {
   });
 });
 
+describe("FormRForm (Part A) - prefill notice", () => {
+  it("should still show after leaving page 1 and coming back", () => {
+    store.dispatch(resetToInitFormA());
+    store.dispatch(updatedReference(mockedCombinedReference));
+    store.dispatch(updatedTraineeProfileData(defaultProfileTestData));
+    store.dispatch(
+      updatedFormA({
+        ...formASavedDraft,
+        isArcp: true,
+        programmeMembershipId: "1"
+      })
+    );
+    cy.stub(FormsService.prototype, "updateTraineeFormRPartA").resolves({
+      data: {}
+    });
+    mount(
+      <Provider store={store}>
+        <MemoryRouter
+          initialEntries={[
+            {
+              pathname: `/formr-a/${formASavedDraft.id}/create`,
+              state: { prefillResult: { outcome: "unavailable" } }
+            }
+          ]}
+        >
+          <Route path="/formr-a/:id/create">
+            <FormRForm formType="A" />
+          </Route>
+        </MemoryRouter>
+      </Provider>
+    );
+
+    cy.get("[data-cy=prefillUnavailableNote]").should("exist");
+    cy.get("[data-cy=navNext]").click();
+    cy.get("[data-cy=progress-header] h3").should("contain.text", "Part 2");
+    cy.get("[data-cy=navPrevious]").click();
+    cy.get("[data-cy=progress-header] h3").should("contain.text", "Part 1");
+    cy.get("[data-cy=prefillUnavailableNote]").should("exist");
+  });
+});
+
 describe("FormR Part A - UNSUBMITTED form with stale prog linkage", () => {
   const unsubmittedStaleForm = {
     ...formASavedDraft,

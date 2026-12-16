@@ -67,6 +67,11 @@ const mountView = ({
           jsonForm={jsonForm}
           formData={formData}
           canEdit={canEdit}
+          renderChangeLink={({ fieldName, pageIndex }, linkProps) => (
+            <a {...linkProps} href={`#page-${pageIndex}-${fieldName}`}>
+              {linkProps.children}
+            </a>
+          )}
           formErrors={formErrors}
           options={runnerTestOptions}
           pageNotices={{
@@ -213,7 +218,7 @@ describe("FormViewBuilder - arrays", () => {
   });
 });
 
-describe("FormViewBuilder - Change links (app seam, replaced in 1.5)", () => {
+describe("FormViewBuilder - Change links", () => {
   beforeEach(resetRunnerTestState);
 
   it("should offer Change only on editable fields", () => {
@@ -230,18 +235,21 @@ describe("FormViewBuilder - Change links (app seam, replaced in 1.5)", () => {
     cy.get("a[data-cy^=edit-]").should("not.exist");
   });
 
-  it("should go to the field's page in the form when Change is clicked", () => {
+  it("should give the app the field and its page for each Change link", () => {
     mountView();
 
-    cy.get("[data-cy=edit-street]")
-      .should("have.attr", "href", "/formr-a/new/create")
-      .click();
-    cy.wrap(history)
-      .its("location.pathname")
-      .should("eq", "/formr-a/new/create");
-    cy.wrap(store)
-      .invoke("getState")
-      .its("formA.editPageNumber")
-      .should("eq", 1);
+    cy.get("[data-cy=edit-fullName]")
+      .should("have.text", "Change")
+      .and("have.attr", "href", "#page-0-fullName");
+    cy.get("[data-cy=edit-street]").should(
+      "have.attr",
+      "href",
+      "#page-1-street"
+    );
+    cy.get("[data-cy=edit-previousRoles-0]").should(
+      "have.attr",
+      "href",
+      "#page-1-previousRoles-0"
+    );
   });
 });

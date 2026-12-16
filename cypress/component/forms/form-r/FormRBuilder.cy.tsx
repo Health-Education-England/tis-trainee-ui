@@ -15,6 +15,16 @@ import {
 } from "../../../../components/forms/form-builder/FormBuilder";
 import formAJson from "../../../../components/forms/form-builder/form-r/part-a/formA.json";
 import { formAValidationSchema } from "../../../../components/forms/form-builder/form-r/part-a/formAValidationSchema";
+import {
+  resetToInitLtft,
+  updatedCanEditLtft
+} from "../../../../redux/slices/ltftSlice";
+import {
+  resetToInitFormA,
+  updatedEditPageNumber
+} from "../../../../redux/slices/formASlice";
+import { formASavedDraft } from "../../../../mock-data/draft-formr-parta";
+import { LifeCycleState } from "../../../../models/LifeCycleState";
 import { FormsService } from "../../../../services/FormsService";
 import {
   buildFormRPrefill,
@@ -119,9 +129,9 @@ const stubAutosave = () => {
   cy.stub(FormsService.prototype, "saveTraineeFormRPartA").resolves({
     data: { id: "draft-1" }
   });
-  cy.stub(FormsService.prototype, "updateTraineeFormRPartA").resolves({
-    data: {}
-  });
+  cy.stub(FormsService.prototype, "updateTraineeFormRPartA")
+    .as("updateFormA")
+    .resolves({ data: {} });
 };
 
 describe("FormRBuilder - programme linkage", () => {
@@ -372,5 +382,62 @@ describe("FormRBuilder - prefill notices", () => {
     cy.get(arcpRadio).click();
     cy.get("[data-cy=noLinkageOptionsNote]").should("exist");
     cy.get(unavailableNote).should("not.exist");
+  });
+});
+
+describe("FormRBuilder - Return to Review & submit", () => {
+  const draft = {
+    isArcp: null,
+    programmeMembershipId: null,
+    lifecycleState: LifeCycleState.Draft
+  };
+
+  beforeEach(() => {
+    stubAutosave();
+    store.dispatch(resetToInitLtft());
+    store.dispatch(resetToInitFormA());
+    history.replace("/formr-a/draft-1/create");
+  });
+
+  it("should ignore an LTFT application that is being edited", () => {
+    store.dispatch(updatedCanEditLtft(true));
+    mountLinkage(draft);
+
+    cy.get("[data-cy=progress-header]").should("exist");
+    cy.get("[data-cy=BtnShortcutToConfirm]").should("not.exist");
+  });
+
+  it("should scroll to the field after a Change link, and keep the button after Previous", () => {
+    store.dispatch(updatedEditPageNumber(1));
+    history.replace("/formr-a/draft-1/create", { fieldName: "forename" });
+    cy.spy(Element.prototype, "scrollIntoView").as("scrollIntoView");
+    mountLinkage(draft);
+
+    cy.get("#forename").then($field => {
+      cy.get("@scrollIntoView").should("have.been.calledOn", $field[0]);
+    });
+
+    cy.get("[data-cy=progress-header] h3").should("contain.text", "Part 2");
+    cy.get("[data-cy=BtnShortcutToConfirm]").should("exist");
+    cy.get("[data-cy=navPrevious]").click();
+    cy.get("[data-cy=progress-header] h3").should("contain.text", "Part 1");
+    cy.get("[data-cy=BtnShortcutToConfirm]").should("exist");
+  });
+
+  it("should save an unsubmitted form and open its review page", () => {
+    mountLinkage({
+      ...formASavedDraft,
+      lifecycleState: LifeCycleState.Unsubmitted,
+      isArcp: true,
+      programmeMembershipId: acuteMedicineNow
+    });
+
+    cy.get("[data-cy=BtnShortcutToConfirm]").click();
+    cy.wrap(history)
+      .its("location.pathname")
+      .should("eq", `/formr-a/${formASavedDraft.id}/view`);
+    cy.get("@updateFormA").should("have.been.calledWithMatch", {
+      id: formASavedDraft.id
+    });
   });
 });

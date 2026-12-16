@@ -10,7 +10,6 @@ import { Dates } from "./form-fields/Dates";
 import { Checkboxes } from "./form-fields/Checkboxes";
 import { Radios } from "./form-fields/Radios";
 import { FormArrayPanelBuilder } from "./FormArrayPanelBuilder";
-import { useScrollToField } from "../../../utilities/hooks/useScrollToField";
 import { useFormContext } from "./FormContext";
 import { lazyWithReload } from "../../../utilities/LazyUtilities";
 
@@ -58,13 +57,6 @@ export function FormFieldBuilder({
   } = field;
   const { arrayIndex, arrayName } = arrayDetails ?? {};
   const { currentPageFields, formData } = useFormContext();
-
-  const shouldAttachScroll = arrayIndex === undefined && !arrayName;
-
-  useScrollToField(target => {
-    if (!shouldAttachScroll) return false;
-    return target === name;
-  });
 
   switch (type) {
     case "array":

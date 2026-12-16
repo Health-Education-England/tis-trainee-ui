@@ -423,6 +423,19 @@ describe("FormRView (Part A) - stale linkage on an UNSUBMITTED form", () => {
     cy.get('[data-cy="edit-completionDate"]').should("exist");
   });
 
+  it("opens the form at the field's page when Change is clicked", () => {
+    cy.get('[data-cy="edit-surname"]').click();
+    cy.get('[data-cy="linkage-form-page"]')
+      .should("exist")
+      .then(() => {
+        expect(history.location.pathname).to.equal(
+          `/formr-a/${unsubmittedStaleForm.id}/create`
+        );
+        expect(history.location.state).to.deep.equal({ fieldName: "surname" });
+        expect(store.getState().formA.editPageNumber).to.equal(1);
+      });
+  });
+
   it("keeps the linkage when the trainee cancels the update", () => {
     cy.get('[data-cy="updateStaleLinkage"]').click();
     cy.get(`[data-cy="warningText-${formRStaleLinkageGateLabel}"]`).should(

@@ -4,7 +4,6 @@ import { Button, Card } from "nhsuk-react-components";
 import { formatFieldName, showFormField } from "./FormRunnerUtilities";
 import { FormFieldBuilder } from "./FormFieldBuilder";
 import { useFormContext } from "./FormContext";
-import { useScrollToField } from "../../../utilities/hooks/useScrollToField";
 
 type FormArrayPanelBuilderProps = {
   field: Field;
@@ -18,11 +17,6 @@ export function FormArrayPanelBuilder({
   options
 }: Readonly<FormArrayPanelBuilderProps>) {
   const { formData, setFormData, setIsFormDirty } = useFormContext();
-
-  useScrollToField(
-    (target: string) =>
-      target === field.name || target.startsWith(`${field.name}-`)
-  );
 
   const newPanel = () => {
     const arrPanel = field.objectFields?.reduce((panel, objField) => {

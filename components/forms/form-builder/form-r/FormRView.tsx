@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import FormViewBuilder from "../FormViewBuilder";
 import ScrollTo from "../../ScrollTo";
 import FormSavePDF from "../../FormSavePDF";
@@ -250,6 +250,13 @@ const FormRReviewView = ({
         jsonForm={formJson}
         formData={formData}
         canEdit={canEdit}
+        renderChangeLink={({ fieldName, pageIndex }, linkProps) => (
+          <Link
+            {...linkProps}
+            to={getEditPageLocation(formJson.name, fieldName)}
+            onClick={() => setEditPageNumber(formJson.name, pageIndex)}
+          />
+        )}
         formErrors={errors}
         options={formOptions}
         pageNotices={linkagePageNotice}

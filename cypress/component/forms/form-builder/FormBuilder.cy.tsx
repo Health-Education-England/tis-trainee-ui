@@ -1,11 +1,7 @@
 import FormBuilder from "../../../../components/forms/form-builder/FormBuilder";
 import store from "../../../../redux/store/store";
 import history from "../../../../components/navigation/history";
-import {
-  updatedEditPageNumber,
-  updatedNewFormId
-} from "../../../../redux/slices/formASlice";
-import { LifeCycleState } from "../../../../models/LifeCycleState";
+import { updatedNewFormId } from "../../../../redux/slices/formASlice";
 import { FormData } from "../../../../components/forms/form-builder/FormBuilder";
 import {
   FormDataProbe,
@@ -16,7 +12,20 @@ import {
   validRunnerData
 } from "./runnerTestForm";
 
-const mountBuilder = (initialData: FormData, pageIndex = 0) =>
+type BuilderProps = {
+  initialPage?: number;
+  initialField?: string;
+  showReturnToReview?: boolean;
+};
+
+const mountBuilder = (
+  initialData: FormData,
+  {
+    initialPage = 0,
+    initialField,
+    showReturnToReview = false
+  }: BuilderProps = {}
+) =>
   mountInRunner(
     <>
       <FormDataProbe
@@ -28,11 +37,15 @@ const mountBuilder = (initialData: FormData, pageIndex = 0) =>
         pageNotices={{
           "Your details": <p data-cy="detailsNotice">A page notice</p>
         }}
+        initialPage={initialPage}
+        initialField={initialField}
+        showReturnToReview={showReturnToReview}
+        onReview={cy.stub().as("onReview")}
         onSaveAndExit={cy.stub().as("onSaveAndExit").resolves()}
       />
     </>,
     initialData,
-    pageIndex
+    initialPage
   );
 
 const header = "[data-cy=progress-header] h3";
@@ -66,9 +79,8 @@ describe("FormBuilder - page layout", () => {
       .and("have.attr", "readonly");
   });
 
-  it("should open on the page held in the store's edit page number", () => {
-    store.dispatch(updatedEditPageNumber(1));
-    mountBuilder(validRunnerData, 1);
+  it("should open on the initial page", () => {
+    mountBuilder(validRunnerData, { initialPage: 1 });
 
     cy.get(header).should("have.text", "Part 2 of 2 - Your history");
     cy.get("[data-cy=detailsNotice]").should("not.exist");
@@ -163,7 +175,6 @@ describe("FormBuilder - validation and page navigation", () => {
   });
 
   it("should list array item errors under a numbered heading", () => {
-    store.dispatch(updatedEditPageNumber(1));
     mountBuilder(
       {
         ...validRunnerData,
@@ -172,7 +183,7 @@ describe("FormBuilder - validation and page navigation", () => {
           { roleTitle: "", roleStart: "" }
         ]
       },
-      1
+      { initialPage: 1 }
     );
 
     cy.get("[data-cy=navNext]").click();
@@ -183,36 +194,81 @@ describe("FormBuilder - validation and page navigation", () => {
   });
 });
 
-describe("FormBuilder - app seams (saving by callback; the rest replaced in 1.5-1.6)", () => {
+describe("FormBuilder - scrolling to the initial field", () => {
+  beforeEach(() => {
+    resetRunnerTestState();
+    cy.spy(Element.prototype, "scrollIntoView").as("scrollIntoView");
+  });
+
+  // Note: Cypress scrolls to the links it clicks, and they have no id.
+  const expectScrolledIds = (ids: string[]) =>
+    cy.get("@scrollIntoView").should(spy => {
+      const { thisValues } = spy as unknown as { thisValues: Element[] };
+      const scrolledIds = thisValues.map(element => element.id).filter(Boolean);
+      expect(scrolledIds).to.deep.equal(ids);
+    });
+
+  it("should scroll to the field once, and not again on returning to its page", () => {
+    mountBuilder(validRunnerData, { initialPage: 1, initialField: "street" });
+    expectScrolledIds(["street"]);
+
+    cy.get("[data-cy=navPrevious]").click();
+    cy.get(header).should("have.text", "Part 1 of 2 - Your details");
+    cy.get("[data-cy=navNext]").click();
+    cy.get(header).should("have.text", "Part 2 of 2 - Your history");
+    cy.get("[data-cy=street-input]").should("be.visible");
+    cy.wait(200);
+    expectScrolledIds(["street"]);
+  });
+
+  it("should scroll to an item in an array", () => {
+    mountBuilder(
+      {
+        ...validRunnerData,
+        previousRoles: [{ roleTitle: "Registrar", roleStart: "" }]
+      },
+      { initialPage: 1, initialField: "previousRoles-0" }
+    );
+    expectScrolledIds(["previousRoles-0"]);
+  });
+
+  it("should not scroll without an initial field", () => {
+    mountBuilder(validRunnerData);
+    cy.get("[data-cy=fullName-input]").should("be.visible");
+    cy.wait(200);
+    expectScrolledIds([]);
+  });
+});
+
+describe("FormBuilder - app seams (saving and navigation by callback; the buttons replaced in 1.6)", () => {
   beforeEach(resetRunnerTestState);
 
-  it("should save the draft and go to the review page from the last page", () => {
-    store.dispatch(updatedEditPageNumber(1));
-    mountBuilder(validRunnerData, 1);
+  it("should pass the form data to onReview from the last page, and leave the saving and navigation to the app", () => {
+    mountBuilder(validRunnerData, { initialPage: 1 });
 
     cy.get("[data-cy=navNext]").click();
-    cy.get("@onAutosave")
+    cy.get("@onReview")
       .should("have.been.calledOnce")
       .and("have.been.calledWithMatch", {
         id: "test-form-1",
         fullName: "Ann Example"
       });
-    cy.wrap(history)
-      .its("location.pathname")
-      .should("eq", "/formr-a/test-form-1/view");
-  });
-
-  it("should not save or leave the last page when it has errors", () => {
-    store.dispatch(updatedEditPageNumber(1));
-    mountBuilder({ ...validRunnerData, address: { street: "" } }, 1);
-
-    cy.get("[data-cy=navNext]").click();
-    cy.get(errorSummary).should("exist");
     cy.get("@onAutosave").should("not.have.been.called");
     cy.wrap(history).its("location.pathname").should("eq", "/");
   });
 
-  it("should hide Return to Review & submit on a draft", () => {
+  it("should not call onReview when the last page has errors", () => {
+    mountBuilder(
+      { ...validRunnerData, address: { street: "" } },
+      { initialPage: 1 }
+    );
+
+    cy.get("[data-cy=navNext]").click();
+    cy.get(errorSummary).should("exist");
+    cy.get("@onReview").should("not.have.been.called");
+  });
+
+  it("should hide Return to Review & submit unless the app asks for it", () => {
     mountBuilder(validRunnerData);
 
     cy.get("[data-cy=BtnShortcutToConfirm]").should("not.exist");
@@ -227,22 +283,24 @@ describe("FormBuilder - app seams (saving by callback; the rest replaced in 1.5-
     cy.get("[data-cy=startOverButton]").should("exist");
   });
 
-  it("should let an unsubmitted form return to Review & submit from any page", () => {
+  it("should call onReview from any page with Return to Review & submit", () => {
+    mountBuilder(validRunnerData, { showReturnToReview: true });
+
+    cy.get("[data-cy=BtnShortcutToConfirm]").click();
+    cy.get("@onReview")
+      .should("have.been.calledOnce")
+      .and("have.been.calledWithMatch", { id: "test-form-1" });
+  });
+
+  it("should hide Start over on an unsubmitted form", () => {
     store.dispatch(updatedNewFormId("new-form-1"));
     mountBuilder({
       ...validRunnerData,
-      lifecycleState: LifeCycleState.Unsubmitted,
       status: { current: { state: "UNSUBMITTED" } }
     });
 
+    cy.get("[data-cy=progress-header]").should("exist");
     cy.get("[data-cy=startOverButton]").should("not.exist");
-    cy.get("[data-cy=BtnShortcutToConfirm]").click();
-    cy.get("@onAutosave").should("have.been.calledWithMatch", {
-      id: "test-form-1"
-    });
-    cy.wrap(history)
-      .its("location.pathname")
-      .should("eq", "/formr-a/test-form-1/view");
   });
 
   it("should pass the form data to onSaveAndExit on Save & exit", () => {

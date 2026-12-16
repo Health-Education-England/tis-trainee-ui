@@ -1,20 +1,24 @@
-import { Field, Form, FormData, FormErrorsType, FormName } from "./FormBuilder";
+import { Field, Form, FormData, FormErrorsType } from "./FormBuilder";
 import { Card, SummaryList } from "nhsuk-react-components";
-import {
-  getEditPageLocation,
-  setEditPageNumber
-} from "../../../utilities/FormBuilderUtilities";
 import { formatFieldName, showFormField } from "./FormRunnerUtilities";
 import { DateUtilities } from "../../../utilities/DateUtilities";
 import { strDateRegex } from "../../../utilities/Constants";
-import { Link } from "react-router-dom";
+
+type RenderChangeLink = (
+  target: { fieldName: string; pageIndex: number },
+  linkProps: {
+    className: string;
+    children: React.ReactNode;
+    "data-cy": string;
+  }
+) => React.ReactNode;
 
 type VisibleFieldProps = {
   field: Field;
   formData: FormData;
   formErrors: FormErrorsType;
   pageIndex: number;
-  jsonFormName: FormName;
+  renderChangeLink: RenderChangeLink;
   canEdit: boolean;
   options?: any;
   lockedFields?: Set<string>;
@@ -26,7 +30,7 @@ function VisibleField({
   formData,
   formErrors,
   pageIndex,
-  jsonFormName,
+  renderChangeLink,
   canEdit,
   options,
   lockedFields,
@@ -50,7 +54,7 @@ function VisibleField({
             formData={formData[field.name]}
             formErrors={formErrors}
             pageIndex={pageIndex}
-            jsonFormName={jsonFormName}
+            renderChangeLink={renderChangeLink}
             canEdit={canEdit}
             options={options}
             lockedFields={lockedFields}
@@ -74,7 +78,7 @@ function VisibleField({
           field={field}
           canEdit={canEdit}
           pageIndex={pageIndex}
-          jsonFormName={jsonFormName}
+          renderChangeLink={renderChangeLink}
           formErrors={formErrors}
         />
       </div>
@@ -108,7 +112,7 @@ function VisibleField({
               <ChangeLink
                 targetField={field.name}
                 label={field.label ?? ""}
-                jsonFormName={jsonFormName}
+                renderChangeLink={renderChangeLink}
                 pageIndex={pageIndex}
               />
             </SummaryList.Action>
@@ -154,6 +158,7 @@ type FormViewBuilder = {
   jsonForm: Form;
   formData: FormData;
   canEdit: boolean;
+  renderChangeLink: RenderChangeLink;
   formErrors: FormErrorsType;
   options?: any;
   pageNotices?: Record<string, React.ReactNode>;
@@ -165,6 +170,7 @@ export default function FormViewBuilder({
   jsonForm,
   formData,
   canEdit,
+  renderChangeLink,
   formErrors,
   options,
   pageNotices,
@@ -192,7 +198,7 @@ export default function FormViewBuilder({
                     formData={formData}
                     formErrors={formErrors}
                     pageIndex={pageIndex}
-                    jsonFormName={jsonForm.name}
+                    renderChangeLink={renderChangeLink}
                     canEdit={canEdit}
                     options={options}
                     lockedFields={lockedFields}
@@ -234,7 +240,7 @@ type ArrayFieldRendererProps = {
   field: Field;
   canEdit: boolean;
   pageIndex: number;
-  jsonFormName: FormName;
+  renderChangeLink: RenderChangeLink;
   formErrors: FormErrorsType;
 };
 
@@ -243,7 +249,7 @@ function ArrayFieldRenderer({
   field,
   canEdit,
   pageIndex,
-  jsonFormName,
+  renderChangeLink,
   formErrors
 }: Readonly<ArrayFieldRendererProps>) {
   if (!fieldVal || fieldVal.length === 0) {
@@ -254,7 +260,7 @@ function ArrayFieldRenderer({
           <>
             <p
               data-cy="empty-array-panel-val"
-              style={{ fontSize: "19px" }}
+              className="nhsuk-u-font-size-19"
               id={field.name}
               tabIndex={-1}
             >
@@ -273,7 +279,7 @@ function ArrayFieldRenderer({
             <ChangeLink
               targetField={field.name}
               label={field.label ?? ""}
-              jsonFormName={jsonFormName}
+              renderChangeLink={renderChangeLink}
               pageIndex={pageIndex}
             />
           ) : null
@@ -288,7 +294,10 @@ function ArrayFieldRenderer({
         <ArrayPanel
           key={index}
           title={
-            <strong style={{ color: "#005eb8", fontSize: "19px" }}>
+            <strong
+              className="nhsuk-u-font-size-19"
+              style={{ color: "#005eb8" }}
+            >
               {index + 1}.
             </strong>
           }
@@ -297,7 +306,7 @@ function ArrayFieldRenderer({
               <ChangeLink
                 targetField={`${field.name}-${index}`}
                 label={`item ${index + 1}`}
-                jsonFormName={jsonFormName}
+                renderChangeLink={renderChangeLink}
                 pageIndex={pageIndex}
               />
             ) : null
@@ -383,26 +392,25 @@ function ArrayPanel({ children, title, action }: Readonly<ArrayPanelProps>) {
 type ChangeLinkProps = {
   targetField: string;
   label: string;
-  jsonFormName: FormName;
+  renderChangeLink: RenderChangeLink;
   pageIndex: number;
 };
 
 const ChangeLink = ({
   targetField,
   label,
-  jsonFormName,
+  renderChangeLink,
   pageIndex
 }: ChangeLinkProps) => (
   <>
-    <Link
-      to={getEditPageLocation(jsonFormName, targetField)}
-      data-cy={`edit-${targetField}`}
-      onClick={() => setEditPageNumber(jsonFormName, pageIndex)}
-      className="nhsuk-link--no-visited-state"
-      style={{ fontSize: "19px" }}
-    >
-      Change
-    </Link>
+    {renderChangeLink(
+      { fieldName: targetField, pageIndex },
+      {
+        className: "nhsuk-link--no-visited-state nhsuk-u-font-size-19",
+        children: "Change",
+        "data-cy": `edit-${targetField}`
+      }
+    )}
     <span className="nhsuk-u-visually-hidden">{`Change: ${label}`}</span>
   </>
 );

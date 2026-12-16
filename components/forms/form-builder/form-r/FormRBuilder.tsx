@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import FormBuilder, { Form } from "../FormBuilder";
 import { useFormContext } from "../FormContext";
+import { useLocation } from "react-router-dom";
+import { LifeCycleState } from "../../../../models/LifeCycleState";
 import { useAppSelector } from "../../../../redux/hooks/hooks";
 import { selectTraineeProfile } from "../../../../redux/slices/traineeProfileSlice";
 import {
@@ -19,7 +21,9 @@ import {
   PROG_LINK_PAGE_NAME
 } from "../../../../utilities/Constants";
 import {
+  continueToConfirm,
   FormDataType,
+  getEditPageNumber,
   saveDraftForm
 } from "../../../../utilities/FormBuilderUtilities";
 
@@ -36,6 +40,8 @@ export function FormRBuilder({
   prefillResult
 }: Readonly<FormRBuilderProps>) {
   const { formData, setFormData, jsonForm } = useFormContext();
+  const form = jsonForm as Form;
+  const location = useLocation<{ fieldName?: string }>();
   const programmesArr =
     useAppSelector(selectTraineeProfile).programmeMemberships;
 
@@ -95,9 +101,24 @@ export function FormRBuilder({
       options={{ ...options, arcpOptions, linkedProgrammeOptions }}
       validationSchema={validationSchema}
       pageNotices={{ [PROG_LINK_PAGE_NAME]: linkageNotice }}
-      onSaveAndExit={data =>
-        saveDraftForm(jsonForm as Form, data as FormDataType)
+      initialPage={getEditPageNumber(form.name)}
+      initialField={location.state?.fieldName}
+      showReturnToReview={
+        !!location.state?.fieldName ||
+        lifecycleState === LifeCycleState.Unsubmitted
       }
+      onReview={data => {
+        void saveDraftForm(
+          form,
+          data as FormDataType,
+          true,
+          false,
+          false,
+          false
+        );
+        continueToConfirm(form.name, data);
+      }}
+      onSaveAndExit={data => saveDraftForm(form, data as FormDataType)}
     />
   );
 }

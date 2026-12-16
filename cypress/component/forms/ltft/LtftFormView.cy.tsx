@@ -602,6 +602,28 @@ describe("LTFT Form View - legacy: read-only display & Update migration", () => 
     cy.navNext();
     cy.get("h3").contains("Part 5 of 10 - Reason(s) for applying");
   });
+
+  it("UNSUBMITTED: Change opens the field's page, and Return to Review & submit saves and comes back", () => {
+    cy.stub(FormsService.prototype, "updateLtft")
+      .as("updateLtft")
+      .resolves({ data: mockLtftDraftFirstSuccessSaveResponseDto });
+    store.dispatch(updatedLtftStatus("idle"));
+    store.dispatch(updatedCanEditLtft(true));
+    mountLegacyEditJourney(mockLtftUnsubmittedFormObj);
+
+    cy.spy(Element.prototype, "scrollIntoView").as("scrollIntoView");
+    cy.get('[data-cy="edit-wte"]').click();
+    cy.get("h3").contains(
+      "Part 3 of 10 - Proposed change to your working hours"
+    );
+    cy.get("#wte").then($field => {
+      cy.get("@scrollIntoView").should("have.been.calledOn", $field[0]);
+    });
+    cy.get('[data-cy="BtnShortcutToConfirm"]').click();
+    cy.get('[data-cy="reviewSubmitHeading"]').should("exist");
+    cy.wrap(history).its("location.pathname").should("eq", "/ltft/confirm");
+    cy.get("@updateLtft").should("have.been.calledOnce");
+  });
 });
 
 describe("LTFT Form View - incomplete Start date section", () => {

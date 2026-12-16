@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "react-datepicker/dist/react-datepicker.css";
 import {
   ArrowLeftIcon,
@@ -11,20 +11,14 @@ import {
   Row
 } from "nhsuk-react-components";
 import {
-  getEditPageNumber,
-  continueToConfirm
-} from "../../../utilities/FormBuilderUtilities";
-import {
   createErrorObject,
   validateFields,
   formatFieldName,
   showFormField
 } from "./FormRunnerUtilities";
-import { Link, useLocation } from "react-router-dom";
 import { ImportantText } from "./form-sections/ImportantText";
 import { AutosaveMessage } from "../AutosaveMessage";
 import { AutosaveNote } from "../AutosaveNote";
-import { useAppSelector } from "../../../redux/hooks/hooks";
 import { StartOverButton } from "../StartOverButton";
 import ScrollToTop from "../../common/ScrollToTop";
 import { ExpanderMsg, ExpanderNameType } from "../../common/ExpanderMsg";
@@ -33,7 +27,6 @@ import { useFormContext } from "./FormContext";
 import { SaveAndExitButton } from "../SaveAndExitButton";
 import { getPageGate, PageGateName } from "../../../utilities/pageGates";
 import { PageGateModal } from "../../common/PageGateModal";
-import { LifeCycleState } from "../../../models/LifeCycleState";
 
 export type FieldType =
   | "text"
@@ -113,6 +106,10 @@ type FormBuilderProps = {
   options: any;
   validationSchema: any;
   pageNotices?: Record<string, React.ReactNode>;
+  initialPage: number;
+  initialField?: string;
+  showReturnToReview: boolean;
+  onReview: (formData: FormData) => void;
   onSaveAndExit: (formData: FormData) => Promise<unknown>;
 };
 export type MatcherName =
@@ -137,14 +134,14 @@ export type FieldErrorType =
   | FieldErrorType[];
 export type FormErrorsType = { [key: string]: FieldErrorType };
 
-type LocationState = {
-  fieldName?: string;
-};
-
 export default function FormBuilder({
   options,
   validationSchema,
   pageNotices,
+  initialPage,
+  initialField,
+  showReturnToReview,
+  onReview,
   onSaveAndExit
 }: Readonly<FormBuilderProps>) {
   const {
@@ -155,8 +152,7 @@ export default function FormBuilder({
     currentPageFields,
     setCurrentPageFields,
     jsonForm,
-    isAutosaving,
-    onAutosave
+    isAutosaving
   } = useFormContext();
 
   const conditionalChildNames = new Set(
@@ -170,30 +166,38 @@ export default function FormBuilder({
   const jsonFormName = builderForm.name;
   const pages = builderForm.pages;
   const lastPage = pages.length - 1;
-  const initialPageValue = getEditPageNumber(jsonFormName);
   const gatedInitialPage = () =>
-    getPageGate(pages[initialPageValue]?.gatedIf)?.shouldGate(formData)
-      ? initialPageValue
+    getPageGate(pages[initialPage]?.gatedIf)?.shouldGate(formData)
+      ? initialPage
       : null;
   const [currentPage, setCurrentPage] = useState(() => {
-    if (gatedInitialPage() === null) return initialPageValue;
-    return initialPageValue === lastPage
-      ? initialPageValue - 1
-      : initialPageValue + 1;
+    if (gatedInitialPage() === null) return initialPage;
+    return initialPage === lastPage ? initialPage - 1 : initialPage + 1;
   });
   const [formErrors, setFormErrors] = useState<any>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pendingGatePage, setPendingGatePage] = useState<number | null>(
     gatedInitialPage
   );
-  const canEditStatusLtft = useAppSelector(state => state.ltft.canEdit);
-  const location = useLocation<LocationState>();
+  const fieldToScrollToRef = useRef(initialField);
 
   useEffect(() => {
     setCurrentPageFields(
       pages[currentPage].sections.flatMap((section: Section) => section.fields)
     );
   }, [currentPage, pages, formData, setCurrentPageFields]);
+
+  useEffect(() => {
+    const fieldId = fieldToScrollToRef.current;
+    if (!fieldId) return;
+    const scrollTimer = setTimeout(() => {
+      const fieldElement = document.getElementById(fieldId);
+      if (!fieldElement) return;
+      fieldElement.scrollIntoView({ behavior: "smooth", block: "center" });
+      fieldToScrollToRef.current = undefined;
+    }, 0);
+    return () => clearTimeout(scrollTimer);
+  }, [currentPage]);
 
   useEffect(() => {
     if (isFormDirty) {
@@ -250,8 +254,7 @@ export default function FormBuilder({
     validateFields(currentPageFields, formData, validationSchema)
       .then(() => {
         if (currentPage === lastPage || isShortcut) {
-          void onAutosave?.(formData); // Note: use void to keep 'straight-to-Confirm' behaviour.
-          continueToConfirm(jsonFormName, formData);
+          onReview(formData);
         } else {
           goToPage(currentPage + 1);
         }
@@ -343,12 +346,14 @@ export default function FormBuilder({
         <ul className="nhsuk-list nhsuk-pagination__list">
           <li className="nhsuk-pagination-item--previous">
             {currentPage > 0 && pages.length > 1 && (
-              <Link
-                to="#"
+              // eslint-disable-next-line jsx-a11y/anchor-is-valid
+              <a
+                href="#"
                 className={
                   "nhsuk-pagination__link nhsuk-pagination__link--prev"
                 }
-                onClick={() => {
+                onClick={e => {
+                  e.preventDefault();
                   setIsFormDirty(false);
                   setFormErrors({});
                   goToPage(currentPage - 1);
@@ -363,12 +368,13 @@ export default function FormBuilder({
                   }`}</div>
                 </span>
                 <ArrowLeftIcon />
-              </Link>
+              </a>
             )}
           </li>
           <li className="nhsuk-pagination-item--next">
-            <Link
-              to="#"
+            {/* eslint-disable-next-line jsx-a11y/anchor-is-valid */}
+            <a
+              href="#"
               className={`nhsuk-pagination__link nhsuk-pagination__link--next ${
                 Object.keys(formErrors).length > 0 ? "disabled-link" : ""
               }`}
@@ -387,16 +393,13 @@ export default function FormBuilder({
                 )}
               </span>
               <ArrowRightIcon />
-            </Link>
+            </a>
           </li>
         </ul>
       </nav>
       <Container>
         <Row>
-          {/* TODO: remove canEditStatusLtft after LTFT routes are refactored */}
-          {(canEditStatusLtft ||
-            location.state?.fieldName ||
-            formData.lifecycleState === LifeCycleState.Unsubmitted) && (
+          {showReturnToReview && (
             <Col width="one-half">
               <Button
                 onClick={(e: { preventDefault: () => void }) =>
