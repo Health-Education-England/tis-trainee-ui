@@ -6,10 +6,14 @@ import {
 } from "../../../redux/slices/ltftSlice";
 import { useFormLoad } from "../../../utilities/hooks/useFormLoad";
 import { useSelectFormData } from "../../../utilities/hooks/useSelectFormData";
-import { Form as FormType, FormName } from "../form-builder/FormBuilder";
+import {
+  Form as FormType,
+  FormErrors,
+  FormName
+} from "../form-builder/FormBuilder";
 import ltftJson from "./ltft.json";
 import FormViewBuilder from "../form-builder/FormViewBuilder";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useState } from "react";
 import {
   Button,
   Card,
@@ -29,9 +33,9 @@ import {
 } from "../../../utilities/FormBuilderUtilities";
 import {
   computedValueGenerators,
-  isDateWithin16WeeksOfFirstDate,
-  validateFields
+  isDateWithin16WeeksOfFirstDate
 } from "../form-builder/FormRunnerUtilities";
+import { useFormReviewErrors } from "../../../utilities/hooks/useFormReviewErrors";
 import { useSubmitting } from "../../../utilities/hooks/useSubmitting";
 import TextInputField from "../TextInputField";
 import { Form, Formik } from "formik";
@@ -82,15 +86,18 @@ export const LtftFormView = () => {
     page => page.pageName === START_DATE_PAGE_NAME
   );
 
-  const isStartDateSectionValid = useStartDateSectionValidity(
-    formJson,
-    startDatePageIndex,
-    formData
-  );
-
   // Note: a legacy application can be re-submitted with its original start date details (e.g. startDate <16wks) untouched, so it is exempt from the 'new page' validation.
-  const isStartDateSectionSubmittable =
-    hasLegacyStartDate || isStartDateSectionValid;
+  const errors = useFormReviewErrors({
+    formJson,
+    formData,
+    validationSchema: ltftValidationSchema,
+    isEnabled: canEditStatus && !isSubmitting,
+    skippedPageName: hasLegacyStartDate ? START_DATE_PAGE_NAME : undefined
+  });
+  const hasErrors = Object.keys(errors).length > 0;
+  const hasStartDateErrors = formJson.pages[startDatePageIndex].sections.some(
+    section => section.fields.some(field => errors[field.name])
+  );
 
   const goToStartDatePage = () => {
     setEditPageNumber(formJson.name, startDatePageIndex);
@@ -113,7 +120,7 @@ export const LtftFormView = () => {
         onEditClick={() => setShowLegacyStartDateModal(true)}
       />
     );
-  } else if (canEditStatus && !isStartDateSectionValid) {
+  } else if (canEditStatus && hasStartDateErrors) {
     startDatePageNotice = (
       <IncompleteStartDateNotice onCompleteClick={goToStartDatePage} />
     );
@@ -205,11 +212,12 @@ export const LtftFormView = () => {
       <h2 data-cy="reviewSubmitHeading">
         Review & submit your LTFT training application
       </h2>
+      {hasErrors && <FormErrors formErrors={errors} />}
       <FormViewBuilder
         jsonForm={formJson}
         formData={formData}
         canEdit={canEditStatus}
-        formErrors={{}}
+        formErrors={errors}
         pageNotices={
           startDatePageNotice
             ? { [START_DATE_PAGE_NAME]: startDatePageNotice }
@@ -241,7 +249,7 @@ export const LtftFormView = () => {
             currentState={formData.status?.current?.state}
             isSubmitting={isSubmitting}
             canSubmit={canSubmit}
-            isStartDateSectionSubmittable={isStartDateSectionSubmittable}
+            hasErrors={hasErrors}
             onSubmit={handleSubClick}
           />
         )}
@@ -298,26 +306,6 @@ export const LtftFormView = () => {
     </LtftViewWrapper>
   );
 };
-
-// Note: This check is to make sure a legacy start date page reset can't be left incomplete
-function useStartDateSectionValidity(
-  formJson: FormType,
-  startDatePageIndex: number,
-  formData: LtftObjNew
-) {
-  const [isStartDateSectionValid, setIsStartDateSectionValid] = useState(true);
-
-  useEffect(() => {
-    const startDateFields = formJson.pages[startDatePageIndex].sections.flatMap(
-      section => section.fields
-    );
-    validateFields(startDateFields, formData, ltftValidationSchema)
-      .then(() => setIsStartDateSectionValid(true))
-      .catch(() => setIsStartDateSectionValid(false));
-  }, [formData, formJson, startDatePageIndex]);
-
-  return isStartDateSectionValid;
-}
 
 function LegacyStartDateNotice({
   canEdit,
@@ -470,14 +458,14 @@ function LtftPreSubForm({
   currentState,
   isSubmitting,
   canSubmit,
-  isStartDateSectionSubmittable,
+  hasErrors,
   onSubmit
 }: Readonly<{
   initialName: string;
   currentState: string | undefined;
   isSubmitting: boolean;
   canSubmit: boolean;
-  isStartDateSectionSubmittable: boolean;
+  hasErrors: boolean;
   onSubmit: (values: { name: string }) => Promise<void>;
 }>) {
   return (
@@ -495,10 +483,7 @@ function LtftPreSubForm({
           <Button
             type="submit"
             disabled={
-              !values.name.trim() ||
-              !canSubmit ||
-              isSubmitting ||
-              !isStartDateSectionSubmittable
+              !values.name.trim() || !canSubmit || isSubmitting || hasErrors
             }
             data-cy="BtnSubmit"
           >

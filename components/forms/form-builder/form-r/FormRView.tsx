@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import FormViewBuilder from "../FormViewBuilder";
 import ScrollTo from "../../ScrollTo";
 import FormSavePDF from "../../FormSavePDF";
@@ -28,7 +28,6 @@ import {
   getEditPageLocation,
   setEditPageNumber
 } from "../../../../utilities/FormBuilderUtilities";
-import { createErrorObject, validateFields } from "../FormRunnerUtilities";
 import { ActionModal } from "../../../common/ActionModal";
 import history from "../../../navigation/history";
 import { StartOverButton } from "../../StartOverButton";
@@ -43,6 +42,7 @@ import ErrorPage from "../../../common/ErrorPage";
 import { updatedFormA } from "../../../../redux/slices/formASlice";
 import { updatedFormB } from "../../../../redux/slices/formBSlice";
 import { useFormLoad } from "../../../../utilities/hooks/useFormLoad";
+import { useFormReviewErrors } from "../../../../utilities/hooks/useFormReviewErrors";
 import { useFormRViewConfig } from "../../../../utilities/hooks/useFormRViewConfig";
 
 type UnifiedFormRViewProps = {
@@ -103,7 +103,6 @@ const FormRReviewView = ({
 
   const dispatch = useAppDispatch();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errors, setErrors] = useState({});
   const [canSubmit, setCanSubmit] = useState(false);
   const [showStaleLinkageModal, setShowStaleLinkageModal] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
@@ -150,27 +149,12 @@ const FormRReviewView = ({
     setShowSubmitModal(false);
   };
 
-  const allPagesFields = useMemo(() => {
-    return formJson.pages.flatMap(page =>
-      page.sections.flatMap(section => section.fields)
-    );
-  }, [formJson.pages]);
-
-  useEffect(() => {
-    if (canEdit && !isSubmitting) {
-      validateFields(allPagesFields, formData, validationSchemaForView)
-        .then(() => setErrors({}))
-        .catch((err: { inner: { path: string; message: string }[] }) => {
-          setErrors(() => createErrorObject(err));
-        });
-    }
-  }, [
+  const errors = useFormReviewErrors({
+    formJson,
     formData,
-    validationSchemaForView,
-    allPagesFields,
-    isSubmitting,
-    canEdit
-  ]);
+    validationSchema: validationSchemaForView,
+    isEnabled: canEdit && !isSubmitting
+  });
 
   let linkagePageNotice;
   if (showStaleLinkageNotice) {

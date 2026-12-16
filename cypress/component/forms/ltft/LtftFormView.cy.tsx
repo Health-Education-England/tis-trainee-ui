@@ -667,6 +667,92 @@ describe("LTFT Form View - incomplete Start date section", () => {
   });
 });
 
+describe("LTFT Form View - missing answers", () => {
+  const completeDeclarations = () => {
+    cy.get('[data-cy="informationIsCorrect"]').check();
+    cy.get('[data-cy="notGuaranteed"]').check();
+  };
+
+  const missingAnswers: LtftObjNew = {
+    ...mockLtftUnsubmittedFormObj,
+    supportingInformation: null,
+    personalDetails: {
+      ...mockLtftUnsubmittedFormObj.personalDetails,
+      mobileNumber: null
+    }
+  };
+
+  beforeEach(() => {
+    store.dispatch(updatedLtftStatus("idle"));
+  });
+
+  it("lists and marks the missing answers, and allows submission once they are given", () => {
+    mountLtftViewWithMockData(missingAnswers);
+    completeDeclarations();
+
+    cy.get('[data-cy="errorSummary"] a').should("have.length", 2);
+    cy.get('[data-cy="supportingInformation-label"]').should(
+      "contain.text",
+      "Supporting information is required"
+    );
+    cy.get('[data-cy="mobileNumber-label"]').should(
+      "contain.text",
+      "Mobile Number is required"
+    );
+    cy.get("#personalDetails-mobileNumber").should("exist");
+    cy.get('[data-cy="BtnSubmit"]').should("be.disabled");
+
+    cy.then(() => {
+      store.dispatch(updatedLtft(mockLtftUnsubmittedFormObj));
+    });
+    cy.get('[data-cy="errorSummary"]').should("not.exist");
+    cy.get('[data-cy="BtnSubmit"]').should("not.be.disabled");
+  });
+
+  it("lists an unanswered start date question and shows it so the link has somewhere to go", () => {
+    mountLtftViewWithMockData({
+      ...mockLtftUnsubmittedFormObj,
+      canGiveCompliantStartDate: null,
+      startDate: null,
+      exceptionalReasons: null,
+      exceptionalReasonsDate: null
+    });
+
+    cy.get('[data-cy="errorSummary"] a').should("have.length", 1);
+    cy.get('[data-cy="incompleteStartDateNote"]').should("exist");
+    cy.get('[data-cy="canGiveCompliantStartDate-label"]').should(
+      "contain.text",
+      "Please select Yes or No"
+    );
+  });
+
+  it("blocks a legacy application for its missing answers but not its start date", () => {
+    mountLtftViewWithMockData({
+      ...missingAnswers,
+      canGiveCompliantStartDate: null,
+      startDate,
+      exceptionalReasons: null,
+      exceptionalReasonsDate: null
+    });
+    completeDeclarations();
+
+    cy.get('[data-cy="errorSummary"] a').should("have.length", 2);
+    cy.get('[data-cy="errorSummary"]').should("not.contain.text", "16 weeks");
+    cy.get('[data-cy="incompleteStartDateNote"]').should("not.exist");
+    cy.get('[data-cy="BtnSubmit"]').should("be.disabled");
+  });
+
+  it("shows no errors on a submitted application", () => {
+    mountLtftViewWithMockData({
+      ...missingAnswers,
+      status: mockLtftSubmittedFormObj.status
+    });
+
+    cy.get('[data-cy="SUBMITTED-header"]').should("exist");
+    cy.get('[data-cy="errorSummary"]').should("not.exist");
+  });
+});
+
 describe("LTFT Form View - CCT calculation snapshot", () => {
   const cctCalculationsUrl = "/api/trainee/cct/calculation";
   const cctSpecialtiesUrl = "/api/trainee/cct/specialties";

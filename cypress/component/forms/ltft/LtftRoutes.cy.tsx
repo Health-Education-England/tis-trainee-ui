@@ -1,4 +1,5 @@
 import { mount } from "cypress/react";
+import dayjs from "dayjs";
 import { Provider } from "react-redux";
 import { Router } from "react-router-dom";
 import store from "../../../../redux/store/store";
@@ -81,6 +82,29 @@ describe("LTFT routes", () => {
     shouldBeAt(`/ltft/${savedId}/create`);
     cy.get('[data-cy="BtnShortcutToConfirm"]').should("exist");
     cy.get("@load").should("have.been.calledOnce");
+  });
+
+  it("blocks submission of an unfinished draft opened at its review page", () => {
+    stubLoad({
+      ...savedDto,
+      exceptionalReasons: {
+        exceptional: false,
+        supportingInformation: null,
+        startDate: null
+      },
+      change: {
+        ...savedDto.change,
+        startDate: dayjs().add(20, "week").format("YYYY-MM-DD")
+      }
+    });
+    mountAt(`/ltft/${savedId}/view`);
+
+    cy.get('[data-cy="informationIsCorrect"]').check();
+    cy.get('[data-cy="notGuaranteed"]').check();
+    cy.get('[data-cy="name"]').type("my unfinished application");
+    cy.get('[data-cy="BtnSubmit"]').should("be.disabled");
+    cy.get('[data-cy="errorSummary"]').should("exist");
+    cy.get('[data-cy="BtnSaveDraft"]').should("not.be.disabled");
   });
 
   it("offers the way back to review on an unsubmitted form", () => {
