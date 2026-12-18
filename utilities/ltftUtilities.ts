@@ -268,6 +268,11 @@ export const mapLtftDtoToObj = (ltftDto: LtftDto): LtftObjNew => {
   };
 };
 
+export const isLtftEditable = (ltftObj: LtftObjNew): boolean => {
+  const state = ltftObj?.status?.current?.state;
+  return state === "DRAFT" || state === "UNSUBMITTED";
+};
+
 // Note: canGiveCompliantStartDate is the trigger
 export const clearStartDateSection = (ltftObj: LtftObjNew): LtftObjNew => ({
   ...ltftObj,

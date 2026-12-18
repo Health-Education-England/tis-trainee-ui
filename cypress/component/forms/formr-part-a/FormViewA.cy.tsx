@@ -229,7 +229,7 @@ describe("FormRView (Part A)", () => {
     );
   });
 
-  it("should fetch data and show loading when refreshing page (fromCreate=true persisted on first refresh, but store yet to be populated with fetched formData)", () => {
+  it("should fetch data and show loading when refreshing page", () => {
     const draftForm = formASavedDraft;
     const formId = draftForm.id;
 
@@ -239,14 +239,7 @@ describe("FormRView (Part A)", () => {
 
     mount(
       <Provider store={store}>
-        <MemoryRouter
-          initialEntries={[
-            {
-              pathname: `/formr-a/${formId}/view`,
-              state: { fromFormCreate: true }
-            }
-          ]}
-        >
+        <MemoryRouter initialEntries={[`/formr-a/${formId}/view`]}>
           <Route path="/formr-a/:id/view">
             <FormRView formType="A" />
           </Route>
@@ -255,7 +248,6 @@ describe("FormRView (Part A)", () => {
     );
     cy.get('[data-cy="loading"]').should("exist");
 
-    // should still fetch formData because store yet to be populated with DRAFT/UNSUBMITTED form status
     cy.wait("@getDraftForm");
 
     cy.contains(draftForm.forename).should("exist");
@@ -386,11 +378,6 @@ describe("FormRView (Part A) - stale linkage on an UNSUBMITTED form", () => {
       })
     );
     store.dispatch(updatedFormA(unsubmittedStaleForm));
-    cy.intercept(
-      "GET",
-      `/api/forms/formr-parta/${unsubmittedStaleForm.id}`,
-      unsubmittedStaleForm
-    ).as("getUnsubmittedForm");
     history.push(`/formr-a/${unsubmittedStaleForm.id}/view`);
 
     mount(
@@ -407,8 +394,6 @@ describe("FormRView (Part A) - stale linkage on an UNSUBMITTED form", () => {
         </Router>
       </Provider>
     );
-
-    cy.wait("@getUnsubmittedForm");
   });
 
   it("shows the preserved linkage with a notice instead of change links", () => {

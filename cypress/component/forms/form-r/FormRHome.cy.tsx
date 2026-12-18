@@ -9,7 +9,8 @@ import { submittedFormRPartBs } from "../../../../mock-data/submitted-formr-part
 describe("FormRHome", () => {
   it("should render the loading state initially", () => {
     cy.intercept("GET", "/api/forms/formr-partas", {
-      body: submittedFormRPartAs
+      body: submittedFormRPartAs,
+      delay: 500
     }).as("getFormAs");
 
     mount(

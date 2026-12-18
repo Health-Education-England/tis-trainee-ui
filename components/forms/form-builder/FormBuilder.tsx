@@ -26,7 +26,6 @@ import { Link, useLocation } from "react-router-dom";
 import { ImportantText } from "./form-sections/ImportantText";
 import { AutosaveMessage } from "../AutosaveMessage";
 import { AutosaveNote } from "../AutosaveNote";
-import { useAppSelector } from "../../../redux/hooks/hooks";
 import { StartOverButton } from "../StartOverButton";
 import ScrollToTop from "../../common/ScrollToTop";
 import { ExpanderMsg, ExpanderNameType } from "../../common/ExpanderMsg";
@@ -185,7 +184,6 @@ export default function FormBuilder({
   const [pendingGatePage, setPendingGatePage] = useState<number | null>(
     gatedInitialPage
   );
-  const canEditStatusLtft = useAppSelector(state => state.ltft.canEdit);
   const location = useLocation<LocationState>();
 
   useEffect(() => {
@@ -399,9 +397,8 @@ export default function FormBuilder({
       </nav>
       <Container>
         <Row>
-          {/* TODO: remove canEditStatusLtft after LTFT routes are refactored */}
-          {(canEditStatusLtft ||
-            location.state?.fieldName ||
+          {(location.state?.fieldName ||
+            formData.status?.current?.state === "UNSUBMITTED" ||
             formData.lifecycleState === LifeCycleState.Unsubmitted) && (
             <Col width="one-half">
               <Button
@@ -479,48 +476,47 @@ function FormErrorsList({ formErrors }: Readonly<FormErrorsListProps>) {
       element.focus({ preventScroll: true });
     }
   };
-  const renderErrors = (errors: FormErrorsType, parentKey: string = "") => {
-    return (
-      <ul className="nhsuk-list nhsuk-error-summary__list">
-        {Object.keys(errors).map(key => {
-          const error = errors[key];
-          const uniqueId = parentKey ? `${parentKey}-${key}` : key;
-          if (typeof error === "string") {
-            return (
-              <li key={uniqueId}>
-                <a
-                  href={`#${uniqueId}-error`}
-                  data-cy={`error-txt-${error}`}
-                  onClick={e => {
-                    e.preventDefault();
-                    scrollToField(e, uniqueId);
-                  }}
-                >
-                  {error}
-                </a>
-              </li>
-            );
-          } else if (Array.isArray(error)) {
-            return error.map((itemError: any, index: number) => {
-              if (!itemError || Object.keys(itemError).length === 0)
-                return null;
-              const itemParentKey = `${uniqueId}-${index}`;
-              return (
-                <li key={`${key}[${index}]`}>
-                  <span className="nhsuk-u-font-weight-bold">
-                    {`${formatFieldName(key)} ${index + 1}`}
-                  </span>
-                  {renderErrors(itemError, itemParentKey)}
-                </li>
-              );
-            });
-          } else {
-            return <li key={key}>{renderErrors(error, uniqueId)}</li>;
-          }
-        })}
-      </ul>
-    );
-  };
+  const renderErrors = (
+    errors: FormErrorsType,
+    parentKey: string = "",
+    itemLabel: string = ""
+  ): React.ReactNode[] =>
+    Object.keys(errors).flatMap(key => {
+      const error = errors[key];
+      const uniqueId = parentKey ? `${parentKey}-${key}` : key;
+      if (typeof error === "string") {
+        return (
+          <li key={uniqueId}>
+            <a
+              href={`#${uniqueId}-error`}
+              data-cy={`error-txt-${error}`}
+              onClick={e => {
+                e.preventDefault();
+                scrollToField(e, uniqueId);
+              }}
+            >
+              {itemLabel ? `${itemLabel}: ${error}` : error}
+            </a>
+          </li>
+        );
+      }
+      if (Array.isArray(error)) {
+        return error.flatMap((itemError: any, index: number) =>
+          itemError
+            ? renderErrors(
+                itemError,
+                `${uniqueId}-${index}`,
+                `${formatFieldName(key)} ${index + 1}`
+              )
+            : []
+        );
+      }
+      return renderErrors(error, uniqueId, itemLabel);
+    });
 
-  return <>{renderErrors(formErrors)}</>;
+  return (
+    <ul className="nhsuk-list nhsuk-error-summary__list">
+      {renderErrors(formErrors)}
+    </ul>
+  );
 }

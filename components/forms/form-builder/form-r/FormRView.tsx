@@ -1,5 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useState } from "react";
 import FormViewBuilder from "../FormViewBuilder";
 import ScrollTo from "../../ScrollTo";
 import FormSavePDF from "../../FormSavePDF";
@@ -29,7 +28,6 @@ import {
   getEditPageLocation,
   setEditPageNumber
 } from "../../../../utilities/FormBuilderUtilities";
-import { createErrorObject, validateFields } from "../FormRunnerUtilities";
 import { ActionModal } from "../../../common/ActionModal";
 import history from "../../../navigation/history";
 import { StartOverButton } from "../../StartOverButton";
@@ -37,68 +35,29 @@ import { Form, FormData, FormErrors } from "../FormBuilder";
 import Declarations from "../../Declarations";
 import { FormRPartA } from "../../../../models/FormRPartA";
 import { FormRPartB } from "../../../../models/FormRPartB";
-import { useAppDispatch, useAppSelector } from "../../../../redux/hooks/hooks";
+import { useAppDispatch } from "../../../../redux/hooks/hooks";
 import { LifeCycleState } from "../../../../models/LifeCycleState";
 import Loading from "../../../common/Loading";
 import ErrorPage from "../../../common/ErrorPage";
-import {
-  loadSavedFormA,
-  updatedFormA
-} from "../../../../redux/slices/formASlice";
-import {
-  loadSavedFormB,
-  updatedFormB
-} from "../../../../redux/slices/formBSlice";
+import { updatedFormA } from "../../../../redux/slices/formASlice";
+import { updatedFormB } from "../../../../redux/slices/formBSlice";
+import { useFormLoad } from "../../../../utilities/hooks/useFormLoad";
+import { useFormReviewErrors } from "../../../../utilities/hooks/useFormReviewErrors";
 import { useFormRViewConfig } from "../../../../utilities/hooks/useFormRViewConfig";
-
-type FormRParams = {
-  id: string | undefined;
-};
-
-type LocationState = {
-  fromFormCreate?: boolean;
-};
 
 type UnifiedFormRViewProps = {
   formType: "A" | "B";
 };
 
 export function FormRView({ formType }: Readonly<UnifiedFormRViewProps>) {
-  const { id } = useParams<FormRParams>();
-  const location = useLocation<LocationState>();
-  const dispatch = useAppDispatch();
-  const fromCreate = location.state?.fromFormCreate;
+  const loadStatus = useFormLoad(formType === "A" ? "formA" : "formB", "view");
 
   const { formData, formJson, validationSchemaForView, formOptions } =
     useFormRViewConfig(formType);
 
-  const formLoadStatus = useAppSelector(state =>
-    formType === "A" ? state.formA.status : state.formB.status
-  );
+  if (loadStatus === "loading") return <Loading />;
 
-  useEffect(() => {
-    if (id) {
-      if (!fromCreate || formData?.lifecycleState === LifeCycleState.New) {
-        if (formType === "A") {
-          void dispatch(loadSavedFormA({ id }));
-        } else {
-          void dispatch(loadSavedFormB({ id }));
-        }
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, formType, fromCreate]);
-
-  if (
-    formLoadStatus === "loading" ||
-    (id &&
-      formLoadStatus === "idle" &&
-      formData?.lifecycleState === LifeCycleState.New)
-  ) {
-    return <Loading />;
-  }
-
-  if (formLoadStatus === "failed") {
+  if (loadStatus === "failed") {
     return (
       <ErrorPage
         message={`Failed to load your Form R Part ${formType}. Please try again.`}
@@ -144,7 +103,6 @@ const FormRReviewView = ({
 
   const dispatch = useAppDispatch();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errors, setErrors] = useState({});
   const [canSubmit, setCanSubmit] = useState(false);
   const [showStaleLinkageModal, setShowStaleLinkageModal] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
@@ -191,27 +149,12 @@ const FormRReviewView = ({
     setShowSubmitModal(false);
   };
 
-  const allPagesFields = useMemo(() => {
-    return formJson.pages.flatMap(page =>
-      page.sections.flatMap(section => section.fields)
-    );
-  }, [formJson.pages]);
-
-  useEffect(() => {
-    if (canEdit && !isSubmitting) {
-      validateFields(allPagesFields, formData, validationSchemaForView)
-        .then(() => setErrors({}))
-        .catch((err: { inner: { path: string; message: string }[] }) => {
-          setErrors(() => createErrorObject(err));
-        });
-    }
-  }, [
+  const errors = useFormReviewErrors({
+    formJson,
     formData,
-    validationSchemaForView,
-    allPagesFields,
-    isSubmitting,
-    canEdit
-  ]);
+    validationSchema: validationSchemaForView,
+    isEnabled: canEdit && !isSubmitting
+  });
 
   let linkagePageNotice;
   if (showStaleLinkageNotice) {

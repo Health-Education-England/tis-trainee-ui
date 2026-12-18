@@ -9,7 +9,6 @@ import {
   mockLtftDraftList,
   mockLtftsList1
 } from "../../../../mock-data/mock-ltft-data";
-import * as FormBuilderUtilities from "../../../../utilities/FormBuilderUtilities";
 import history from "../../../../components/navigation/history";
 
 // Mock Dialog methods that JSDOM doesn't support
@@ -17,7 +16,7 @@ HTMLDialogElement.prototype.showModal = jest.fn();
 HTMLDialogElement.prototype.close = jest.fn();
 
 jest.mock("../../../../utilities/FormBuilderUtilities", () => ({
-  loadTheSavedForm: jest.fn()
+  checkPush: jest.fn()
 }));
 
 jest.mock("../../../../components/navigation/history", () => ({
@@ -50,36 +49,25 @@ describe("LtftSummary Row Interactions", () => {
       );
     });
 
-    it("should call loadTheSavedForm when clicking a row", async () => {
-      const user = userEvent.setup();
+    it.each([
+      { row: 0, status: "DRAFT", page: "create" },
+      { row: 1, status: "DRAFT", page: "create" },
+      { row: 2, status: "UNSUBMITTED", page: "view" }
+    ])(
+      "should open row $row ($status) on its $page page",
+      async ({ row, status, page }) => {
+        const user = userEvent.setup();
+        const form = mockLtftDraftList[row];
+        expect(form.status).toBe(status);
 
-      const firstRow = document.querySelector('[data-cy="ltft-row-0"]');
-      expect(firstRow).not.toBeNull();
+        await user.click(
+          document.querySelector(`[data-cy="ltft-row-${row}"]`) as HTMLElement
+        );
 
-      await user.click(firstRow as HTMLElement);
-
-      expect(FormBuilderUtilities.loadTheSavedForm).toHaveBeenCalledWith(
-        "/ltft",
-        mockLtftDraftList[0].id,
-        history
-      );
-    });
-
-    it("should call loadTheSavedForm with the id of the row that was clicked", async () => {
-      const user = userEvent.setup();
-
-      // Click the second row using standard DOM query
-      const secondRow = document.querySelector('[data-cy="ltft-row-1"]');
-      expect(secondRow).not.toBeNull();
-      await user.click(secondRow as HTMLElement);
-
-      // Verify correct ID was passed
-      expect(FormBuilderUtilities.loadTheSavedForm).toHaveBeenCalledWith(
-        "/ltft",
-        mockLtftDraftList[1].id,
-        history
-      );
-    });
+        expect(history.push).toHaveBeenCalledTimes(1);
+        expect(history.push).toHaveBeenCalledWith(`/ltft/${form.id}/${page}`);
+      }
+    );
   });
 
   describe("PREVIOUS type row interactions", () => {
@@ -97,18 +85,16 @@ describe("LtftSummary Row Interactions", () => {
       );
     });
 
-    it("should call history.push when clicking a row", async () => {
+    it("should open a submitted row on its view page", async () => {
       const user = userEvent.setup();
 
-      const firstRow = document.querySelector('[data-cy="ltft-row-0"]');
-      expect(firstRow).not.toBeNull();
-      await user.click(firstRow as HTMLElement);
+      const submittedRow = document.querySelector('[data-cy="ltft-row-2"]');
+      expect(submittedRow).not.toBeNull();
+      await user.click(submittedRow as HTMLElement);
 
       expect(history.push).toHaveBeenCalledWith(
-        `/ltft/${mockLtftsList1[0].id}`
+        `/ltft/${mockLtftsList1[2].id}/view`
       );
-
-      expect(FormBuilderUtilities.loadTheSavedForm).not.toHaveBeenCalled();
     });
   });
 });

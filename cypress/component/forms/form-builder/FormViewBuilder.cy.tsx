@@ -159,6 +159,27 @@ describe("FormViewBuilder - values", () => {
     );
   });
 
+  it("should show a dto field's error under its label, with the id the error summary links to", () => {
+    mountView({ formErrors: { address: { street: "Street is required" } } });
+
+    cy.get("[data-cy=street-label]")
+      .should("have.attr", "id", "address-street")
+      .and("contain.text", "Street is required");
+  });
+
+  it("should show an empty field flagged hideInViewWhenEmpty when it has an error", () => {
+    mountView({
+      jsonForm: withField("notes", { hideInViewWhenEmpty: true }),
+      formErrors: { notes: "Notes are required" }
+    });
+
+    cy.get("[data-cy=notes-label]").should(
+      "contain.text",
+      "Notes are required"
+    );
+    cy.get("[data-cy=edit-notes]").should("exist");
+  });
+
   it("should show dto fields as their own rows", () => {
     mountView();
 

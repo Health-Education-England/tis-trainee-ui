@@ -9,7 +9,6 @@ import ltftReducer, {
   updateLtft,
   deleteLtft,
   loadSavedLtft,
-  updatedCanEditLtft,
   updatedEditPageNumberLtft,
   resetToInitLtft,
   updatedLtft,
@@ -236,6 +235,82 @@ const createLtftThunkTests = (
 
       expect(ToastMessage.showToast).not.toHaveBeenCalled();
     });
+
+    describe("when the form is left before the save finishes", () => {
+      const otherFormId = "ltft-B";
+
+      beforeEach(() => {
+        (ltftUtilities.mapLtftDtoToObj as jest.Mock).mockImplementation(
+          (dto: LtftDto) => ({ ...mockFormData, id: dto.id })
+        );
+        (
+          ltftUtilities.resetLegacyStartDateSection as jest.Mock
+        ).mockImplementation((obj: LtftObjNew) => obj);
+        (FormsService.prototype.getLtftFormById as jest.Mock).mockResolvedValue(
+          { ...mockResponse, data: { ...mockResponse.data, id: otherFormId } }
+        );
+      });
+
+      test("should ignore the save when it succeeds after another form loads", async () => {
+        let resolveSave: (value: ApiResponse<LtftDto>) => void = () => {};
+        (
+          FormsService.prototype[serviceMethodName] as jest.Mock
+        ).mockReturnValue(
+          new Promise(resolve => {
+            resolveSave = resolve;
+          })
+        );
+
+        const save = store.dispatch(
+          thunkAction({
+            formData: mockFormData,
+            isAutoSave: true,
+            isSubmit: false,
+            showFailToastOnly: false
+          })
+        );
+        store.dispatch(resetToInitLtft());
+        await store.dispatch(loadSavedLtft(otherFormId));
+        resolveSave(mockResponse);
+        await save;
+
+        expect(store.getState().ltft.formData.id).toBe(otherFormId);
+        expect(store.getState().ltft.newFormId).toBeUndefined();
+        expect(store.getState().ltft.saveStatus).toBe("idle");
+        expect(store.getState().ltft.saveLatestTimeStamp).toBe(
+          "none this session"
+        );
+      });
+
+      test("should ignore the save when it fails after another form loads", async () => {
+        let rejectSave: (reason: unknown) => void = () => {};
+        (
+          FormsService.prototype[serviceMethodName] as jest.Mock
+        ).mockReturnValue(
+          new Promise((_resolve, reject) => {
+            rejectSave = reject;
+          })
+        );
+
+        const save = store.dispatch(
+          thunkAction({
+            formData: mockFormData,
+            isAutoSave: false,
+            isSubmit: false,
+            showFailToastOnly: false
+          })
+        );
+        store.dispatch(resetToInitLtft());
+        await store.dispatch(loadSavedLtft(otherFormId));
+        rejectSave({ code: "ERR_SAVE", message: "Failed to save" });
+        await save;
+
+        expect(store.getState().ltft.formData.id).toBe(otherFormId);
+        expect(store.getState().ltft.saveStatus).toBe("idle");
+        expect(store.getState().ltft.error).toBe("");
+        expect(ToastMessage.showToast).not.toHaveBeenCalled();
+      });
+    });
   });
 };
 
@@ -384,6 +459,48 @@ describe("ltftSlice - loadSavedLtft thunk", () => {
 
     expect(store.getState().ltft.status).toBe("loading");
   });
+
+  test("should ignore an earlier load that finishes after a later one", async () => {
+    (ltftUtilities.mapLtftDtoToObj as jest.Mock).mockImplementation(
+      (dto: LtftDto) => ({ ...mockLtftFormObjAfterFirstSave, id: dto.id })
+    );
+    let resolveA: (value: ApiResponse<LtftDto>) => void = () => {};
+    (FormsService.prototype.getLtftFormById as jest.Mock)
+      .mockReturnValueOnce(
+        new Promise(resolve => {
+          resolveA = resolve;
+        })
+      )
+      .mockResolvedValueOnce(mockResponse);
+
+    const loadA = store.dispatch(loadSavedLtft("ltft-A"));
+    await store.dispatch(loadSavedLtft(mockFormId));
+    resolveA({ ...mockResponse, data: { ...mockResponse.data, id: "ltft-A" } });
+    await loadA;
+
+    expect(store.getState().ltft.status).toBe("succeeded");
+    expect(store.getState().ltft.formData.id).toBe(mockFormId);
+  });
+
+  test("should ignore an earlier load that fails after a later one", async () => {
+    let rejectA: (reason: unknown) => void = () => {};
+    (FormsService.prototype.getLtftFormById as jest.Mock)
+      .mockReturnValueOnce(
+        new Promise((_resolve, reject) => {
+          rejectA = reject;
+        })
+      )
+      .mockResolvedValueOnce(mockResponse);
+
+    const loadA = store.dispatch(loadSavedLtft("ltft-A"));
+    await store.dispatch(loadSavedLtft(mockFormId));
+    rejectA({ code: "ERR_LOAD", message: "Failed to load LTFT form" });
+    await loadA;
+
+    expect(store.getState().ltft.status).toBe("succeeded");
+    expect(store.getState().ltft.formData).toEqual(mockMappedLtft);
+    expect(ToastMessage.showToast).not.toHaveBeenCalled();
+  });
 });
 
 describe("ltftSlice - reducers", () => {
@@ -400,10 +517,8 @@ describe("ltftSlice - reducers", () => {
   });
 
   test("resetToInitLtft should reset state to initial values", () => {
-    store.dispatch(updatedCanEditLtft(true));
     store.dispatch(updatedEditPageNumberLtft(5));
 
-    expect(store.getState().ltft.canEdit).toBe(true);
     expect(store.getState().ltft.editPageNumber).toBe(5);
 
     store.dispatch(resetToInitLtft());
@@ -416,16 +531,6 @@ describe("ltftSlice - reducers", () => {
     expect(store.getState().ltft.formData).toEqual(
       mockLtftFormObjAfterFirstSave
     );
-  });
-
-  test("updatedCanEditLtft should update canEdit flag", () => {
-    expect(store.getState().ltft.canEdit).toBe(false);
-
-    store.dispatch(updatedCanEditLtft(true));
-    expect(store.getState().ltft.canEdit).toBe(true); // Initial state
-
-    store.dispatch(updatedCanEditLtft(false));
-    expect(store.getState().ltft.canEdit).toBe(false);
   });
 
   test("updatedEditPageNumberLtft should update editPageNumber", () => {

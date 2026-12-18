@@ -67,7 +67,8 @@ describe("FormRView (Part B)", () => {
           ...draftFormRPartB.work[0],
           startDate: ""
         }
-      ]
+      ],
+      isHonest: null
     };
 
     cy.intercept("GET", `/api/forms/formr-partb/${formId}`, modifiedForm).as(
@@ -87,8 +88,15 @@ describe("FormRView (Part B)", () => {
     cy.wait("@getDraftForm");
 
     cy.get("#errorSummaryTitle").should("exist");
+    cy.get(
+      '[data-cy="error-txt-Please confirm your acceptance to Good Medical Practice honesty & integrity obligations"]'
+    ).should(
+      "have.text",
+      "Please confirm your acceptance to Good Medical Practice honesty & integrity obligations"
+    );
+    cy.get('[data-cy="errorSummary"] ul').should("have.length", 1);
     cy.get('[data-cy="error-txt-Start date must be a valid date"]')
-      .should("exist")
+      .should("have.text", "Work 1: Start date must be a valid date")
       .click();
 
     cy.get("#work-0-startDate").should("be.focused");

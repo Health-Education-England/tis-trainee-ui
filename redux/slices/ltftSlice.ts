@@ -11,16 +11,17 @@ import { toastErrText, toastSuccessText } from "../../utilities/Constants";
 import { showToast, ToastType } from "../../components/common/ToastMessage";
 import { ReasonMsgObj } from "../../components/common/ActionModal";
 import { LtftObjNew, LtftState } from "../../models/LtftTypes";
+import { settleSaveRequest } from "../../utilities/SliceUtilities";
 
 export const initialState: LtftState = {
   formData: {} as LtftObjNew,
   status: "idle",
   error: "",
-  canEdit: false,
   editPageNumber: 0,
   saveStatus: "idle",
   newFormId: undefined,
-  saveLatestTimeStamp: "none this session"
+  saveLatestTimeStamp: "none this session",
+  saveRequestIds: []
 };
 
 export const saveLtft = createAsyncThunk(
@@ -136,9 +137,6 @@ const ltftSlice = createSlice({
     updatedLtft(state, action: PayloadAction<LtftObjNew>) {
       state.formData = action.payload;
     },
-    updatedCanEditLtft(state, action: PayloadAction<boolean>) {
-      state.canEdit = action.payload;
-    },
     updatedEditPageNumberLtft(state, action: PayloadAction<number>) {
       state.editPageNumber = action.payload;
     },
@@ -151,25 +149,17 @@ const ltftSlice = createSlice({
   },
   extraReducers(builder): void {
     builder
-      .addCase(
-        saveLtft.pending,
-        (
-          state,
-          {
-            meta: {
-              arg: { isAutoSave }
-            }
-          }
-        ) => {
-          if (isAutoSave) state.saveStatus = "saving";
-        }
-      )
+      .addCase(saveLtft.pending, (state, { meta }) => {
+        state.saveRequestIds.push(meta.requestId);
+        if (meta.arg.isAutoSave) state.saveStatus = "saving";
+      })
       .addCase(
         saveLtft.fulfilled,
         (
           state,
-          { payload: { data, isAutoSave, isSubmit, showFailToastOnly } }
+          { payload: { data, isAutoSave, isSubmit, showFailToastOnly }, meta }
         ) => {
+          if (!settleSaveRequest(state, meta.requestId)) return;
           state.saveStatus = "succeeded";
           state.formData = data;
           state.newFormId = data.id;
@@ -187,6 +177,7 @@ const ltftSlice = createSlice({
         }
       )
       .addCase(saveLtft.rejected, (state, action) => {
+        if (!settleSaveRequest(state, action.meta.requestId)) return;
         const { error, isAutoSave, isSubmit } = action.payload as {
           error: any;
           isAutoSave: boolean;
@@ -209,25 +200,17 @@ const ltftSlice = createSlice({
           );
         }
       })
-      .addCase(
-        updateLtft.pending,
-        (
-          state,
-          {
-            meta: {
-              arg: { isAutoSave }
-            }
-          }
-        ) => {
-          if (isAutoSave) state.saveStatus = "saving";
-        }
-      )
+      .addCase(updateLtft.pending, (state, { meta }) => {
+        state.saveRequestIds.push(meta.requestId);
+        if (meta.arg.isAutoSave) state.saveStatus = "saving";
+      })
       .addCase(
         updateLtft.fulfilled,
         (
           state,
-          { payload: { data, isAutoSave, isSubmit, showFailToastOnly } }
+          { payload: { data, isAutoSave, isSubmit, showFailToastOnly }, meta }
         ) => {
+          if (!settleSaveRequest(state, meta.requestId)) return;
           state.saveStatus = "succeeded";
           state.formData = data;
           state.newFormId = data.id;
@@ -245,6 +228,7 @@ const ltftSlice = createSlice({
         }
       )
       .addCase(updateLtft.rejected, (state, action) => {
+        if (!settleSaveRequest(state, action.meta.requestId)) return;
         const { error, isAutoSave, isSubmit } = action.payload as {
           error: any;
           isAutoSave: boolean;
@@ -315,14 +299,17 @@ const ltftSlice = createSlice({
           `${action.error.code}-${action.error.message}`
         );
       })
-      .addCase(loadSavedLtft.pending, state => {
+      .addCase(loadSavedLtft.pending, (state, action) => {
         state.status = "loading";
+        state.loadRequestId = action.meta.requestId;
       })
       .addCase(loadSavedLtft.fulfilled, (state, action) => {
+        if (action.meta.requestId !== state.loadRequestId) return;
         state.status = "succeeded";
         state.formData = action.payload;
       })
       .addCase(loadSavedLtft.rejected, (state, action) => {
+        if (action.meta.requestId !== state.loadRequestId) return;
         state.status = "failed";
         state.error = action.error.message;
         showToast(
@@ -337,7 +324,6 @@ const ltftSlice = createSlice({
 export const {
   resetToInitLtft,
   updatedLtft,
-  updatedCanEditLtft,
   updatedEditPageNumberLtft,
   updatedLtftSaveStatus,
   updatedLtftStatus
