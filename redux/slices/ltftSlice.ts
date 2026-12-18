@@ -311,14 +311,17 @@ const ltftSlice = createSlice({
           `${action.error.code}-${action.error.message}`
         );
       })
-      .addCase(loadSavedLtft.pending, state => {
+      .addCase(loadSavedLtft.pending, (state, action) => {
         state.status = "loading";
+        state.loadRequestId = action.meta.requestId;
       })
       .addCase(loadSavedLtft.fulfilled, (state, action) => {
+        if (action.meta.requestId !== state.loadRequestId) return;
         state.status = "succeeded";
         state.formData = action.payload;
       })
       .addCase(loadSavedLtft.rejected, (state, action) => {
+        if (action.meta.requestId !== state.loadRequestId) return;
         state.status = "failed";
         state.error = action.error.message;
         showToast(

@@ -92,6 +92,7 @@ function VisibleField({
         <SummaryList.Key
           data-cy={`${field.name}-label`}
           id={dtoName ? `${dtoName}-${field.name}` : field.name}
+          tabIndex={-1}
         >
           <span>{field.label}</span>
           {errorMessage && (

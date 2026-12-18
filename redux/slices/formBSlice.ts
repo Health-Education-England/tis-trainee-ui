@@ -26,6 +26,7 @@ interface IFormB {
   isDirty: boolean;
   displayCovid: boolean;
   newFormId: string | undefined;
+  loadRequestId?: string;
 }
 
 export const defaultCovidObject = {
@@ -216,10 +217,12 @@ const formBSlice = createSlice({
           `${error.code}-${error.message}`
         );
       })
-      .addCase(loadSavedFormB.pending, state => {
+      .addCase(loadSavedFormB.pending, (state, action) => {
         state.status = "loading";
+        state.loadRequestId = action.meta.requestId;
       })
       .addCase(loadSavedFormB.fulfilled, (state, action) => {
+        if (action.meta.requestId !== state.loadRequestId) return;
         state.status = "succeeded";
         const baseFormData =
           action.payload.covidFlagStatus &&
@@ -239,7 +242,8 @@ const formBSlice = createSlice({
           action.payload.covidFlagStatus ||
           action.payload.finalForm.haveCovidDeclarations !== null;
       })
-      .addCase(loadSavedFormB.rejected, (state, { error }) => {
+      .addCase(loadSavedFormB.rejected, (state, { error, meta }) => {
+        if (meta.requestId !== state.loadRequestId) return;
         state.status = "failed";
         state.error = error.message;
         showToast(

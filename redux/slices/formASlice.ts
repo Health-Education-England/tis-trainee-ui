@@ -21,6 +21,7 @@ interface IFormA {
   saveStatus: SaveStatusProps;
   saveLatestTimeStamp: string;
   newFormId: string | undefined;
+  loadRequestId?: string;
 }
 
 export const initialState: IFormA = {
@@ -169,10 +170,12 @@ const formASlice = createSlice({
           `${error.code}-${error.message}`
         );
       })
-      .addCase(loadSavedFormA.pending, (state, _action) => {
+      .addCase(loadSavedFormA.pending, (state, action) => {
         state.status = "loading";
+        state.loadRequestId = action.meta.requestId;
       })
       .addCase(loadSavedFormA.fulfilled, (state, action) => {
+        if (action.meta.requestId !== state.loadRequestId) return;
         state.status = "succeeded";
         state.formData = {
           ...action.payload,
@@ -180,7 +183,8 @@ const formASlice = createSlice({
           hasGdcNumber: !!action.payload.gdcNumber
         };
       })
-      .addCase(loadSavedFormA.rejected, (state, { error }) => {
+      .addCase(loadSavedFormA.rejected, (state, { error, meta }) => {
+        if (meta.requestId !== state.loadRequestId) return;
         state.status = "failed";
         state.error = error.message;
         showToast(

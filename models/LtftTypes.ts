@@ -146,6 +146,7 @@ export type LtftState = {
   saveStatus: SaveStatusProps;
   newFormId: string | undefined;
   saveLatestTimeStamp: string;
+  loadRequestId?: string;
 };
 
 export type LtftDto = {
