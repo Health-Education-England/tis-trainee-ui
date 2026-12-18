@@ -12,6 +12,7 @@ import { SaveStatusProps } from "../../components/forms/AutosaveMessage";
 import { DateUtilities } from "../../utilities/DateUtilities";
 import { LifeCycleState } from "../../models/LifeCycleState";
 import { StringUtilities } from "../../utilities/StringUtilities";
+import { settleSaveRequest } from "../../utilities/SliceUtilities";
 interface IFormA {
   formAList: IFormR[];
   formData: FormRPartA;
@@ -22,6 +23,7 @@ interface IFormA {
   saveLatestTimeStamp: string;
   newFormId: string | undefined;
   loadRequestId?: string;
+  saveRequestIds: string[];
 }
 
 export const initialState: IFormA = {
@@ -32,7 +34,8 @@ export const initialState: IFormA = {
   editPageNumber: 0,
   saveStatus: "idle",
   saveLatestTimeStamp: "none this session",
-  newFormId: undefined
+  newFormId: undefined,
+  saveRequestIds: []
 };
 
 export const loadFormAList = createAsyncThunk(
@@ -193,22 +196,14 @@ const formASlice = createSlice({
           `${error.code}-${error.message}`
         );
       })
-      .addCase(
-        saveFormA.pending,
-        (
-          state,
-          {
-            meta: {
-              arg: { isAutoSave }
-            }
-          }
-        ) => {
-          if (isAutoSave) state.saveStatus = "saving";
-        }
-      )
+      .addCase(saveFormA.pending, (state, { meta }) => {
+        state.saveRequestIds.push(meta.requestId);
+        if (meta.arg.isAutoSave) state.saveStatus = "saving";
+      })
       .addCase(
         saveFormA.fulfilled,
-        (state, { payload: { data, isAutoSave, isSubmit } }) => {
+        (state, { payload: { data, isAutoSave, isSubmit }, meta }) => {
+          if (!settleSaveRequest(state, meta.requestId)) return;
           state.saveStatus = "succeeded";
           state.formData = {
             ...data,
@@ -230,6 +225,7 @@ const formASlice = createSlice({
         }
       )
       .addCase(saveFormA.rejected, (state, action) => {
+        if (!settleSaveRequest(state, action.meta.requestId)) return;
         const { error, isAutoSave, isSubmit } = action.payload as {
           error: any;
           isAutoSave: boolean;
@@ -252,22 +248,14 @@ const formASlice = createSlice({
           );
         }
       })
-      .addCase(
-        updateFormA.pending,
-        (
-          state,
-          {
-            meta: {
-              arg: { isAutoSave }
-            }
-          }
-        ) => {
-          if (isAutoSave) state.saveStatus = "saving";
-        }
-      )
+      .addCase(updateFormA.pending, (state, { meta }) => {
+        state.saveRequestIds.push(meta.requestId);
+        if (meta.arg.isAutoSave) state.saveStatus = "saving";
+      })
       .addCase(
         updateFormA.fulfilled,
-        (state, { payload: { data, isAutoSave, isSubmit } }) => {
+        (state, { payload: { data, isAutoSave, isSubmit }, meta }) => {
+          if (!settleSaveRequest(state, meta.requestId)) return;
           state.saveStatus = "succeeded";
           state.formData = {
             ...data,
@@ -288,6 +276,7 @@ const formASlice = createSlice({
         }
       )
       .addCase(updateFormA.rejected, (state, action) => {
+        if (!settleSaveRequest(state, action.meta.requestId)) return;
         const { error, isAutoSave, isSubmit } = action.payload as {
           error: any;
           isAutoSave: boolean;

@@ -15,7 +15,7 @@ type LtftFormProps = {
   pmOptions: { value: string; label: string }[];
 };
 
-export function LtftForm({ pmOptions }: LtftFormProps) {
+export function LtftForm({ pmOptions }: Readonly<LtftFormProps>) {
   const formData = useSelectFormData(ltftJson.name as FormName) as LtftObjNew;
   const loadStatus = useFormLoad("ltft", "create");
   const formJson = ltftJson as Form;

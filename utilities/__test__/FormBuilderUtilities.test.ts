@@ -328,7 +328,9 @@ describe("LTFT form ids", () => {
     ...mockLtftNewFormObj,
     pmId: mockTraineeProfile.programmeMemberships[0].tisId as string
   };
-  const recordFirstSave = () =>
+  const recordFirstSave = () => {
+    const meta = { requestId: "first-save", arg: { isAutoSave: true } };
+    store.dispatch({ type: saveLtft.pending.type, meta });
     store.dispatch({
       type: saveLtft.fulfilled.type,
       payload: {
@@ -336,8 +338,10 @@ describe("LTFT form ids", () => {
         isAutoSave: true,
         isSubmit: false,
         showFailToastOnly: false
-      }
+      },
+      meta
     });
+  };
 
   beforeEach(() => {
     jest.restoreAllMocks();
@@ -398,15 +402,18 @@ describe("Form R form ids", () => {
   });
 
   it.each([
-    ["formA" as const, "/formr-a", saveFormA.fulfilled.type],
-    ["formB" as const, "/formr-b", saveFormB.fulfilled.type]
+    ["formA" as const, "/formr-a", saveFormA],
+    ["formB" as const, "/formr-b", saveFormB]
   ])(
     "should keep the saved id in the store when %s goes to review",
-    (formName, url, saved) => {
+    (formName, url, save) => {
       const unsavedCopy = { forename: "edited" };
+      const meta = { requestId: "first-save", arg: { isAutoSave: false } };
+      store.dispatch({ type: save.pending.type, meta });
       store.dispatch({
-        type: saved,
-        payload: { data: { id: savedId }, isAutoSave: false, isSubmit: false }
+        type: save.fulfilled.type,
+        payload: { data: { id: savedId }, isAutoSave: false, isSubmit: false },
+        meta
       });
 
       continueToConfirm(formName, unsavedCopy);

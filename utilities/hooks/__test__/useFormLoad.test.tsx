@@ -41,6 +41,7 @@ const forms = [
     response: formASavedDraft,
     savedForm: formASavedDraft,
     update: (form: any) => updatedFormA(form),
+    saving: saveFormA.pending.type,
     saved: saveFormA.fulfilled.type,
     deleteFailed: deleteFormA.rejected.type
   },
@@ -51,6 +52,7 @@ const forms = [
     response: draftFormRPartB,
     savedForm: draftFormRPartB,
     update: (form: any) => updatedFormB(form),
+    saving: saveFormB.pending.type,
     saved: saveFormB.fulfilled.type,
     deleteFailed: deleteFormB.rejected.type
   },
@@ -61,6 +63,7 @@ const forms = [
     response: savedLtftDto,
     savedForm: mapLtftDtoToObj(savedLtftDto),
     update: (form: any) => updatedLtft(form),
+    saving: saveLtft.pending.type,
     saved: saveLtft.fulfilled.type,
     deleteFailed: deleteLtft.rejected.type
   }
@@ -75,6 +78,7 @@ describe.each(forms)(
     response,
     savedForm,
     update,
+    saving,
     saved,
     deleteFailed
   }) => {
@@ -171,10 +175,13 @@ describe.each(forms)(
         const { result } = renderAt("new", page, locationState);
         expect(result.current).toBe("new");
 
+        const meta = { requestId: "first-save", arg: { isAutoSave: true } };
         act(() => {
+          store.dispatch({ type: saving, meta });
           store.dispatch({
             type: saved,
-            payload: { data: savedForm, isAutoSave: true, isSubmit: false }
+            payload: { data: savedForm, isAutoSave: true, isSubmit: false },
+            meta
           });
         });
 

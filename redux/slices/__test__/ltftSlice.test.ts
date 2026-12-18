@@ -235,6 +235,82 @@ const createLtftThunkTests = (
 
       expect(ToastMessage.showToast).not.toHaveBeenCalled();
     });
+
+    describe("when the form is left before the save finishes", () => {
+      const otherFormId = "ltft-B";
+
+      beforeEach(() => {
+        (ltftUtilities.mapLtftDtoToObj as jest.Mock).mockImplementation(
+          (dto: LtftDto) => ({ ...mockFormData, id: dto.id })
+        );
+        (
+          ltftUtilities.resetLegacyStartDateSection as jest.Mock
+        ).mockImplementation((obj: LtftObjNew) => obj);
+        (FormsService.prototype.getLtftFormById as jest.Mock).mockResolvedValue(
+          { ...mockResponse, data: { ...mockResponse.data, id: otherFormId } }
+        );
+      });
+
+      test("should ignore the save when it succeeds after another form loads", async () => {
+        let resolveSave: (value: ApiResponse<LtftDto>) => void = () => {};
+        (
+          FormsService.prototype[serviceMethodName] as jest.Mock
+        ).mockReturnValue(
+          new Promise(resolve => {
+            resolveSave = resolve;
+          })
+        );
+
+        const save = store.dispatch(
+          thunkAction({
+            formData: mockFormData,
+            isAutoSave: true,
+            isSubmit: false,
+            showFailToastOnly: false
+          })
+        );
+        store.dispatch(resetToInitLtft());
+        await store.dispatch(loadSavedLtft(otherFormId));
+        resolveSave(mockResponse);
+        await save;
+
+        expect(store.getState().ltft.formData.id).toBe(otherFormId);
+        expect(store.getState().ltft.newFormId).toBeUndefined();
+        expect(store.getState().ltft.saveStatus).toBe("idle");
+        expect(store.getState().ltft.saveLatestTimeStamp).toBe(
+          "none this session"
+        );
+      });
+
+      test("should ignore the save when it fails after another form loads", async () => {
+        let rejectSave: (reason: unknown) => void = () => {};
+        (
+          FormsService.prototype[serviceMethodName] as jest.Mock
+        ).mockReturnValue(
+          new Promise((_resolve, reject) => {
+            rejectSave = reject;
+          })
+        );
+
+        const save = store.dispatch(
+          thunkAction({
+            formData: mockFormData,
+            isAutoSave: false,
+            isSubmit: false,
+            showFailToastOnly: false
+          })
+        );
+        store.dispatch(resetToInitLtft());
+        await store.dispatch(loadSavedLtft(otherFormId));
+        rejectSave({ code: "ERR_SAVE", message: "Failed to save" });
+        await save;
+
+        expect(store.getState().ltft.formData.id).toBe(otherFormId);
+        expect(store.getState().ltft.saveStatus).toBe("idle");
+        expect(store.getState().ltft.error).toBe("");
+        expect(ToastMessage.showToast).not.toHaveBeenCalled();
+      });
+    });
   });
 };
 
