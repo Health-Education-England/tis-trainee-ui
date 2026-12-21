@@ -7,14 +7,11 @@ import { LTFT_ROTATION_WINDOW_URLS } from "../Constants";
 import {
   buildLtftCctSnapshot,
   findAttachedCctCalculation,
-  findLatestSubmissionDate,
   findLtftRotationWindowUrl,
   hasAttachedCctCalculationChanged,
-  hasLegacyStartDateData,
   mapLtftDtoToObj,
   mapLtftObjToDto,
   populateLtftDraftNew,
-  resetLegacyStartDateSection,
   stampLtftStartDateOnSubmit
 } from "../ltftUtilities";
 import { mockCctCalculation } from "../../mock-data/mock-cct-calculations";
@@ -23,11 +20,7 @@ import {
   mockLtftDraftUpdatedPmFormDtoFirstSavePayload,
   mockLtftDraftUpdatedPmFormObjNoSave,
   mockLtftFormObjAfterFirstSave,
-  mockLtftNewFormObj,
-  mockLtftWithCurrentSubmission,
-  mockLtftWithMultipleSubmissionHistory,
-  mockLtftWithNoSubmissionHistory,
-  mockLtftWithSingleSubmissionHistory
+  mockLtftNewFormObj
 } from "../../mock-data/mock-ltft-data";
 
 describe("populateLtftDraftNew", () => {
@@ -166,91 +159,6 @@ describe("mapDtoToLtftObj", () => {
   });
 });
 
-describe("hasLegacyStartDateData", () => {
-  it("is true when canGiveCompliantStartDate is null and a startDate was given", () => {
-    expect(
-      hasLegacyStartDateData({
-        ...mockLtftNewFormObj,
-        startDate: "2026-01-01"
-      })
-    ).toBe(true);
-  });
-
-  it("is false for a new form that has not reached the Start date page yet", () => {
-    expect(hasLegacyStartDateData(mockLtftNewFormObj)).toBe(false);
-  });
-
-  it("is false once the legacy section has been reset, so the trainee is not warned twice", () => {
-    const reset = {
-      ...mockLtftNewFormObj,
-      startDate: null,
-      status: {
-        ...mockLtftNewFormObj.status,
-        current: {
-          ...mockLtftNewFormObj.status.current,
-          state: "UNSUBMITTED" as const
-        }
-      }
-    };
-
-    expect(hasLegacyStartDateData(reset)).toBe(false);
-  });
-
-  it("is false once canGiveCompliantStartDate has been answered", () => {
-    expect(
-      hasLegacyStartDateData({
-        ...mockLtftNewFormObj,
-        canGiveCompliantStartDate: true,
-        startDate: "2026-06-01"
-      })
-    ).toBe(false);
-  });
-});
-
-describe("resetLegacyStartDateSection", () => {
-  it("clears the start-date fields for a legacy DRAFT (canGiveCompliantStartDate null)", () => {
-    const legacyDraft = {
-      ...mockLtftNewFormObj,
-      startDate: "2026-01-01",
-      exceptionalReasons: "legacy reason",
-      exceptionalReasonsDate: "2026-02-01"
-    };
-
-    const result = resetLegacyStartDateSection(legacyDraft);
-
-    expect(result.startDate).toBeNull();
-    expect(result.exceptionalReasons).toBeNull();
-    expect(result.exceptionalReasonsDate).toBeNull();
-    expect(result.canGiveCompliantStartDate).toBeNull();
-  });
-
-  it("leaves the form untouched once canGiveCompliantStartDate has been answered", () => {
-    const answeredDraft = {
-      ...mockLtftNewFormObj,
-      canGiveCompliantStartDate: true,
-      startDate: "2026-06-01"
-    };
-
-    expect(resetLegacyStartDateSection(answeredDraft)).toBe(answeredDraft);
-  });
-
-  it("leaves non-DRAFT forms untouched even when canGiveCompliantStartDate is null", () => {
-    const submittedLegacy = {
-      ...mockLtftNewFormObj,
-      startDate: "2026-06-01",
-      status: {
-        ...mockLtftNewFormObj.status,
-        current: {
-          ...mockLtftNewFormObj.status.current,
-          state: "SUBMITTED" as const
-        }
-      }
-    };
-
-    expect(resetLegacyStartDateSection(submittedLegacy)).toBe(submittedLegacy);
-  });
-});
-
 describe("stampLtftStartDateOnSubmit", () => {
   const compliantDate = dayjs().add(16, "week").format("YYYY-MM-DD");
 
@@ -285,39 +193,13 @@ describe("stampLtftStartDateOnSubmit", () => {
     expect(stampLtftStartDateOnSubmit(yesPath)).toBe(yesPath);
   });
 
-  it("leaves a legacy form (canGiveCompliantStartDate null) untouched", () => {
-    const legacy = {
+  it("leaves a form with the 16 weeks' notice question unanswered (canGiveCompliantStartDate null) untouched", () => {
+    const unanswered = {
       ...mockLtftNewFormObj,
       canGiveCompliantStartDate: null,
       startDate: null
     };
-    expect(stampLtftStartDateOnSubmit(legacy)).toBe(legacy);
-  });
-});
-
-describe("findLatestSubmissionDate", () => {
-  it("should return null if there is no submission history", () => {
-    expect(
-      findLatestSubmissionDate(mockLtftWithNoSubmissionHistory)
-    ).toBeNull();
-  });
-
-  it("should return the correct date when there is a single submission in history", () => {
-    expect(
-      findLatestSubmissionDate(mockLtftWithSingleSubmissionHistory)
-    ).toEqual("2026-01-14T10:00:00.000Z");
-  });
-
-  it("should return the latest date when there are multiple submissions in history", () => {
-    expect(
-      findLatestSubmissionDate(mockLtftWithMultipleSubmissionHistory)
-    ).toEqual("2026-01-18T10:00:00.000Z");
-  });
-
-  it("should return the current timestamp if the current status is SUBMITTED and is latest", () => {
-    expect(findLatestSubmissionDate(mockLtftWithCurrentSubmission)).toEqual(
-      "2026-01-25T10:00:00.000Z"
-    );
+    expect(stampLtftStartDateOnSubmit(unanswered)).toBe(unanswered);
   });
 });
 

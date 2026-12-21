@@ -273,27 +273,6 @@ export const isLtftEditable = (ltftObj: LtftObjNew): boolean => {
   return state === "DRAFT" || state === "UNSUBMITTED";
 };
 
-// Note: canGiveCompliantStartDate is the trigger
-export const clearStartDateSection = (ltftObj: LtftObjNew): LtftObjNew => ({
-  ...ltftObj,
-  startDate: null,
-  exceptionalReasons: null,
-  exceptionalReasonsDate: null
-});
-
-export const hasLegacyStartDateData = (ltftObj: LtftObjNew): boolean =>
-  ltftObj.canGiveCompliantStartDate === null && ltftObj.startDate != null;
-
-// Note: legacy DRAFT, canGiveCompliantStartDate is null. Its old start date answers no longer fit the new start date flow, so clear and make trainee complete that page from scratch. ('New' drafts that haven't answered the question yet already have these fields null).
-export const resetLegacyStartDateSection = (
-  ltftObj: LtftObjNew
-): LtftObjNew => {
-  const isLegacyDraft =
-    ltftObj.status?.current?.state === "DRAFT" &&
-    ltftObj.canGiveCompliantStartDate === null;
-  return isLegacyDraft ? clearStartDateSection(ltftObj) : ltftObj;
-};
-
 export async function handleLtftSummaryModalSub(
   currentAction: ActionState,
   reasonObj?: ReasonMsgObj
@@ -414,18 +393,4 @@ export function hasAttachedCctCalculationChanged(
     !!savedCalculation &&
     savedCalculation.lastModified !== snapshot.calculation.lastModified
   );
-}
-
-export function findLatestSubmissionDate(formData: LtftObjNew): string | null {
-  const { current, history = [] } = formData.status ?? {};
-
-  return [current, ...history].reduce((latest: string | null, item) => {
-    if (item?.state === "SUBMITTED" && item?.timestamp) {
-      if (!latest) {
-        return item.timestamp;
-      }
-      return dayjs(item.timestamp).isAfter(latest) ? item.timestamp : latest;
-    }
-    return latest;
-  }, null);
 }

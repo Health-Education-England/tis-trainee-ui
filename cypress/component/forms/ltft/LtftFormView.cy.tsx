@@ -1,24 +1,18 @@
 import { mount } from "cypress/react";
 import { Provider } from "react-redux";
-import { Route, Router, Switch } from "react-router-dom";
+import { Router } from "react-router-dom";
 import store from "../../../../redux/store/store";
 import history from "../../../../components/navigation/history";
 import {
-  updatedEditPageNumberLtft,
   updatedLtft,
   updatedLtftStatus
 } from "../../../../redux/slices/ltftSlice";
 import { LtftFormView } from "../../../../components/forms/ltft/LtftFormView";
-import { LtftForm } from "../../../../components/forms/ltft/LtftForm";
-import {
-  buildLtftCctSnapshot,
-  makeValidProgrammeOptions
-} from "../../../../utilities/ltftUtilities";
+import { buildLtftCctSnapshot } from "../../../../utilities/ltftUtilities";
 import { resetCctCalculations } from "../../../../redux/slices/cctSlice";
 import { CctCalculation } from "../../../../models/CctTypes";
 import { mockCctCalculation } from "../../../../mock-data/mock-cct-calculations";
 import { mockCctSpecialties } from "../../../../mock-data/mock-cct-specialties";
-import { updatedUserFeatures } from "../../../../redux/slices/userSlice";
 import { LtftObjNew } from "../../../../models/LtftTypes";
 import {
   mockLtftSubmittedFormObj,
@@ -26,7 +20,6 @@ import {
   pmEndDate,
   wte,
   wteBeforeChange,
-  startDate,
   compliantStartDate,
   exceptionalRequestedDate,
   mockLtftDraftFirstSuccessSaveResponseDto
@@ -34,11 +27,7 @@ import {
 import dayjs from "dayjs";
 import { FormsService } from "../../../../services/FormsService";
 import { updatedTraineeProfileData } from "../../../../redux/slices/traineeProfileSlice";
-import {
-  mockProgrammeMemberships,
-  mockTraineeProfile,
-  mockUserFeaturesLtftPilot
-} from "../../../../mock-data/trainee-profile";
+import { mockTraineeProfile } from "../../../../mock-data/trainee-profile";
 
 const mountLtftViewWithMockData = (mockLtftObj: LtftObjNew) => {
   store.dispatch(updatedLtft(mockLtftObj));
@@ -399,16 +388,14 @@ describe("LTFT Form View - new flow: No path (exceptional)", () => {
 });
 
 describe("LTFT Form View - new flow: 'can give...' answer", () => {
-  it("SUBMITTED (read-only): shows the 'can give' answer and no legacy note", () => {
+  it("SUBMITTED (read-only): shows the 'can give' answer", () => {
     store.dispatch(updatedLtftStatus("succeeded"));
     mountLtftViewWithMockData(mockLtftSubmittedFormObj);
 
     cy.get('[data-cy="canGiveCompliantStartDate-value"]').should("exist");
-    cy.get('[data-cy="legacyStartDateNote"]').should("not.exist");
-    cy.get('[data-cy="updateLegacyStartDate"]').should("not.exist");
   });
 
-  it("UNSUBMITTED (editable): shows the 'can give' answer with an edit link, editable declarations and no legacy note", () => {
+  it("UNSUBMITTED (editable): shows the 'can give' answer with an edit link and editable declarations", () => {
     store.dispatch(updatedLtftStatus("idle"));
     mountLtftViewWithMockData(mockLtftUnsubmittedFormObj);
 
@@ -419,7 +406,6 @@ describe("LTFT Form View - new flow: 'can give...' answer", () => {
 
     cy.get('[data-cy="canGiveCompliantStartDate-value"]').should("exist");
     cy.get('[data-cy="edit-canGiveCompliantStartDate"]').should("exist");
-    cy.get('[data-cy="legacyStartDateNote"]').should("not.exist");
 
     cy.get('[data-cy="informationIsCorrect"]')
       .should("not.be.checked")
@@ -429,169 +415,6 @@ describe("LTFT Form View - new flow: 'can give...' answer", () => {
       .and("not.have.attr", "readonly");
     cy.get('[data-cy="BtnSaveDraft"]').should("not.be.disabled");
     cy.get('[data-cy="startOverButton"]').should("not.exist");
-  });
-});
-
-// Note Legacy forms pre-date the "16 weeks' notice" question, so canGiveCompliantStartDate is null while startDate holds the old answer.
-describe("LTFT Form View - legacy: retrospective 16-week warning", () => {
-  const submissionDate = dayjs().subtract(1, "week").toISOString();
-  const lateStartDate = dayjs(submissionDate).add(15, "week").toDate();
-  const compliantLegacyStartDate = dayjs(submissionDate)
-    .add(20, "week")
-    .toDate();
-
-  const mountWarningCase = (changeStartDate: Date) => {
-    store.dispatch(updatedLtftStatus("idle"));
-    mountLtftViewWithMockData({
-      ...mockLtftUnsubmittedFormObj,
-      canGiveCompliantStartDate: null,
-      startDate: changeStartDate,
-      status: {
-        current: {
-          ...mockLtftUnsubmittedFormObj.status.current,
-          state: "UNSUBMITTED"
-        },
-        history: [
-          {
-            state: "SUBMITTED",
-            detail: { reason: null, message: null },
-            modifiedBy: { name: "Trainee", email: "", role: "TRAINEE" },
-            timestamp: submissionDate,
-            revision: 0
-          }
-        ]
-      }
-    });
-  };
-
-  it("warns for a legacy form whose start date is within 16 weeks of its submission", () => {
-    mountWarningCase(lateStartDate);
-
-    cy.get('[data-cy="completionDateChangeStartDateValue"]').should("exist");
-    cy.get(".field-warning-msg")
-      .should("exist")
-      .and("contain.text", "This application was submitted within 16 weeks");
-  });
-
-  it("does NOT warn for a legacy form whose start date is at least 16 weeks after submission", () => {
-    mountWarningCase(compliantLegacyStartDate);
-
-    cy.get('[data-cy="completionDateChangeStartDateValue"]').should("exist");
-    cy.get(".field-warning-msg").should("not.exist");
-  });
-});
-
-describe("LTFT Form View - legacy: read-only display & Update migration", () => {
-  const makeLegacy = (base: LtftObjNew): LtftObjNew => ({
-    ...base,
-    canGiveCompliantStartDate: null,
-    startDate: startDate,
-    exceptionalReasons: null,
-    exceptionalReasonsDate: null
-  });
-
-  it("SUBMITTED (read-only): hides the 'can give' question, shows a read-only legacy note, displays dates read-only", () => {
-    store.dispatch(updatedLtftStatus("succeeded"));
-    mountLtftViewWithMockData(makeLegacy(mockLtftSubmittedFormObj));
-
-    cy.get('[data-cy="pageHeader-Start date"]').should("exist");
-    // Note: for legacy, test that the 'can give' question is hidden rather than shown as "Not provided"
-    cy.get('[data-cy="canGiveCompliantStartDate-value"]').should("not.exist");
-    cy.get('[data-cy="legacyStartDateNote"]')
-      .should("exist")
-      .and("contain.text", "previous start date process");
-    cy.get('[data-cy="updateLegacyStartDate"]').should("not.exist");
-    // Note: original submitted dates still display in the summary card
-    cy.get('[data-cy="completionDateChangeStartDateValue"]').should(
-      "include.text",
-      ddmmyyyy(startDate)
-    );
-  });
-
-  it("UNSUBMITTED (editable): hides the 'can give' question and its edit link, shows the Update action, no per-field edit links", () => {
-    store.dispatch(updatedLtftStatus("idle"));
-    mountLtftViewWithMockData(makeLegacy(mockLtftUnsubmittedFormObj));
-
-    cy.get('[data-cy="canGiveCompliantStartDate-value"]').should("not.exist");
-    cy.get('[data-cy="edit-canGiveCompliantStartDate"]').should("not.exist");
-    cy.get('[data-cy="legacyStartDateNote"]').should("exist");
-    cy.get('[data-cy="updateLegacyStartDate"]').should("exist");
-    // Note: dates display read-only in the summary card (no per-field edit links)
-    cy.get('[data-cy="completionDateChangeStartDateValue"]').should("exist");
-    cy.get('[data-cy="edit-legacy-startDate"]').should("not.exist");
-  });
-
-  // Note: Integration test across the route: LtftFormView -> ActionModal -> LtftForm
-  const qualifyingProgrammes = ["7ab1aae3-83c2-4bb6-b1f3-99146e79b362"];
-  const mountLegacyEditJourney = (mockLtftObj: LtftObjNew) => {
-    store.dispatch(updatedLtft(mockLtftObj));
-    store.dispatch(updatedTraineeProfileData(mockTraineeProfile));
-
-    store.dispatch(updatedEditPageNumberLtft(0));
-    store.dispatch(updatedUserFeatures(mockUserFeaturesLtftPilot));
-    const pmOptions = makeValidProgrammeOptions(
-      mockProgrammeMemberships,
-      qualifyingProgrammes
-    );
-    history.push(`/ltft/${mockLtftObj.id}/view`);
-    mount(
-      <Provider store={store}>
-        <Router history={history}>
-          <Switch>
-            <Route
-              exact
-              path="/ltft/:id/view"
-              render={() => <LtftFormView />}
-            />
-            <Route
-              exact
-              path="/ltft/:id/create"
-              render={() => <LtftForm pmOptions={pmOptions} />}
-            />
-          </Switch>
-        </Router>
-      </Provider>
-    );
-  };
-
-  it("UNSUBMITTED: confirming the Update lands the trainee on the LtftForm Start date page with the section cleared, ready to re-answer from scratch", () => {
-    store.dispatch(updatedLtftStatus("idle"));
-    mountLegacyEditJourney(makeLegacy(mockLtftUnsubmittedFormObj));
-
-    cy.get('[data-cy="updateLegacyStartDate"]').click();
-    cy.get('[data-cy="warningLabel-Start date process updated"]').should(
-      "exist"
-    );
-    cy.get('[data-cy="submitBtn-Start date process updated"]').click();
-
-    cy.get("h3").contains("Part 4 of 10 - Start date");
-
-    cy.get('[data-cy="canGiveCompliantStartDate-Yes-input"]').should(
-      "not.be.checked"
-    );
-    cy.get('[data-cy="canGiveCompliantStartDate-No-input"]').should(
-      "not.be.checked"
-    );
-    cy.get('[data-cy="startDate-input"]').should("not.exist");
-    cy.get('[data-cy="exceptionalReasons-text-area-input"]').should(
-      "not.exist"
-    );
-
-    cy.get('[data-cy="canGiveCompliantStartDate-No-input"]').check();
-    cy.get('[data-cy="exceptionalReasons-text-area-input"]')
-      .should("have.value", "")
-      .type("A fresh exceptional reason");
-    const withinSixteenWeeks = dayjs()
-      .startOf("day")
-      .add(8, "weeks")
-      .format("YYYY-MM-DD");
-    cy.get('[data-cy="exceptionalReasonsDate-input"]').should("have.value", "");
-    cy.clearAndType(
-      '[data-cy="exceptionalReasonsDate-input"]',
-      withinSixteenWeeks
-    );
-    cy.navNext();
-    cy.get("h3").contains("Part 5 of 10 - Reason(s) for applying");
   });
 });
 
@@ -608,10 +431,9 @@ describe("LTFT Form View - incomplete Start date section", () => {
     store.dispatch(updatedLtftStatus("idle"));
   });
 
-  it("UNSUBMITTED: shows the start date error with a Change link, not the legacy notice, and blocks re-submission", () => {
+  it("UNSUBMITTED: shows the start date error with a Change link and blocks re-submission", () => {
     mountLtftViewWithMockData(makeSectionReset(mockLtftUnsubmittedFormObj));
 
-    cy.get('[data-cy="legacyStartDateNote"]').should("not.exist");
     cy.get('[data-cy="canGiveCompliantStartDate-label"]').should(
       "contain.text",
       "Please select Yes or No"
@@ -660,29 +482,10 @@ describe("LTFT Form View - incomplete Start date section", () => {
     cy.get('[data-cy="edit-startDate"]').should("exist");
   });
 
-  it("UNSUBMITTED legacy: still allows re-submission of untouched pre-rework start date details", () => {
-    mountLtftViewWithMockData({
-      ...mockLtftUnsubmittedFormObj,
-      canGiveCompliantStartDate: null,
-      startDate: startDate,
-      exceptionalReasons: null,
-      exceptionalReasonsDate: null
-    });
-
-    cy.get('[data-cy="legacyStartDateNote"]').should("exist");
-
-    cy.get('[data-cy="informationIsCorrect"]').check();
-    cy.get('[data-cy="notGuaranteed"]').check();
-    cy.get('[data-cy="name"]').clear();
-    cy.get('[data-cy="name"]').type("my re-submitted ltft application");
-    cy.get('[data-cy="BtnSubmit"]').should("not.have.attr", "disabled");
-  });
-
-  it("SUBMITTED (read-only): shows no legacy notice and offers no submit action", () => {
+  it("SUBMITTED (read-only): offers no submit action", () => {
     store.dispatch(updatedLtftStatus("succeeded"));
     mountLtftViewWithMockData(makeSectionReset(mockLtftSubmittedFormObj));
 
-    cy.get('[data-cy="legacyStartDateNote"]').should("not.exist");
     cy.get('[data-cy="BtnSubmit"]').should("not.exist");
   });
 });
@@ -743,21 +546,6 @@ describe("LTFT Form View - missing answers", () => {
       "contain.text",
       "Please select Yes or No"
     );
-  });
-
-  it("blocks a legacy application for its missing answers but not its start date", () => {
-    mountLtftViewWithMockData({
-      ...missingAnswers,
-      canGiveCompliantStartDate: null,
-      startDate,
-      exceptionalReasons: null,
-      exceptionalReasonsDate: null
-    });
-    completeDeclarations();
-
-    cy.get('[data-cy="errorSummary"] a').should("have.length", 2);
-    cy.get('[data-cy="errorSummary"]').should("not.contain.text", "16 weeks");
-    cy.get('[data-cy="BtnSubmit"]').should("be.disabled");
   });
 
   it("shows no errors on a submitted application", () => {

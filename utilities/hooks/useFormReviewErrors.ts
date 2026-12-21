@@ -14,7 +14,6 @@ type FormReviewErrorsOptions = {
   formData: FormData;
   validationSchema: any;
   isEnabled: boolean;
-  skippedPageName?: string;
 };
 
 const NO_ERRORS: FormErrorsType = {};
@@ -23,22 +22,21 @@ export function useFormReviewErrors({
   formJson,
   formData,
   validationSchema,
-  isEnabled,
-  skippedPageName
+  isEnabled
 }: FormReviewErrorsOptions): FormErrorsType {
   const [errors, setErrors] = useState(NO_ERRORS);
 
   useEffect(() => {
     if (!isEnabled) return;
-    const fields = formJson.pages
-      .filter(page => page.pageName !== skippedPageName)
-      .flatMap(page => page.sections.flatMap(section => section.fields));
+    const fields = formJson.pages.flatMap(page =>
+      page.sections.flatMap(section => section.fields)
+    );
     validateFields(fields, formData, validationSchema)
       .then(() => setErrors(NO_ERRORS))
       .catch((err: { inner: { path: string; message: string }[] }) => {
         setErrors(createErrorObject(err) as FormErrorsType);
       });
-  }, [formJson, formData, validationSchema, isEnabled, skippedPageName]);
+  }, [formJson, formData, validationSchema, isEnabled]);
 
   return errors;
 }
