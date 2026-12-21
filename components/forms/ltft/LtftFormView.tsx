@@ -95,9 +95,6 @@ export const LtftFormView = () => {
     skippedPageName: hasLegacyStartDate ? START_DATE_PAGE_NAME : undefined
   });
   const hasErrors = Object.keys(errors).length > 0;
-  const hasStartDateErrors = formJson.pages[startDatePageIndex].sections.some(
-    section => section.fields.some(field => errors[field.name])
-  );
 
   const goToStartDatePage = () => {
     setEditPageNumber(formJson.name, startDatePageIndex);
@@ -119,10 +116,6 @@ export const LtftFormView = () => {
         canEdit={canEditStatus}
         onEditClick={() => setShowLegacyStartDateModal(true)}
       />
-    );
-  } else if (canEditStatus && hasStartDateErrors) {
-    startDatePageNotice = (
-      <IncompleteStartDateNotice onCompleteClick={goToStartDatePage} />
     );
   }
 
@@ -336,26 +329,6 @@ function LegacyStartDateNotice({
           The start dates are shown in the summary below.
         </p>
       )}
-    </InsetText>
-  );
-}
-
-function IncompleteStartDateNotice({
-  onCompleteClick
-}: Readonly<{ onCompleteClick: () => void }>) {
-  return (
-    <InsetText data-cy="incompleteStartDateNote">
-      <p>
-        The start date section is incomplete. You need to complete it before you
-        can submit this application.
-      </p>
-      <Button
-        type="button"
-        data-cy="completeStartDateSection"
-        onClick={onCompleteClick}
-      >
-        Complete start date section
-      </Button>
     </InsetText>
   );
 }

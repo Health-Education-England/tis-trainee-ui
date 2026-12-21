@@ -608,14 +608,15 @@ describe("LTFT Form View - incomplete Start date section", () => {
     store.dispatch(updatedLtftStatus("idle"));
   });
 
-  it("UNSUBMITTED: shows the incomplete notice, not the legacy one, and blocks re-submission", () => {
+  it("UNSUBMITTED: shows the start date error with a Change link, not the legacy notice, and blocks re-submission", () => {
     mountLtftViewWithMockData(makeSectionReset(mockLtftUnsubmittedFormObj));
 
     cy.get('[data-cy="legacyStartDateNote"]').should("not.exist");
-    cy.get('[data-cy="incompleteStartDateNote"]')
-      .should("exist")
-      .and("contain.text", "The start date section is incomplete");
-    cy.get('[data-cy="completeStartDateSection"]').should("exist");
+    cy.get('[data-cy="canGiveCompliantStartDate-label"]').should(
+      "contain.text",
+      "Please select Yes or No"
+    );
+    cy.get('[data-cy="edit-canGiveCompliantStartDate"]').should("exist");
 
     cy.get('[data-cy="informationIsCorrect"]').check();
     cy.get('[data-cy="notGuaranteed"]').check();
@@ -630,12 +631,33 @@ describe("LTFT Form View - incomplete Start date section", () => {
       canGiveCompliantStartDate: true
     });
 
-    cy.get('[data-cy="incompleteStartDateNote"]').should("exist");
+    cy.get('[data-cy="startDate-label"] .nhsuk-error-message').should("exist");
+    cy.get('[data-cy="edit-startDate"]').should("exist");
     cy.get('[data-cy="informationIsCorrect"]').check();
     cy.get('[data-cy="notGuaranteed"]').check();
     cy.get('[data-cy="name"]').clear();
     cy.get('[data-cy="name"]').type("my re-submitted ltft application");
     cy.get('[data-cy="BtnSubmit"]').should("have.attr", "disabled");
+  });
+
+  it("UNSUBMITTED: shows a Yes start date now under 16 weeks away as an error with a Change link", () => {
+    mountLtftViewWithMockData({
+      ...mockLtftUnsubmittedFormObj,
+      canGiveCompliantStartDate: true,
+      startDate: dayjs().startOf("day").add(10, "weeks").format("YYYY-MM-DD"),
+      exceptionalReasons: null,
+      exceptionalReasonsDate: null
+    });
+
+    cy.get('[data-cy="errorSummary"]').should(
+      "contain.text",
+      "Change cannot begin less than 16 weeks from today"
+    );
+    cy.get('[data-cy="startDate-label"]').should(
+      "contain.text",
+      "Change cannot begin less than 16 weeks from today"
+    );
+    cy.get('[data-cy="edit-startDate"]').should("exist");
   });
 
   it("UNSUBMITTED legacy: still allows re-submission of untouched pre-rework start date details", () => {
@@ -648,7 +670,6 @@ describe("LTFT Form View - incomplete Start date section", () => {
     });
 
     cy.get('[data-cy="legacyStartDateNote"]').should("exist");
-    cy.get('[data-cy="incompleteStartDateNote"]').should("not.exist");
 
     cy.get('[data-cy="informationIsCorrect"]').check();
     cy.get('[data-cy="notGuaranteed"]').check();
@@ -657,12 +678,11 @@ describe("LTFT Form View - incomplete Start date section", () => {
     cy.get('[data-cy="BtnSubmit"]').should("not.have.attr", "disabled");
   });
 
-  it("SUBMITTED (read-only): shows neither notice and offers no submit action", () => {
+  it("SUBMITTED (read-only): shows no legacy notice and offers no submit action", () => {
     store.dispatch(updatedLtftStatus("succeeded"));
     mountLtftViewWithMockData(makeSectionReset(mockLtftSubmittedFormObj));
 
     cy.get('[data-cy="legacyStartDateNote"]').should("not.exist");
-    cy.get('[data-cy="incompleteStartDateNote"]').should("not.exist");
     cy.get('[data-cy="BtnSubmit"]').should("not.exist");
   });
 });
@@ -719,7 +739,6 @@ describe("LTFT Form View - missing answers", () => {
     });
 
     cy.get('[data-cy="errorSummary"] a').should("have.length", 1);
-    cy.get('[data-cy="incompleteStartDateNote"]').should("exist");
     cy.get('[data-cy="canGiveCompliantStartDate-label"]').should(
       "contain.text",
       "Please select Yes or No"
@@ -738,7 +757,6 @@ describe("LTFT Form View - missing answers", () => {
 
     cy.get('[data-cy="errorSummary"] a').should("have.length", 2);
     cy.get('[data-cy="errorSummary"]').should("not.contain.text", "16 weeks");
-    cy.get('[data-cy="incompleteStartDateNote"]').should("not.exist");
     cy.get('[data-cy="BtnSubmit"]').should("be.disabled");
   });
 
