@@ -9,7 +9,7 @@ import { useLtftHomeStartover } from "../../../utilities/hooks/useLtftHomeStarto
 import history from "../../navigation/history";
 import { LtftDeclarationsModal } from "./LtftDeclarationsModal";
 import { populateLtftDraftNew } from "../../../utilities/ltftUtilities";
-import { updatedLtft } from "../../../redux/slices/ltftSlice";
+import { resetToInitLtft, updatedLtft } from "../../../redux/slices/ltftSlice";
 import { ExpanderMsg } from "../../common/ExpanderMsg";
 
 type LtftHomeProps = {
@@ -112,9 +112,10 @@ export function LtftHome({ pmOptions }: Readonly<LtftHomeProps>) {
             tpData.personalDetails,
             tpData.traineeTisId
           );
+          dispatch(resetToInitLtft());
           dispatch(updatedLtft(draftLtft));
           setIsModalOpen(false);
-          history.push("/ltft/create");
+          history.push("/ltft/new/create");
         }}
       />
     </>

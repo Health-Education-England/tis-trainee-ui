@@ -71,7 +71,7 @@ jest.mock("../../../common/ActionModal", () => ({
 }));
 
 let mockStoreState = {
-  ltft: { canEdit: true, saveStatus: "idle" }
+  ltft: { saveStatus: "idle" }
 };
 
 jest.mock("../../../../redux/store/store", () => ({
@@ -127,14 +127,14 @@ describe("LtftFormView - Modal Display Tests", () => {
       undefined
     );
     mockStoreState = {
-      ltft: { canEdit: true, saveStatus: "idle" }
+      ltft: { saveStatus: "idle" }
     };
   });
 
   it("should open modal when form submission is successful", async () => {
     (FormBuilderUtilities.saveDraftForm as jest.Mock).mockImplementation(() => {
       mockStoreState = {
-        ltft: { canEdit: true, saveStatus: "succeeded" }
+        ltft: { saveStatus: "succeeded" }
       };
       return Promise.resolve();
     });
@@ -149,7 +149,7 @@ describe("LtftFormView - Modal Display Tests", () => {
   it("should NOT open modal when form submission fails", async () => {
     (FormBuilderUtilities.saveDraftForm as jest.Mock).mockImplementation(() => {
       mockStoreState = {
-        ltft: { canEdit: true, saveStatus: "failed" }
+        ltft: { saveStatus: "failed" }
       };
       return Promise.resolve();
     });

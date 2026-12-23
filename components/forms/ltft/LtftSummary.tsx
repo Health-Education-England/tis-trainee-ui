@@ -17,10 +17,7 @@ import { TableColumnHeader } from "../../notifications/TableColumnHeader";
 import dayjs from "dayjs";
 import Loading from "react-loading";
 import history from "../../navigation/history";
-import {
-  checkPush,
-  loadTheSavedForm
-} from "../../../utilities/FormBuilderUtilities";
+import { checkPush } from "../../../utilities/FormBuilderUtilities";
 import {
   ActionModal,
   ActionType,
@@ -89,15 +86,8 @@ const LtftSummary = ({
   };
 
   const handleClick = (rowOb: LtftSummaryObj) => {
-    if (ltftSummaryType === "CURRENT") {
-      loadTheSavedForm(
-        rowOb.status === "UNSUBMITTED" ? "/ltft/confirm" : "/ltft",
-        rowOb.id ?? "",
-        history
-      );
-    } else if (ltftSummaryType === "PREVIOUS") {
-      history.push(`/ltft/${rowOb.id}`);
-    }
+    const page = rowOb.status === "DRAFT" ? "create" : "view";
+    history.push(`/ltft/${rowOb.id}/${page}`);
   };
 
   const columnHelper = createColumnHelper<LtftSummaryObj>();

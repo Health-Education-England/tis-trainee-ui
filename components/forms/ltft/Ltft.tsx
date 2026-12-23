@@ -39,11 +39,14 @@ export function Ltft() {
         />
         <Route
           exact
-          path="/ltft/create"
+          path={["/ltft/new/create", "/ltft/:id/create"]}
           render={() => <LtftForm pmOptions={pmOptionsForLtft} />}
         />
-        <Route exact path="/ltft/confirm" render={() => <LtftFormView />} />
-        <Route exact path="/ltft/:id" render={() => <LtftFormView />} />
+        <Route
+          exact
+          path={["/ltft/new/view", "/ltft/:id/view"]}
+          render={() => <LtftFormView />}
+        />
         <Route path="/ltft/*" component={PageNotFound} />
       </Switch>
     </>

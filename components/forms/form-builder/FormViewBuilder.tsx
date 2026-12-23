@@ -19,6 +19,7 @@ type VisibleFieldProps = {
   options?: any;
   lockedFields?: Set<string>;
   hiddenFields?: Set<string>;
+  dtoName?: string;
 };
 
 function VisibleField({
@@ -30,9 +31,11 @@ function VisibleField({
   canEdit,
   options,
   lockedFields,
-  hiddenFields
+  hiddenFields,
+  dtoName
 }: Readonly<VisibleFieldProps>) {
-  const viewState = getFieldViewState(field, formData);
+  const error = formErrors[field.name];
+  const viewState = getFieldViewState(field, formData, !!error);
   // Note: info fields are UI-only to help form completion
   if (viewState === "hidden" || field.type === "info") {
     return null;
@@ -48,13 +51,14 @@ function VisibleField({
             key={nestedField.name}
             field={nestedField}
             formData={formData[field.name]}
-            formErrors={formErrors}
+            formErrors={(error ?? {}) as FormErrorsType}
             pageIndex={pageIndex}
             jsonFormName={jsonFormName}
             canEdit={canEdit}
             options={options}
             lockedFields={lockedFields}
             hiddenFields={hiddenFields}
+            dtoName={field.name}
           />
         ))}
       </>
@@ -80,13 +84,16 @@ function VisibleField({
       </div>
     );
   }
-  const error = formErrors[field.name];
   const errorMessage = typeof error === "string" ? error : null;
 
   return (
     <SummaryList className="nhsuk-u-margin-bottom-4">
       <SummaryList.Row key={field.name}>
-        <SummaryList.Key data-cy={`${field.name}-label`} id={field.name}>
+        <SummaryList.Key
+          data-cy={`${field.name}-label`}
+          id={dtoName ? `${dtoName}-${field.name}` : field.name}
+          tabIndex={-1}
+        >
           <span>{field.label}</span>
           {errorMessage && (
             <span className="nhsuk-error-message">
@@ -133,12 +140,16 @@ function resolveDisplayValue(field: Field, formData: FormData, options?: any) {
 
 type FieldViewState = "hidden" | "editable" | "readOnly";
 
-function getFieldViewState(field: Field, formData: FormData): FieldViewState {
+function getFieldViewState(
+  field: Field,
+  formData: FormData,
+  hasError: boolean
+): FieldViewState {
   const fieldValue = formData[field.name];
   const isPopulated =
     fieldValue !== null && fieldValue !== undefined && fieldValue !== "";
 
-  if (field.hideInViewWhenEmpty && !isPopulated) {
+  if (field.hideInViewWhenEmpty && !isPopulated && !hasError) {
     return "hidden";
   }
   if (showFormField(field, formData)) {
