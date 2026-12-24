@@ -1,4 +1,3 @@
-import dayjs from "dayjs";
 import {
   mockPersonalDetails,
   mockProgrammeMemberships
@@ -11,8 +10,7 @@ import {
   hasAttachedCctCalculationChanged,
   mapLtftDtoToObj,
   mapLtftObjToDto,
-  populateLtftDraftNew,
-  stampLtftStartDateOnSubmit
+  populateLtftDraftNew
 } from "../ltftUtilities";
 import { mockCctCalculation } from "../../mock-data/mock-cct-calculations";
 import {
@@ -156,50 +154,6 @@ describe("mapDtoToLtftObj", () => {
     expect(ltftObj.canGiveCompliantStartDate).toBeNull();
     expect(ltftObj.exceptionalReasons).toBeNull();
     expect(ltftObj.exceptionalReasonsDate).toBeNull();
-  });
-});
-
-describe("stampLtftStartDateOnSubmit", () => {
-  const compliantDate = dayjs().add(16, "week").format("YYYY-MM-DD");
-
-  it("stamps the 16-week compliant date onto a No-path form with no startDate", () => {
-    const noPath = {
-      ...mockLtftNewFormObj,
-      canGiveCompliantStartDate: false,
-      startDate: null
-    };
-    const result = stampLtftStartDateOnSubmit(noPath);
-    expect(result.startDate).toBe(compliantDate);
-  });
-
-  it("keeps an already-stamped startDate (re-derivation only follows a clear-on-edit)", () => {
-    const previouslyStamped = dayjs().add(10, "week").format("YYYY-MM-DD");
-    const noPath = {
-      ...mockLtftNewFormObj,
-      canGiveCompliantStartDate: false,
-      startDate: previouslyStamped
-    };
-    const result = stampLtftStartDateOnSubmit(noPath);
-    expect(result).toBe(noPath);
-    expect(result.startDate).toBe(previouslyStamped);
-  });
-
-  it("leaves the Yes path untouched, where startDate is user-entered", () => {
-    const yesPath = {
-      ...mockLtftNewFormObj,
-      canGiveCompliantStartDate: true,
-      startDate: null
-    };
-    expect(stampLtftStartDateOnSubmit(yesPath)).toBe(yesPath);
-  });
-
-  it("leaves a form with the 16 weeks' notice question unanswered (canGiveCompliantStartDate null) untouched", () => {
-    const unanswered = {
-      ...mockLtftNewFormObj,
-      canGiveCompliantStartDate: null,
-      startDate: null
-    };
-    expect(stampLtftStartDateOnSubmit(unanswered)).toBe(unanswered);
   });
 });
 

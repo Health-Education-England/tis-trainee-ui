@@ -7,7 +7,6 @@ import {
   deleteFormA,
   resetToInitFormA,
   updatedEditPageNumber,
-  updatedFormA,
   updatedFormALifecycleState
 } from "../redux/slices/formASlice";
 import store from "../redux/store/store";
@@ -23,7 +22,6 @@ import {
   deleteFormB,
   resetToInitFormB,
   updatedEditPageNumberB,
-  updatedFormB,
   updatedFormBLifecycleState
 } from "../redux/slices/formBSlice";
 import { FormRPartB } from "../models/FormRPartB";
@@ -36,7 +34,6 @@ import {
   resetToInitLtft,
   saveLtft,
   updatedEditPageNumberLtft,
-  updatedLtft,
   updateLtft
 } from "../redux/slices/ltftSlice";
 import {
@@ -46,6 +43,8 @@ import {
 import { updatedLtftFormsRefreshNeeded } from "../redux/slices/ltftSummaryListSlice";
 import { LtftObjNew } from "../models/LtftTypes";
 import { isPastIt } from "./DateUtilities";
+import { toastSuccessText } from "./Constants";
+import { showToast, ToastType } from "../components/common/ToastMessage";
 import { buildFormRPrefill, processLinkedFormData } from "./FormRUtilities";
 import { findLinkedProgramme } from "./ProfileUtilities";
 
@@ -84,21 +83,7 @@ export function resetForm(formName: string) {
   }
 }
 
-function handleFormrToConfirm(formName: FormName, formData: FormData) {
-  const id = getDraftFormId(formData as FormDataType, formName) ?? undefined;
-
-  if (formName === "formA") {
-    store.dispatch(updatedFormA({ ...(formData as FormRPartA), id }));
-  } else if (formName === "formB") {
-    store.dispatch(updatedFormB({ ...(formData as FormRPartB), id }));
-  }
-  history.push(`/${mapFormNameToUrl(formName)}/${id || "new"}/view`);
-}
-
-export function prepLtftFormData(
-  formData: LtftObjNew,
-  returnPreppedData: boolean = false
-) {
+export function prepLtftFormData(formData: LtftObjNew) {
   const pmArrayNotPast = store
     .getState()
     .traineeProfile.traineeProfileData.programmeMemberships.filter(
@@ -115,7 +100,7 @@ export function prepLtftFormData(
       managingDeanery
     } = linkedProgramme;
 
-    const preppedData = {
+    return {
       ...formData,
       id: getDraftFormId(formData, "ltft") ?? undefined,
       pmName: programmeName ?? "",
@@ -125,27 +110,12 @@ export function prepLtftFormData(
       designatedBodyCode: designatedBodyCode ?? "",
       managingDeanery: managingDeanery ?? ""
     };
-
-    store.dispatch(updatedLtft(preppedData));
-
-    if (returnPreppedData) {
-      return preppedData;
-    }
   }
 }
 
-function handleLtftToConfirm(formData: FormData) {
-  prepLtftFormData(formData as LtftObjNew);
-  const id = getDraftFormId(formData as LtftObjNew, "ltft");
-  history.push(`/ltft/${id || "new"}/view`);
-}
-
-export function continueToConfirm(formName: FormName, formData: FormData) {
-  if (formName === "ltft") {
-    handleLtftToConfirm(formData);
-  } else {
-    handleFormrToConfirm(formName, formData);
-  }
+export function continueToConfirm(formName: FormName) {
+  const id = getDraftFormId(store.getState()[formName].formData, formName);
+  history.push(`/${mapFormNameToUrl(formName)}/${id}/view`);
 }
 
 // review & submit
@@ -379,7 +349,7 @@ function prepFormRData(
 async function updateForm(
   formName: string,
   formData: FormData,
-  isAutoSave: boolean,
+  isQuiet: boolean,
   isSubmit: boolean,
   showFailToastOnly: boolean = false
 ) {
@@ -387,7 +357,7 @@ async function updateForm(
     await store.dispatch(
       updateFormA({
         formData: formData as FormRPartA,
-        isAutoSave,
+        isQuiet,
         isSubmit
       })
     );
@@ -395,7 +365,7 @@ async function updateForm(
     await store.dispatch(
       updateFormB({
         formData: formData as FormRPartB,
-        isAutoSave,
+        isQuiet,
         isSubmit
       })
     );
@@ -403,7 +373,7 @@ async function updateForm(
     await store.dispatch(
       updateLtft({
         formData: formData as LtftObjNew,
-        isAutoSave,
+        isQuiet,
         isSubmit,
         showFailToastOnly
       })
@@ -414,7 +384,7 @@ async function updateForm(
 async function saveForm(
   formName: string,
   formData: FormData,
-  isAutoSave: boolean,
+  isQuiet: boolean,
   isSubmit: boolean,
   showFailToastOnly: boolean
 ) {
@@ -422,19 +392,19 @@ async function saveForm(
     await store.dispatch(
       saveFormA({
         formData: formData as FormRPartA,
-        isAutoSave,
+        isQuiet,
         isSubmit
       })
     );
   } else if (formName === "formB") {
     await store.dispatch(
-      saveFormB({ formData: formData as FormRPartB, isAutoSave, isSubmit })
+      saveFormB({ formData: formData as FormRPartB, isQuiet, isSubmit })
     );
   } else if (formName === "ltft")
     await store.dispatch(
       saveLtft({
         formData: formData as LtftObjNew,
-        isAutoSave,
+        isQuiet,
         isSubmit,
         showFailToastOnly
       })
@@ -468,7 +438,7 @@ export type FormDataType = FormRPartA | FormRPartB | LtftObjNew;
 export async function saveDraftForm(
   jsonForm: Form,
   formData: FormDataType,
-  isAutoSave: boolean = false,
+  isQuiet: boolean = false,
   isSubmit: boolean = false,
   showFailToastOnly: boolean = false,
   shouldRedirect: boolean = true
@@ -482,13 +452,13 @@ export async function saveDraftForm(
         isSubmit,
         jsonForm
       )
-    : prepLtftFormData(formData as LtftObjNew, true);
+    : prepLtftFormData(formData as LtftObjNew);
 
   if (draftFormId) {
     await updateForm(
       formName,
       { ...preppedFormData, id: draftFormId },
-      isAutoSave,
+      isQuiet,
       isSubmit,
       showFailToastOnly
     );
@@ -496,12 +466,31 @@ export async function saveDraftForm(
     await saveForm(
       formName,
       preppedFormData as FormData,
-      isAutoSave,
+      isQuiet,
       isSubmit,
       showFailToastOnly
     );
   }
   handleSaveRedirect(formName, shouldRedirect);
+}
+
+export async function saveFormQuietly(
+  jsonForm: Form,
+  formData: FormDataType
+): Promise<boolean> {
+  await saveDraftForm(jsonForm, formData, true, false, false, false);
+  return getSaveStatus(jsonForm.name) === "succeeded";
+}
+
+const savedFormToastText: Record<FormName, string> = {
+  formA: toastSuccessText.saveFormA,
+  formB: toastSuccessText.saveFormB,
+  ltft: toastSuccessText.saveLtft
+};
+
+export function exitSavedForm(formName: FormName) {
+  showToast(savedFormToastText[formName], ToastType.SUCCESS);
+  history.push(`/${mapFormNameToUrl(formName)}`);
 }
 
 export function mapFormNameToUrl(formName: FormName): string {

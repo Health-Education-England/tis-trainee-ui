@@ -1,10 +1,17 @@
 import store from "../../../../redux/store/store";
 import { mount } from "cypress/react";
+import { stubFormSaves } from "../../../support/stubFormSaves";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router-dom";
-import { mockLtftNewFormObj } from "../../../../mock-data/mock-ltft-data";
+import {
+  mockLtftNewFormObj,
+  mockLtftUnsubmittedFormObj
+} from "../../../../mock-data/mock-ltft-data";
 import { LtftForm } from "../../../../components/forms/ltft/LtftForm";
-import { updatedLtft } from "../../../../redux/slices/ltftSlice";
+import {
+  updatedEditPageNumberLtft,
+  updatedLtft
+} from "../../../../redux/slices/ltftSlice";
 import {
   ltftDiscussionText2,
   ltftReasonsText1,
@@ -28,6 +35,7 @@ import {
 } from "../../../../components/forms/ltft/ltftValidationSchema";
 
 const mountLtftWithMockData = (mockLtftObj: LtftObjNew) => {
+  stubFormSaves();
   store.dispatch(updatedLtft(mockLtftObj));
   store.dispatch(updatedTraineeProfileData(mockTraineeProfile));
   const qualifyingProgrammes = ["7ab1aae3-83c2-4bb6-b1f3-99146e79b362"];
@@ -211,7 +219,6 @@ describe("LtftForm - draft", () => {
     cy.get(".nhsuk-error-summary").should("exist");
     cy.get('[data-cy="error-txt-Email address is required"]').should("exist");
     cy.navNext(true);
-    cy.get('[data-cy="navNext"]').should("have.class", "disabled-link");
     cy.get('[data-cy="tpdEmail-label"]').contains("Pre-approver email");
     cy.get('[data-cy="tpdEmail-input"]').type("tpd@e.mail");
     cy.navNext(true);
@@ -367,5 +374,60 @@ describe("LtftForm - start date exceptions (No / exceptional path)", () => {
 
     cy.get('[data-cy="canGiveCompliantStartDate-Yes-input"]').check();
     cy.get('[data-cy="startDate-input"]').should("have.value", "");
+  });
+});
+
+describe("LtftForm - unsubmitted No-path form with a start date set by an earlier submission", () => {
+  const keptDate = dayjs().add(10, "weeks");
+
+  beforeEach(() => {
+    store.dispatch(updatedEditPageNumberLtft(3));
+    mountLtftWithMockData({
+      ...mockLtftUnsubmittedFormObj,
+      canGiveCompliantStartDate: false,
+      startDate: keptDate.format("YYYY-MM-DD"),
+      exceptionalReasons: "My exceptional reason",
+      exceptionalReasonsDate: dayjs().add(8, "weeks").format("YYYY-MM-DD")
+    });
+    cy.get("h3").contains("Part 4 of 10 - Start date");
+  });
+
+  afterEach(() => {
+    store.dispatch(updatedEditPageNumberLtft(0));
+  });
+
+  const checkDateIsKept = () => {
+    cy.get('[data-cy="keptStartDateNote"]').should(
+      "contain.text",
+      keptDate.format("DD/MM/YYYY")
+    );
+    cy.get('[data-cy="startDateInfo-info"]').should("not.exist");
+  };
+
+  it("keeps the date when the page is opened and the exceptional answers are changed", () => {
+    checkDateIsKept();
+    cy.get('[data-cy="exceptionalReasons-text-area-input"]').type(" and more");
+    cy.clearAndType(
+      '[data-cy="exceptionalReasonsDate-input"]',
+      dayjs().add(9, "weeks").format("YYYY-MM-DD")
+    );
+    checkDateIsKept();
+    cy.navNext();
+    cy.get("h3").contains("Part 5 of 10 - Reason(s) for applying");
+    cy.get('[data-cy="navPrevious"]').click();
+    checkDateIsKept();
+  });
+
+  it("clears the date when the 16 weeks' notice answer is changed, even if it is changed back", () => {
+    checkDateIsKept();
+    cy.get('[data-cy="canGiveCompliantStartDate-Yes-input"]').check();
+    cy.get('[data-cy="keptStartDateNote"]').should("not.exist");
+    cy.get('[data-cy="startDate-input"]').should("have.value", "");
+    cy.get('[data-cy="canGiveCompliantStartDate-No-input"]').check();
+    cy.get('[data-cy="keptStartDateNote"]').should("not.exist");
+    cy.get('[data-cy="startDateInfo-info"]').should(
+      "contain.text",
+      "16 weeks from today"
+    );
   });
 });

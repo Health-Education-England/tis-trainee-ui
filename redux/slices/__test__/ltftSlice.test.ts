@@ -83,7 +83,7 @@ const createLtftThunkTests = (
       const result = await store.dispatch(
         thunkAction({
           formData: mockFormData,
-          isAutoSave: false,
+          isQuiet: false,
           isSubmit: false,
           showFailToastOnly: false
         })
@@ -98,7 +98,7 @@ const createLtftThunkTests = (
       expect(ToastMessage.showToast).toHaveBeenCalled();
       expect(result.payload).toEqual({
         data: mockMappedResponse,
-        isAutoSave: false,
+        isQuiet: false,
         isSubmit: false,
         showFailToastOnly: false
       });
@@ -106,7 +106,7 @@ const createLtftThunkTests = (
       expect(store.getState().ltft.saveStatus).toBe("succeeded");
     });
 
-    test("should handle successful operation with auto-save", async () => {
+    test("should handle a successful quiet save without a toast", async () => {
       (
         FormsService.prototype[serviceMethodName] as jest.Mock
       ).mockResolvedValue(mockResponse);
@@ -114,7 +114,7 @@ const createLtftThunkTests = (
       await store.dispatch(
         thunkAction({
           formData: mockFormData,
-          isAutoSave: true,
+          isQuiet: true,
           isSubmit: false,
           showFailToastOnly: false
         })
@@ -123,9 +123,6 @@ const createLtftThunkTests = (
       expect(FormsService.prototype[serviceMethodName]).toHaveBeenCalled();
       expect(ToastMessage.showToast).not.toHaveBeenCalled();
       expect(store.getState().ltft.saveStatus).toBe("succeeded");
-      expect(store.getState().ltft.saveLatestTimeStamp).not.toBe(
-        "none this session"
-      );
     });
 
     test("should handle successful submit", async () => {
@@ -136,7 +133,7 @@ const createLtftThunkTests = (
       await store.dispatch(
         thunkAction({
           formData: mockFormData,
-          isAutoSave: false,
+          isQuiet: false,
           isSubmit: true,
           showFailToastOnly: false
         })
@@ -163,7 +160,7 @@ const createLtftThunkTests = (
       await store.dispatch(
         thunkAction({
           formData: mockFormData,
-          isAutoSave: false,
+          isQuiet: false,
           isSubmit: false,
           showFailToastOnly: false
         })
@@ -181,7 +178,7 @@ const createLtftThunkTests = (
       await store.dispatch(
         thunkAction({
           formData: mockFormData,
-          isAutoSave: false,
+          isQuiet: false,
           isSubmit: true,
           showFailToastOnly: false
         })
@@ -191,14 +188,14 @@ const createLtftThunkTests = (
       expect(ToastMessage.showToast).toHaveBeenCalled();
     });
 
-    test(`should not show toast when auto-${
+    test(`should not show toast when quietly ${
       serviceMethodName === "saveLtft" ? "saving" : "updating"
     } fails`, async () => {
       const operationName =
         serviceMethodName === "saveLtft" ? "save" : "update";
       const error = {
-        code: `ERR_AUTO_${operationName.toUpperCase()}`,
-        message: `Failed to auto-${operationName}`
+        code: `ERR_QUIET_${operationName.toUpperCase()}`,
+        message: `Failed to ${operationName}`
       };
       (
         FormsService.prototype[serviceMethodName] as jest.Mock
@@ -207,7 +204,7 @@ const createLtftThunkTests = (
       await store.dispatch(
         thunkAction({
           formData: mockFormData,
-          isAutoSave: true,
+          isQuiet: true,
           isSubmit: false,
           showFailToastOnly: false
         })
@@ -219,7 +216,7 @@ const createLtftThunkTests = (
 
     test(`should not show toast when successful ${
       serviceMethodName === "saveLtft" ? "save" : "update"
-    } (not autosave) and showFailToastOnly is true`, async () => {
+    } (not quiet) and showFailToastOnly is true`, async () => {
       (
         FormsService.prototype[serviceMethodName] as jest.Mock
       ).mockResolvedValue(mockResponse);
@@ -227,7 +224,7 @@ const createLtftThunkTests = (
       await store.dispatch(
         thunkAction({
           formData: mockFormData,
-          isAutoSave: false,
+          isQuiet: false,
           isSubmit: false,
           showFailToastOnly: true
         })
@@ -261,7 +258,7 @@ const createLtftThunkTests = (
         const save = store.dispatch(
           thunkAction({
             formData: mockFormData,
-            isAutoSave: true,
+            isQuiet: true,
             isSubmit: false,
             showFailToastOnly: false
           })
@@ -274,9 +271,6 @@ const createLtftThunkTests = (
         expect(store.getState().ltft.formData.id).toBe(otherFormId);
         expect(store.getState().ltft.newFormId).toBeUndefined();
         expect(store.getState().ltft.saveStatus).toBe("idle");
-        expect(store.getState().ltft.saveLatestTimeStamp).toBe(
-          "none this session"
-        );
       });
 
       test("should ignore the save when it fails after another form loads", async () => {
@@ -292,7 +286,7 @@ const createLtftThunkTests = (
         const save = store.dispatch(
           thunkAction({
             formData: mockFormData,
-            isAutoSave: false,
+            isQuiet: false,
             isSubmit: false,
             showFailToastOnly: false
           })
@@ -539,9 +533,6 @@ describe("ltftSlice - reducers", () => {
 
   test("updatedLtftSaveStatus should update saveStatus", () => {
     expect(store.getState().ltft.saveStatus).toBe("idle");
-
-    store.dispatch(updatedLtftSaveStatus("saving"));
-    expect(store.getState().ltft.saveStatus).toBe("saving");
 
     store.dispatch(updatedLtftSaveStatus("succeeded"));
     expect(store.getState().ltft.saveStatus).toBe("succeeded");

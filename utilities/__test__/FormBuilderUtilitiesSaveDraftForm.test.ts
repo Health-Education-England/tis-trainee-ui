@@ -96,7 +96,7 @@ describe("saveDraftForm integration tests", () => {
           lifecycleState: LifeCycleState.Draft,
           lastModifiedDate: expect.any(Date)
         }),
-        isAutoSave: false,
+        isQuiet: false,
         isSubmit: false
       });
       expect(saveFormA).not.toHaveBeenCalled();
@@ -122,7 +122,7 @@ describe("saveDraftForm integration tests", () => {
           lifecycleState: LifeCycleState.Draft,
           lastModifiedDate: expect.any(Date)
         }),
-        isAutoSave: false,
+        isQuiet: false,
         isSubmit: false
       });
       expect(updateFormA).not.toHaveBeenCalled();
@@ -146,7 +146,7 @@ describe("saveDraftForm integration tests", () => {
           lastModifiedDate: expect.any(Date),
           submissionDate: expect.any(Date)
         }),
-        isAutoSave: false,
+        isQuiet: false,
         isSubmit: true
       });
     });
@@ -187,7 +187,7 @@ describe("saveDraftForm integration tests", () => {
           lifecycleState: LifeCycleState.Draft,
           lastModifiedDate: expect.any(Date)
         }),
-        isAutoSave: false,
+        isQuiet: false,
         isSubmit: false
       });
       expect(saveFormB).not.toHaveBeenCalled();
@@ -213,7 +213,7 @@ describe("saveDraftForm integration tests", () => {
           lifecycleState: LifeCycleState.Draft,
           lastModifiedDate: expect.any(Date)
         }),
-        isAutoSave: false,
+        isQuiet: false,
         isSubmit: false
       });
       expect(updateFormB).not.toHaveBeenCalled();
@@ -237,7 +237,7 @@ describe("saveDraftForm integration tests", () => {
           traineeTisId: "trainee123",
           pmName: "Test Programme"
         }),
-        isAutoSave: false,
+        isQuiet: false,
         isSubmit: false,
         showFailToastOnly: false
       });
@@ -262,7 +262,7 @@ describe("saveDraftForm integration tests", () => {
         formData: expect.objectContaining({
           traineeTisId: "trainee123"
         }),
-        isAutoSave: false,
+        isQuiet: false,
         isSubmit: false,
         showFailToastOnly: false
       });
@@ -284,7 +284,7 @@ describe("saveDraftForm integration tests", () => {
           id: "existing-ltft-id",
           traineeTisId: "trainee123"
         }),
-        isAutoSave: false,
+        isQuiet: false,
         isSubmit: true,
         showFailToastOnly: false
       });
@@ -293,12 +293,12 @@ describe("saveDraftForm integration tests", () => {
   });
 
   describe("Flag parameter tests", () => {
-    it("should pass isAutoSave flag to update function", async () => {
+    it("should pass isQuiet flag to update function", async () => {
       const formData: Partial<FormRPartA> = { id: "test-id" };
       await saveDraftForm(formAJson, formData as FormRPartA, true);
 
       expect(updateFormA).toHaveBeenCalledWith(
-        expect.objectContaining({ isAutoSave: true })
+        expect.objectContaining({ isQuiet: true })
       );
     });
 

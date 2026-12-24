@@ -27,7 +27,6 @@ export function CctSaveForm({
     <FormProvider
       initialData={{ calculationName: name }}
       initialPageFields={cctSaveFields}
-      autosave={false}
     >
       <CctSaveFormBody
         saveStatus={saveStatus}

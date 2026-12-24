@@ -15,7 +15,7 @@ import {
 } from "../../../../components/forms/form-builder/FormBuilder";
 import formAJson from "../../../../components/forms/form-builder/form-r/part-a/formA.json";
 import { formAValidationSchema } from "../../../../components/forms/form-builder/form-r/part-a/formAValidationSchema";
-import { FormsService } from "../../../../services/FormsService";
+import { stubFormSaves } from "../../../support/stubFormSaves";
 import { LifeCycleState } from "../../../../models/LifeCycleState";
 import {
   buildFormRPrefill,
@@ -115,18 +115,8 @@ const allNote = "[data-cy=prefillAllNote]";
 const programmeOnlyNote = "[data-cy=prefillProgrammeOnlyNote]";
 const unavailableNote = "[data-cy=prefillUnavailableNote]";
 
-// Note: stubs to keep autosave network calls quiet
-const stubAutosave = () => {
-  cy.stub(FormsService.prototype, "saveTraineeFormRPartA").resolves({
-    data: { id: "draft-1" }
-  });
-  cy.stub(FormsService.prototype, "updateTraineeFormRPartA").resolves({
-    data: {}
-  });
-};
-
 describe("FormRBuilder - programme linkage", () => {
-  beforeEach(stubAutosave);
+  beforeEach(() => stubFormSaves());
 
   it("should clear the linked programme when the trainee changes their isArcp answer", () => {
     mountLinkage({ isArcp: null, programmeMembershipId: null });
@@ -304,7 +294,7 @@ describe("FormRBuilder - programme linkage", () => {
 });
 
 describe("FormRBuilder - stale linkage on an UNSUBMITTED form", () => {
-  beforeEach(stubAutosave);
+  beforeEach(() => stubFormSaves());
 
   const staleNote = "[data-cy=staleLinkageNote]";
 
@@ -391,7 +381,7 @@ describe("FormRBuilder - stale linkage on an UNSUBMITTED form", () => {
 });
 
 describe("FormRBuilder - prefill notices", () => {
-  beforeEach(stubAutosave);
+  beforeEach(() => stubFormSaves());
 
   it("should show no prefill notice when the trainee arrived without a link", () => {
     mountLinkage({ isArcp: null, programmeMembershipId: null });

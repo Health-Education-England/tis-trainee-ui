@@ -102,7 +102,7 @@ describe("StartOverButton Component", () => {
     );
   });
 
-  it("should NOT render the StartOver button when NO formId is available and NO autosave success", () => {
+  it("should NOT render the StartOver button when NO formId is available and NO successful save", () => {
     require("../../../utilities/FormBuilderUtilities").getDraftFormId.mockReturnValue(
       null
     );
@@ -113,7 +113,7 @@ describe("StartOverButton Component", () => {
     expect(startOverButton).not.toBeInTheDocument();
   });
 
-  it("should render the StartOver button when initial autosave is successful (i.e. via stored newFormId on successful POST response)", () => {
+  it("should render the StartOver button when the first save is successful (i.e. via stored newFormId on successful POST response)", () => {
     store.dispatch(updatedFormA(formANew));
     store.dispatch(updatedNewFormId("123"));
     const { queryByRole } = renderStartOverButton();

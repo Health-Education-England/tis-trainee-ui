@@ -2,6 +2,7 @@
 /// <reference path="../../../../cypress/support/index.d.ts" />
 
 import { mount } from "cypress/react";
+import { stubFormSaves } from "../../../support/stubFormSaves";
 import { MemoryRouter, Route } from "react-router-dom";
 import { Provider } from "react-redux";
 import store from "../../../../redux/store/store";
@@ -29,6 +30,8 @@ const defaultProfileTestData = {
   placements: [],
   qualifications: []
 };
+
+beforeEach(() => stubFormSaves());
 
 describe("FormRForm (Part B) - new form /new/create", () => {
   beforeEach(() => {

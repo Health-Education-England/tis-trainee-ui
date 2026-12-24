@@ -5,6 +5,7 @@ import store from "../../../../redux/store/store";
 import history from "../../../../components/navigation/history";
 import FormA from "../../../../components/forms/form-builder/form-r/part-a/FormRPartA";
 import { FormsService } from "../../../../services/FormsService";
+import { stubFormSaves } from "../../../support/stubFormSaves";
 import {
   resetToInitFormA,
   updatedEditPageNumber,
@@ -56,10 +57,7 @@ describe("Form R routes", () => {
       .resolves({ data: formASavedDraft });
   });
 
-  it("takes unsaved answers from the form to review without another load", () => {
-    cy.stub(FormsService.prototype, "updateTraineeFormRPartA").rejects(
-      new Error("save failed")
-    );
+  const editDraftAtCreate = () => {
     store.dispatch(
       updatedFormA({
         ...formASavedDraft,
@@ -68,17 +66,36 @@ describe("Form R routes", () => {
       })
     );
     store.dispatch(updatedEditPageNumber(1));
-    mountAt(`/formr-a/${savedId}/create`);
-
-    cy.clearAndType('[data-cy="forename-input"]', "Unsaved");
-    cy.then(() =>
-      history.push(`/formr-a/${savedId}/create`, { fieldName: "forename" })
+    history.push(`/formr-a/${savedId}/create`, { fieldName: "forename" });
+    mount(
+      <Provider store={store}>
+        <Router history={history}>
+          <FormA />
+        </Router>
+      </Provider>
     );
+    cy.clearAndType('[data-cy="forename-input"]', "Edited");
     cy.get('[data-cy="BtnShortcutToConfirm"]').click();
+  };
+
+  it("takes saved answers from the form to review without another load", () => {
+    stubFormSaves();
+    editDraftAtCreate();
 
     shouldBeAt(`/formr-a/${savedId}/view`);
-    cy.get('[data-cy="forename-value"]').should("contain.text", "Unsaved");
+    cy.get('[data-cy="forename-value"]').should("contain.text", "Edited");
     cy.get("@load").should("not.have.been.called");
+  });
+
+  it("stays on the form with its answers when the save before review fails", () => {
+    cy.stub(FormsService.prototype, "updateTraineeFormRPartA").rejects(
+      new Error("save failed")
+    );
+    editDraftAtCreate();
+
+    cy.get('[data-cy="form-save-error"]').should("exist");
+    shouldBeAt(`/formr-a/${savedId}/create`);
+    cy.get('[data-cy="forename-input"]').should("have.value", "Edited");
   });
 
   it("loads a saved form once when review is refreshed and then edited", () => {

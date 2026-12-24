@@ -13,10 +13,6 @@ import {
   setTextFieldWidth,
   sumFieldValues
 } from "./FormRunnerUtilities";
-import useFormAutosave from "../../../utilities/hooks/useFormAutosave";
-import { FormRPartA } from "../../../models/FormRPartA";
-import { FormRPartB } from "../../../models/FormRPartB";
-import { LtftObjNew } from "../../../models/LtftTypes";
 
 type FormContextType = {
   formData: FormData;
@@ -47,7 +43,6 @@ type FormContextType = {
   setFieldWidthData: React.Dispatch<
     React.SetStateAction<ReturnedWidthData | null>
   >;
-  isAutosaving: boolean;
 };
 
 const FormContext = createContext<FormContextType>({} as FormContextType);
@@ -65,9 +60,8 @@ export const useFormContext = () => {
 type FormProviderProps = {
   initialData: FormData;
   initialPageFields: Field[];
-  // Note: a form with no draft-save endpoint (e.g. CCT) provides neither, and uses the fields without the FormBuilder engine.
+  // Note: a form with no draft-save endpoint (e.g. CCT) does not provide this, and uses the fields without the FormBuilder engine.
   jsonForm?: Form;
-  autosave?: boolean;
   children: React.ReactNode;
 };
 
@@ -75,8 +69,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({
   children,
   initialData,
   initialPageFields,
-  jsonForm,
-  autosave = true
+  jsonForm
 }) => {
   const [formData, setFormData] = useState<FormData>(initialData);
   const [isFormDirty, setIsFormDirty] = useState<boolean>(false);
@@ -87,14 +80,6 @@ export const FormProvider: React.FC<FormProviderProps> = ({
   >({});
   const [fieldWidthData, setFieldWidthData] =
     useState<ReturnedWidthData | null>(null);
-  const [isAutosaving, setIsAutosaving] = useState<boolean>(false);
-
-  useFormAutosave(
-    jsonForm,
-    formData as FormRPartA | FormRPartB | LtftObjNew,
-    setIsAutosaving,
-    autosave
-  );
 
   const updateFormData = (
     name: string,
@@ -174,7 +159,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({
   }, [formData, currentPageFields]);
 
   useEffect(() => {
-    // Note: remove a field's value when it is no longer shown, e.g. a child field whose parent was unchecked, or the stamped startDate from a previous submission when trainee revisits the UNSUBMITTED form Start date page to edit it.
+    // Note: remove a field's value when it is no longer shown, e.g. a child field whose parent was unchecked.
     setFormData(prevFormData =>
       clearHiddenFieldValues(currentPageFields, prevFormData)
     );
@@ -199,6 +184,9 @@ export const FormProvider: React.FC<FormProviderProps> = ({
       );
 
       updateFormData(name, currentValue, arrayIndex, arrayName, dtoName);
+      primaryField?.clearsFields?.forEach(fieldName =>
+        updateFormData(fieldName, null)
+      );
 
       if (primaryField?.type === "text" && primaryField?.canGrow) {
         const newWidth = setTextFieldWidth(currentValue.length);
@@ -236,8 +224,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({
       fieldWarningMsgs,
       setFieldWarningMsgs,
       fieldWidthData,
-      setFieldWidthData,
-      isAutosaving
+      setFieldWidthData
     }),
     [
       formData,
@@ -247,8 +234,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({
       handleBlur,
       handleChange,
       fieldWarningMsgs,
-      fieldWidthData,
-      isAutosaving
+      fieldWidthData
     ]
   );
 

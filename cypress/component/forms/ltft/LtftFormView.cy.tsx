@@ -289,7 +289,7 @@ describe("LTFT Form View - new flow: No path (exceptional)", () => {
     cy.get('[data-cy="startOverButton"]').should("not.exist");
   });
 
-  it("stamps the derived 16-week startDate onto the form when a No-path draft is submitted", () => {
+  it("saves a No-path draft with no startDate before submitting, so the BE sets it", () => {
     store.dispatch(updatedLtftStatus("idle"));
     mountLtftViewWithMockData({
       ...mockLtftSubmittedFormObj,
@@ -344,13 +344,12 @@ describe("LTFT Form View - new flow: No path (exceptional)", () => {
     cy.get('[data-cy="name"]').type("my submitted ltft application");
     cy.get('[data-cy="BtnSubmit"]').click();
     // Note: pre-modal draft save persists the form as-is (startDate still null).
-    cy.get("@updateLtftStub").should("have.been.called");
-
-    // note: Modal confirm stamps the 16-week notice date as startDate.
-    cy.get('[data-cy="submitBtn-Submit"]').should("exist").click();
-    cy.get("@submitLtftStub").should("have.been.calledWithMatch", {
-      change: { startDate: compliantStartDate }
+    cy.get("@updateLtftStub").should("have.been.calledWithMatch", {
+      change: { startDate: null }
     });
+
+    cy.get('[data-cy="submitBtn-Submit"]').should("exist").click();
+    cy.get("@submitLtftStub").should("have.been.called");
   });
 
   it("editable UNSUBMITTED with a stamped startDate: shows it read-only with no Change link", () => {

@@ -1,4 +1,4 @@
-import { SaveStatusProps } from "../components/forms/AutosaveMessage";
+import { SaveStatusProps } from "./SaveStatus";
 import { CctCalculation } from "./CctTypes";
 import { ProfileSType } from "../utilities/ProfileUtilities";
 
@@ -145,7 +145,6 @@ export type LtftState = {
   editPageNumber: number;
   saveStatus: SaveStatusProps;
   newFormId: string | undefined;
-  saveLatestTimeStamp: string;
   loadRequestId?: string;
   saveRequestIds: string[];
 };

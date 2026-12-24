@@ -157,7 +157,7 @@ describe("LTFT routes", () => {
     });
   });
 
-  it("puts the id in the URL after the first autosave without losing the trainee's place or answers", () => {
+  it("puts the id in the URL after the first save without losing the trainee's place or answers", () => {
     cy.stub(FormsService.prototype, "saveLtft")
       .as("save")
       .callsFake((dto: LtftDto) =>
