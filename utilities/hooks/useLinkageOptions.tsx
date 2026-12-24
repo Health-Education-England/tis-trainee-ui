@@ -5,10 +5,12 @@ import {
   buildFormRPrefill,
   filterProgrammesForLinker,
   getLinkedProgrammeDetails,
+  hasStaleLinkage,
   sortProgrammesForLinker
 } from "../FormRUtilities";
 import { DateUtilities } from "../DateUtilities";
 import { ProgrammeMembership } from "../../models/ProgrammeMembership";
+import { LifeCycleState } from "../../models/LifeCycleState";
 
 const makeProgrammeOption = (programme: ProgrammeMembership) => ({
   label: `${programme.programmeName} (start: ${DateUtilities.ToLocalDate(
@@ -20,7 +22,9 @@ const makeProgrammeOption = (programme: ProgrammeMembership) => ({
 const buildLinkedProgrammeOptions = (
   programmesArr: ProgrammeMembership[] | undefined,
   isArcp: boolean | null | undefined,
-  programmeMembershipId: string | null | undefined
+  programmeMembershipId: string | null | undefined,
+  programmeName: string | null | undefined,
+  lifecycleState: LifeCycleState | undefined
 ) => {
   if (!programmesArr) return [];
 
@@ -35,14 +39,31 @@ const buildLinkedProgrammeOptions = (
     return programme && isPrefilled ? [makeProgrammeOption(programme)] : [];
   }
 
-  return sortProgrammesForLinker(
+  const options = sortProgrammesForLinker(
     filterProgrammesForLinker(programmesArr, isArcp)
   ).map(makeProgrammeOption);
+
+  if (
+    !programmeMembershipId ||
+    !hasStaleLinkage(lifecycleState, isArcp, programmeMembershipId)
+  ) {
+    return options;
+  }
+
+  return [
+    ...options,
+    {
+      label: `${programmeName} (no longer available)`,
+      value: programmeMembershipId
+    }
+  ];
 };
 
 export const useLinkageOptions = (
   isArcp?: boolean | null,
-  programmeMembershipId?: string | null
+  programmeMembershipId?: string | null,
+  programmeName?: string | null,
+  lifecycleState?: LifeCycleState
 ) => {
   const programmesArr =
     useAppSelector(selectTraineeProfile).programmeMemberships;
@@ -52,7 +73,9 @@ export const useLinkageOptions = (
     linkedProgrammeOptions: buildLinkedProgrammeOptions(
       programmesArr,
       isArcp,
-      programmeMembershipId
+      programmeMembershipId,
+      programmeName,
+      lifecycleState
     )
   };
 };

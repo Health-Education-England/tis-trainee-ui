@@ -243,9 +243,6 @@ const createLtftThunkTests = (
         (ltftUtilities.mapLtftDtoToObj as jest.Mock).mockImplementation(
           (dto: LtftDto) => ({ ...mockFormData, id: dto.id })
         );
-        (
-          ltftUtilities.resetLegacyStartDateSection as jest.Mock
-        ).mockImplementation((obj: LtftObjNew) => obj);
         (FormsService.prototype.getLtftFormById as jest.Mock).mockResolvedValue(
           { ...mockResponse, data: { ...mockResponse.data, id: otherFormId } }
         );
@@ -406,9 +403,6 @@ describe("ltftSlice - loadSavedLtft thunk", () => {
 
     (ltftUtilities.mapLtftDtoToObj as jest.Mock).mockReturnValue(
       mockMappedLtft
-    );
-    (ltftUtilities.resetLegacyStartDateSection as jest.Mock).mockImplementation(
-      (obj: LtftObjNew) => obj
     );
   });
 

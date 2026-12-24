@@ -48,7 +48,6 @@ type ViewProps = {
   jsonForm?: Form;
   canEdit?: boolean;
   formErrors?: FormErrorsType;
-  lockedFields?: Set<string>;
   hiddenFields?: Set<string>;
 };
 
@@ -57,7 +56,6 @@ const mountView = ({
   jsonForm = runnerTestForm,
   canEdit = true,
   formErrors = {},
-  lockedFields,
   hiddenFields
 }: ViewProps = {}) =>
   mount(
@@ -72,7 +70,6 @@ const mountView = ({
           pageNotices={{
             "Your history": <p data-cy="historyNotice">A page notice</p>
           }}
-          lockedFields={lockedFields}
           hiddenFields={hiddenFields}
         />
       </Router>
@@ -238,11 +235,10 @@ describe("FormViewBuilder - Change links (app seam, replaced in 1.5)", () => {
   beforeEach(resetRunnerTestState);
 
   it("should offer Change only on editable fields", () => {
-    mountView({ lockedFields: new Set(["startDate"]) });
+    mountView();
 
     cy.get("[data-cy=edit-fullName]").should("exist");
     cy.get("[data-cy=edit-reference]").should("not.exist");
-    cy.get("[data-cy=edit-startDate]").should("not.exist");
   });
 
   it("should offer no Change links when the form can't be edited", () => {

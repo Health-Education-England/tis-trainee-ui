@@ -8,7 +8,6 @@ import {
 } from "../../mock-data/trainee-profile";
 import {
   buildFormRPrefill,
-  clearLinkageSection,
   filterProgrammesForLinker,
   hasStaleLinkage,
   isFoundationProgramme,
@@ -280,28 +279,6 @@ describe("FormRUtilities - processLinkedFormData", () => {
     );
 
     expect(result.linkedProgramme).toBeUndefined();
-  });
-});
-
-describe("FormRUtilities - clearLinkageSection", () => {
-  it("should clear the linkage set and leave everything else alone", () => {
-    expect(
-      clearLinkageSection({
-        forename: "Anthony",
-        isArcp: true,
-        programmeMembershipId: "4",
-        programmeName: "Acute medicine",
-        localOfficeName: "East of England",
-        programmeSpecialty: "Acute medicine"
-      })
-    ).toEqual({
-      forename: "Anthony",
-      isArcp: true,
-      programmeMembershipId: "",
-      programmeName: "",
-      localOfficeName: "",
-      programmeSpecialty: ""
-    });
   });
 });
 

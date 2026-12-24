@@ -11,36 +11,25 @@ import {
   WarningCallout
 } from "nhsuk-react-components";
 import {
-  clearLinkageSection,
   FormRUtilities,
   hasStaleLinkage,
   makeWarningText
 } from "../../../../utilities/FormRUtilities";
 import {
   formRLegacyLinkageNotice,
-  formRStaleLinkageGateLabel,
-  formRStaleLinkageGateText,
-  formRStaleLinkageNoticeText,
+  formRStaleLinkageNotice,
   PROG_LINK_PAGE_NAME
 } from "../../../../utilities/Constants";
-import {
-  saveDraftForm,
-  getEditPageLocation,
-  setEditPageNumber
-} from "../../../../utilities/FormBuilderUtilities";
+import { saveDraftForm } from "../../../../utilities/FormBuilderUtilities";
 import { ActionModal } from "../../../common/ActionModal";
-import history from "../../../navigation/history";
 import { StartOverButton } from "../../StartOverButton";
 import { Form, FormData, FormErrors } from "../FormBuilder";
 import Declarations from "../../Declarations";
 import { FormRPartA } from "../../../../models/FormRPartA";
 import { FormRPartB } from "../../../../models/FormRPartB";
-import { useAppDispatch } from "../../../../redux/hooks/hooks";
 import { LifeCycleState } from "../../../../models/LifeCycleState";
 import Loading from "../../../common/Loading";
 import ErrorPage from "../../../common/ErrorPage";
-import { updatedFormA } from "../../../../redux/slices/formASlice";
-import { updatedFormB } from "../../../../redux/slices/formBSlice";
 import { useFormLoad } from "../../../../utilities/hooks/useFormLoad";
 import { useFormReviewErrors } from "../../../../utilities/hooks/useFormReviewErrors";
 import { useFormRViewConfig } from "../../../../utilities/hooks/useFormRViewConfig";
@@ -101,10 +90,8 @@ const FormRReviewView = ({
     formData?.lifecycleState === LifeCycleState.New ||
     formData?.lifecycleState === LifeCycleState.Unsubmitted;
 
-  const dispatch = useAppDispatch();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [canSubmit, setCanSubmit] = useState(false);
-  const [showStaleLinkageModal, setShowStaleLinkageModal] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
 
   const showStaleLinkageNotice =
@@ -117,25 +104,6 @@ const FormRReviewView = ({
 
   const showLegacyLinkageNotice =
     !canEdit && typeof formData?.isArcp !== "boolean";
-
-  const goToLinkagePage = () => {
-    setEditPageNumber(
-      formJson.name,
-      formJson.pages.findIndex(page => page.pageName === PROG_LINK_PAGE_NAME)
-    );
-    history.push(getEditPageLocation(formJson.name, "programmeMembershipId"));
-  };
-
-  const handleStaleLinkageEditConfirm = () => {
-    const clearedFormData = clearLinkageSection(formData);
-    if (formJson.name === "formA") {
-      dispatch(updatedFormA(clearedFormData as FormRPartA));
-    } else {
-      dispatch(updatedFormB(clearedFormData as FormRPartB));
-    }
-    setShowStaleLinkageModal(false);
-    goToLinkagePage();
-  };
 
   const handleSubmitConfirm = async () => {
     setIsSubmitting(true);
@@ -160,9 +128,10 @@ const FormRReviewView = ({
   if (showStaleLinkageNotice) {
     linkagePageNotice = {
       [PROG_LINK_PAGE_NAME]: (
-        <StaleLinkageNotice
-          onEditClick={() => setShowStaleLinkageModal(true)}
-        />
+        <WarningCallout data-cy="staleLinkageNote">
+          <WarningCallout.Heading>Important</WarningCallout.Heading>
+          {formRStaleLinkageNotice}
+        </WarningCallout>
       )
     };
   } else if (showLegacyLinkageNotice) {
@@ -196,11 +165,6 @@ const FormRReviewView = ({
         formErrors={errors}
         options={formOptions}
         pageNotices={linkagePageNotice}
-        lockedFields={
-          showStaleLinkageNotice
-            ? new Set(["isArcp", "programmeMembershipId"])
-            : undefined
-        }
         hiddenFields={
           showLegacyLinkageNotice
             ? new Set(["isArcp", "programmeMembershipId"])
@@ -276,29 +240,6 @@ const FormRReviewView = ({
         submittingBtnText="Submitting"
         isSubmitting={isSubmitting}
       />
-      <ActionModal
-        onSubmit={handleStaleLinkageEditConfirm}
-        isOpen={showStaleLinkageModal}
-        onClose={() => setShowStaleLinkageModal(false)}
-        cancelBtnText="Cancel"
-        warningLabel={formRStaleLinkageGateLabel}
-        warningText={formRStaleLinkageGateText}
-        submittingBtnText=""
-        isSubmitting={false}
-      />
     </>
   );
 };
-
-function StaleLinkageNotice({
-  onEditClick
-}: Readonly<{ onEditClick: () => void }>) {
-  return (
-    <InsetText data-cy="staleLinkageNote">
-      <p>{formRStaleLinkageNoticeText}</p>
-      <Button type="button" data-cy="updateStaleLinkage" onClick={onEditClick}>
-        Update programme linkage
-      </Button>
-    </InsetText>
-  );
-}

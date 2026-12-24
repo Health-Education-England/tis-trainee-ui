@@ -91,56 +91,23 @@ describe("FormR Part A - UNSUBMITTED form with stale prog linkage", () => {
     );
   });
 
-  it("should show warning before allowign Programme Linkage page edit", () => {
-    cy.get('[data-cy="pageGateWarning"]').should("exist");
-    cy.get('[data-cy="pageGateText"]').should(
-      "contain.text",
-      "the linked programme you chose is no longer available"
-    );
-  });
-
-  it("prevents access to gated page until warning is actioned", () => {
+  it("opens on the Programme Linkage page with the saved programme kept", () => {
     cy.get('[data-cy="progress-header"] > :nth-child(1)').should(
-      "not.have.text",
+      "have.text",
       "Part 1 of 4 - Programme Linkage"
     );
-    cy.get('[data-cy="programmeMembershipId"]').should("not.exist");
-  });
-
-  it("prevents access to gated page when the warning is cancelled", () => {
-    cy.get('[data-cy="modal-cancel-btn"]').click();
-    cy.get('[data-cy="pageGateWarning"]').should("not.exist");
-    cy.get('[data-cy="progress-header"] > :nth-child(1)').should(
-      "have.text",
-      "Part 2 of 4 - Personal Details"
+    cy.get('[data-cy="staleLinkageNote"]').should("exist");
+    cy.get(
+      '[data-cy="programmeMembershipId"] .react-select__single-value'
+    ).should("contain.text", "Acute medicine (no longer available)");
+    cy.get('[data-cy="localOfficeName-input"]').should(
+      "have.value",
+      "East of England"
     );
-    cy.get('[data-cy="localOfficeName-input"]').should("not.exist");
   });
 
-  it("keeps the linkage as is and steps over the gated page when 'skip' is chosen", () => {
-    cy.get('[data-cy="gateSkipBtn"]').click();
-    cy.get('[data-cy="pageGateWarning"]').should("not.exist");
-    cy.get('[data-cy="progress-header"] > :nth-child(1)').should(
-      "have.text",
-      "Part 2 of 4 - Personal Details"
-    );
-    cy.get('[data-cy="navPrevious"]').click();
-    cy.get('[data-cy="pageGateWarning"]').should("exist");
-  });
-
-  it("should still display 'shortcut back to Review & submit' btn if the 'stale prog linkage' modal/gate is actioned", () => {
-    cy.get('[data-cy="gateSkipBtn"]').click();
+  it("should still display the 'shortcut back to Review & submit' btn", () => {
     cy.get('[data-cy="BtnShortcutToConfirm"]').should("be.visible");
-  });
-
-  it("clears the programme linkage when 'proceed' is chosen", () => {
-    cy.get('[data-cy="gateProceedBtn"]').click();
-    cy.get('[data-cy="pageGateWarning"]').should("not.exist");
-    cy.get('[data-cy="progress-header"] > :nth-child(1)').should(
-      "have.text",
-      "Part 1 of 4 - Programme Linkage"
-    );
-    cy.get('[data-cy="localOfficeName-input"]').should("not.exist");
   });
 });
 

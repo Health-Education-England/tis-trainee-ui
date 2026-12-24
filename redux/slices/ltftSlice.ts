@@ -1,8 +1,7 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import {
   mapLtftDtoToObj,
-  mapLtftObjToDto,
-  resetLegacyStartDateSection
+  mapLtftObjToDto
 } from "../../utilities/ltftUtilities";
 import { FormsService } from "../../services/FormsService";
 import { SaveStatusProps } from "../../components/forms/AutosaveMessage";
@@ -123,7 +122,7 @@ export const loadSavedLtft = createAsyncThunk(
   async (id: string) => {
     const formsService = new FormsService();
     const response = await formsService.getLtftFormById(id);
-    return resetLegacyStartDateSection(mapLtftDtoToObj(response.data));
+    return mapLtftDtoToObj(response.data);
   }
 );
 

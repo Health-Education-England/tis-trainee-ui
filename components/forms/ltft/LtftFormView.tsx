@@ -13,28 +13,20 @@ import {
 } from "../form-builder/FormBuilder";
 import ltftJson from "./ltft.json";
 import FormViewBuilder from "../form-builder/FormViewBuilder";
-import { ReactNode, useState } from "react";
+import { useState } from "react";
 import {
   Button,
   Card,
   Col,
   Container,
-  InsetText,
   Row,
   SummaryList,
   WarningCallout
 } from "nhsuk-react-components";
 import Declarations from "../Declarations";
 import { StartOverButton } from "../StartOverButton";
-import {
-  getEditPageLocation,
-  saveDraftForm,
-  setEditPageNumber
-} from "../../../utilities/FormBuilderUtilities";
-import {
-  computedValueGenerators,
-  isDateWithin16WeeksOfFirstDate
-} from "../form-builder/FormRunnerUtilities";
+import { saveDraftForm } from "../../../utilities/FormBuilderUtilities";
+import { computedValueGenerators } from "../form-builder/FormRunnerUtilities";
 import { useFormReviewErrors } from "../../../utilities/hooks/useFormReviewErrors";
 import { useSubmitting } from "../../../utilities/hooks/useSubmitting";
 import TextInputField from "../TextInputField";
@@ -49,22 +41,14 @@ import InfoTooltip from "../../common/InfoTooltip";
 import { LtftObjNew } from "../../../models/LtftTypes";
 import FormBackLink from "../../common/FormBackLink";
 import dayjs from "dayjs";
-import FieldWarningMsg from "../FieldWarningMsg";
 import { LtftCctSnapshotCard } from "./LtftCctSnapshotCard";
 import { LtftStatusDetails } from "./LtftStatusDetails";
 import store from "../../../redux/store/store";
-import { ltft16WeeksWarningTextSubmitted } from "../../../utilities/Constants";
 import {
-  clearStartDateSection,
-  findLatestSubmissionDate,
-  hasLegacyStartDateData,
   isLtftEditable,
   stampLtftStartDateOnSubmit
 } from "../../../utilities/ltftUtilities";
-import history from "../../navigation/history";
 import { ltftValidationSchema } from "./ltftValidationSchema";
-
-const START_DATE_PAGE_NAME = "Start date";
 
 export const LtftFormView = () => {
   const dispatch = useAppDispatch();
@@ -78,46 +62,14 @@ export const LtftFormView = () => {
   const formJson = ltftJson as FormType;
   const [canSubmit, setCanSubmit] = useState(false);
   const [showModal, setShowModal] = useState(false);
-  const [showLegacyStartDateModal, setShowLegacyStartDateModal] =
-    useState(false);
 
-  const hasLegacyStartDate = hasLegacyStartDateData(formData);
-  const startDatePageIndex = formJson.pages.findIndex(
-    page => page.pageName === START_DATE_PAGE_NAME
-  );
-
-  // Note: a legacy application can be re-submitted with its original start date details (e.g. startDate <16wks) untouched, so it is exempt from the 'new page' validation.
   const errors = useFormReviewErrors({
     formJson,
     formData,
     validationSchema: ltftValidationSchema,
-    isEnabled: canEditStatus && !isSubmitting,
-    skippedPageName: hasLegacyStartDate ? START_DATE_PAGE_NAME : undefined
+    isEnabled: canEditStatus && !isSubmitting
   });
   const hasErrors = Object.keys(errors).length > 0;
-
-  const goToStartDatePage = () => {
-    setEditPageNumber(formJson.name, startDatePageIndex);
-    history.push(
-      getEditPageLocation(formJson.name, "canGiveCompliantStartDate")
-    );
-  };
-
-  const handleLegacyStartDateEditConfirm = () => {
-    dispatch(updatedLtft(clearStartDateSection(formData)));
-    setShowLegacyStartDateModal(false);
-    goToStartDatePage();
-  };
-
-  let startDatePageNotice: ReactNode;
-  if (hasLegacyStartDate) {
-    startDatePageNotice = (
-      <LegacyStartDateNotice
-        canEdit={canEditStatus}
-        onEditClick={() => setShowLegacyStartDateModal(true)}
-      />
-    );
-  }
 
   const handleSubClick = async (values: { name: string }) => {
     setAction("Submit", "", formJson.name);
@@ -211,16 +163,8 @@ export const LtftFormView = () => {
         formData={formData}
         canEdit={canEditStatus}
         formErrors={errors}
-        pageNotices={
-          startDatePageNotice
-            ? { [START_DATE_PAGE_NAME]: startDatePageNotice }
-            : undefined
-        }
       />
-      <LtftChangeSummaryCard
-        formData={formData}
-        hasLegacyStartDate={hasLegacyStartDate}
-      />
+      <LtftChangeSummaryCard formData={formData} />
       <LtftCctSnapshotCard
         snapshot={formData.cctSnapshot ?? null}
         canEdit={canEditStatus}
@@ -286,57 +230,13 @@ export const LtftFormView = () => {
         isSubmitting={isSubmitting}
         additionalInfo={currentAction.additionalInfo}
       />
-      <ActionModal
-        onSubmit={handleLegacyStartDateEditConfirm}
-        isOpen={showLegacyStartDateModal}
-        onClose={() => setShowLegacyStartDateModal(false)}
-        cancelBtnText="Cancel"
-        warningLabel="Start date process updated"
-        warningText="Editing the start date section will clear the start date details you gave under the previous process. You'll need to complete this section again in the updated format."
-        submittingBtnText=""
-        isSubmitting={false}
-      />
     </LtftViewWrapper>
   );
 };
 
-function LegacyStartDateNotice({
-  canEdit,
-  onEditClick
-}: Readonly<{ canEdit: boolean; onEditClick: () => void }>) {
-  return (
-    <InsetText data-cy="legacyStartDateNote">
-      {canEdit ? (
-        <>
-          <p>
-            This application was started under the previous start date process
-            and is now handled differently. To change any start date details,
-            you&apos;ll need to complete the start date section again in the
-            updated format. Your originally submitted dates are shown in the
-            summary below.
-          </p>
-          <Button
-            type="button"
-            data-cy="updateLegacyStartDate"
-            onClick={onEditClick}
-          >
-            Update start date section
-          </Button>
-        </>
-      ) : (
-        <p>
-          This application was submitted under the previous start date process.
-          The start dates are shown in the summary below.
-        </p>
-      )}
-    </InsetText>
-  );
-}
-
 function LtftChangeSummaryCard({
-  formData,
-  hasLegacyStartDate
-}: Readonly<{ formData: LtftObjNew; hasLegacyStartDate: boolean }>) {
+  formData
+}: Readonly<{ formData: LtftObjNew }>) {
   return (
     <Card style={{ border: "4px #005eb8 solid" }}>
       <Card.Heading data-cy="completionDateChangeHeading">
@@ -373,10 +273,7 @@ function LtftChangeSummaryCard({
             LTFT Start date
           </SummaryList.Key>
           <SummaryList.Value data-cy="completionDateChangeStartDateValue">
-            <StartDateSummaryValue
-              formData={formData}
-              hasLegacyStartDate={hasLegacyStartDate}
-            />
+            <StartDateSummaryValue formData={formData} />
           </SummaryList.Value>
         </SummaryList.Row>
       </SummaryList>
@@ -389,9 +286,8 @@ function LtftChangeSummaryCard({
 }
 
 function StartDateSummaryValue({
-  formData,
-  hasLegacyStartDate
-}: Readonly<{ formData: LtftObjNew; hasLegacyStartDate: boolean }>) {
+  formData
+}: Readonly<{ formData: LtftObjNew }>) {
   // Note: 16 weeks notice date that will be stamped on submission (if no compliant start date is set)
   const derivedStartDate =
     formData.canGiveCompliantStartDate === false && !formData.startDate
@@ -409,20 +305,8 @@ function StartDateSummaryValue({
     );
   }
 
-  const latestSubmittedLtft = findLatestSubmissionDate(formData);
-  const showWithin16WeeksWarning =
-    hasLegacyStartDate &&
-    !!formData.startDate &&
-    !!latestSubmittedLtft &&
-    isDateWithin16WeeksOfFirstDate(formData.startDate, latestSubmittedLtft);
-
   return (
-    <>
-      {formData.startDate && dayjs(formData.startDate).format("DD/MM/YYYY")}
-      {showWithin16WeeksWarning && (
-        <FieldWarningMsg warningMsgs={[ltft16WeeksWarningTextSubmitted]} />
-      )}
-    </>
+    <>{formData.startDate && dayjs(formData.startDate).format("DD/MM/YYYY")}</>
   );
 }
 

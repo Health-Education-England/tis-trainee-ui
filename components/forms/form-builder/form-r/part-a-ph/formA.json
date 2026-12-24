@@ -3,7 +3,6 @@
   "pages": [
     {
       "pageName": "Programme Linkage",
-      "gatedIf": "formRStaleLinkage",
       "sections": [
         {
           "sectionHeader": "Link this form to a programme",

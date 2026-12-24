@@ -9,7 +9,6 @@ import { Label } from "nhsuk-react-components";
 import dayjs from "dayjs";
 import { ProgrammeMembership } from "../models/ProgrammeMembership";
 import { LifeCycleState } from "../models/LifeCycleState";
-import type { FormData } from "../components/forms/form-builder/FormBuilder";
 
 type LinkedFormRDataType = {
   isArcp: null | boolean;
@@ -197,14 +196,6 @@ export function buildFormRPrefill(
     prefill: { isArcp, ...toLinkageFields(programme) }
   };
 }
-
-export const clearLinkageSection = (formData: FormData): FormData => ({
-  ...formData,
-  programmeMembershipId: "",
-  programmeName: "",
-  localOfficeName: "",
-  programmeSpecialty: ""
-});
 
 export function hasStaleLinkage(
   lifecycleState: LifeCycleState | undefined,

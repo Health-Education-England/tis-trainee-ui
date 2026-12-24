@@ -17,7 +17,6 @@ type VisibleFieldProps = {
   jsonFormName: FormName;
   canEdit: boolean;
   options?: any;
-  lockedFields?: Set<string>;
   hiddenFields?: Set<string>;
   dtoName?: string;
 };
@@ -30,7 +29,6 @@ function VisibleField({
   jsonFormName,
   canEdit,
   options,
-  lockedFields,
   hiddenFields,
   dtoName
 }: Readonly<VisibleFieldProps>) {
@@ -56,7 +54,6 @@ function VisibleField({
             jsonFormName={jsonFormName}
             canEdit={canEdit}
             options={options}
-            lockedFields={lockedFields}
             hiddenFields={hiddenFields}
             dtoName={field.name}
           />
@@ -108,18 +105,16 @@ function VisibleField({
             field.type
           )}
         </SummaryList.Value>
-        {canEdit &&
-          viewState === "editable" &&
-          !lockedFields?.has(field.name) && (
-            <SummaryList.Action asElement="span">
-              <ChangeLink
-                targetField={field.name}
-                label={field.label ?? ""}
-                jsonFormName={jsonFormName}
-                pageIndex={pageIndex}
-              />
-            </SummaryList.Action>
-          )}
+        {canEdit && viewState === "editable" && (
+          <SummaryList.Action asElement="span">
+            <ChangeLink
+              targetField={field.name}
+              label={field.label ?? ""}
+              jsonFormName={jsonFormName}
+              pageIndex={pageIndex}
+            />
+          </SummaryList.Action>
+        )}
       </SummaryList.Row>
     </SummaryList>
   );
@@ -168,7 +163,6 @@ type FormViewBuilder = {
   formErrors: FormErrorsType;
   options?: any;
   pageNotices?: Record<string, React.ReactNode>;
-  lockedFields?: Set<string>;
   hiddenFields?: Set<string>;
 };
 
@@ -179,7 +173,6 @@ export default function FormViewBuilder({
   formErrors,
   options,
   pageNotices,
-  lockedFields,
   hiddenFields
 }: Readonly<FormViewBuilder>) {
   return (
@@ -206,7 +199,6 @@ export default function FormViewBuilder({
                     jsonFormName={jsonForm.name}
                     canEdit={canEdit}
                     options={options}
-                    lockedFields={lockedFields}
                     hiddenFields={hiddenFields}
                   />
                 ))}

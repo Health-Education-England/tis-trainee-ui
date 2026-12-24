@@ -827,29 +827,19 @@ export const ltft16WeeksNotice = (
   </>
 );
 
-export const ltft16WeeksWarningTextSubmitted =
-  "This application was submitted within 16 weeks of the intended Start date. Late applications are only considered on an exceptional basis.";
-
-export const ltftLegacyStartDateGateLabel = "Start date page has been updated";
-export const ltftLegacyStartDateGateText =
-  "Since you submitted this application, the Start date page has been reworked. If you proceed, your start date information will be reset and you will need to complete this page again.";
-export const ltftLegacyStartDateGateProceedBtn = "Proceed";
-export const ltftLegacyStartDateGateSkipBtn = "Skip";
-export const ltftLegacyStartDateGateSkipHint =
-  "Skipping the Start date page keeps your original start date information intact for re-submission.";
-export const ltftLegacyStartDateGateCancelBtn = "Stay on this page";
-
-export const formRStaleLinkageGateLabel =
-  "Your linked Programme is no longer available";
-export const formRStaleLinkageGateText =
-  "Since you submitted this form, the linked programme you chose is no longer available. If you proceed then this linkage will be removed and you will need to re-link to one of the available programmes in the list.";
-export const formRStaleLinkageGateProceedBtn = "Proceed";
-export const formRStaleLinkageGateSkipBtn = "Skip";
-export const formRStaleLinkageGateSkipHint =
-  "If you skip this Programme Linkage page then the saved linkage will be re-submitted intact.";
-export const formRStaleLinkageGateCancelBtn = "Stay on this page";
-export const formRStaleLinkageNoticeText =
-  "When you first submitted this application, the linked programme was a valid choice. This is no longer the case but this linkage will be preserved as is unless you decide to edit the Programme Linkage section - where you will then need to choose a new programme from the current list of available options.";
+export const formRStaleLinkageNotice = (
+  <>
+    <p>
+      The programme you linked this form to when you submitted it is no longer
+      one of the programmes you can choose.
+    </p>
+    <p>You can still re-submit this form linked to it if needed.</p>
+    <p>
+      If you choose a different programme, or change your reason for submitting
+      this form, you will not be able to choose this programme again.
+    </p>
+  </>
+);
 
 export const formRLegacyLinkageNotice = (
   <>

@@ -9,13 +9,14 @@ import {
   resolveLinkedProgrammeFields
 } from "../../../../utilities/FormRUtilities";
 import { useLinkageOptions } from "../../../../utilities/hooks/useLinkageOptions";
-import { InsetText } from "nhsuk-react-components";
+import { InsetText, WarningCallout } from "nhsuk-react-components";
 import {
   formRNoLinkageOptionsNotice,
   formRNoProgrammesNotice,
   formRPrefillAllNotice,
   formRPrefillProgrammeOnlyNotice,
   formRPrefillUnavailableNotice,
+  formRStaleLinkageNotice,
   PROG_LINK_PAGE_NAME
 } from "../../../../utilities/Constants";
 
@@ -40,7 +41,9 @@ export function FormRBuilder({
   const lifecycleState = formData.lifecycleState;
   const { arcpOptions, linkedProgrammeOptions } = useLinkageOptions(
     isArcp,
-    programmeMembershipId
+    programmeMembershipId,
+    formData.programmeName,
+    lifecycleState
   );
 
   //Note: prevIsArcpRef used to 'remember' the previous value (something the useEffect doesn't), so we can clear the programme linkage fields when use changes the isArcp  radio choice.
@@ -51,10 +54,16 @@ export function FormRBuilder({
     const previousIsArcp = prevIsArcpRef.current;
     prevIsArcpRef.current = isArcp;
     if (typeof isArcp !== "boolean") return;
-    if (hasStaleLinkage(lifecycleState, isArcp, programmeMembershipId)) return;
 
     const isArcpChanged =
       typeof previousIsArcp === "boolean" && previousIsArcp !== isArcp;
+
+    if (
+      !isArcpChanged &&
+      hasStaleLinkage(lifecycleState, isArcp, programmeMembershipId)
+    ) {
+      return;
+    }
 
     const resolvedProgFields = resolveLinkedProgrammeFields(
       programmesArr,
@@ -80,6 +89,7 @@ export function FormRBuilder({
   ]);
 
   const linkageNotice = selectLinkageNotice(
+    hasStaleLinkage(lifecycleState, isArcp, programmeMembershipId),
     !!programmesArr?.length,
     linkedProgrammeOptions.length > 0,
     isArcp,
@@ -96,11 +106,21 @@ export function FormRBuilder({
 }
 
 function selectLinkageNotice(
+  isStale: boolean,
   hasProgrammes: boolean,
   hasLinkageOptions: boolean,
   isArcp: boolean | null | undefined,
   prefillResult: FormRPrefillResult | undefined
 ) {
+  if (isStale) {
+    return (
+      <WarningCallout data-cy="staleLinkageNote">
+        <WarningCallout.Heading>Important</WarningCallout.Heading>
+        {formRStaleLinkageNotice}
+      </WarningCallout>
+    );
+  }
+
   if (!hasProgrammes) {
     return (
       <InsetText data-cy="noProgrammesNote">
