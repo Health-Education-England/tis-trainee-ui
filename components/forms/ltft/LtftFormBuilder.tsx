@@ -1,9 +1,14 @@
+import { InsetText } from "nhsuk-react-components";
 import FormBuilder from "../form-builder/FormBuilder";
 import { useFormContext } from "../form-builder/FormContext";
 import { useAppSelector } from "../../../redux/hooks/hooks";
 import { selectPmsNotPast } from "../../../redux/slices/traineeProfileSlice";
 import { findLtftRotationWindowUrl } from "../../../utilities/ltftUtilities";
-import { LTFT_PROGRAMME_PAGE_NAME } from "../../../utilities/Constants";
+import { DateUtilities } from "../../../utilities/DateUtilities";
+import {
+  LTFT_PROGRAMME_PAGE_NAME,
+  LTFT_START_DATE_PAGE_NAME
+} from "../../../utilities/Constants";
 import { LtftRotationWindowNotice } from "./LtftRotationWindowNotice";
 
 type LtftFormBuilderProps = {
@@ -23,21 +28,29 @@ export function LtftFormBuilder({
     pmsNotPast
   );
 
+  const hasKeptStartDate =
+    formData.canGiveCompliantStartDate === false && !!formData.startDate;
+
   return (
     <FormBuilder
       options={options}
       validationSchema={validationSchema}
-      pageNotices={
-        rotationWindowUrl
-          ? {
-              [LTFT_PROGRAMME_PAGE_NAME]: (
-                <LtftRotationWindowNotice
-                  rotationWindowUrl={rotationWindowUrl}
-                />
-              )
-            }
-          : undefined
-      }
+      pageNotices={{
+        [LTFT_PROGRAMME_PAGE_NAME]: rotationWindowUrl && (
+          <LtftRotationWindowNotice rotationWindowUrl={rotationWindowUrl} />
+        ),
+        [LTFT_START_DATE_PAGE_NAME]: hasKeptStartDate && (
+          <InsetText data-cy="keptStartDateNote">
+            <p>
+              Your LTFT start date is{" "}
+              <strong>{DateUtilities.ToLocalDate(formData.startDate)}</strong>.
+              This was set when you submitted your application. It will stay the
+              same unless you change your answer about giving 16 weeks&apos;
+              notice.
+            </p>
+          </InsetText>
+        )
+      }}
     />
   );
 }

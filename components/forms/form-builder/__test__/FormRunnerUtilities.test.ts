@@ -113,6 +113,18 @@ describe("showFormField", () => {
     });
   });
 
+  it("needs every condition to pass when visibleIf is a list", () => {
+    const field = makeField({
+      visibleIf: [
+        { matcher: "valueInList", field: "first", values: [false] },
+        { matcher: "valueInList", field: "second", values: [null] }
+      ]
+    });
+    expect(showFormField(field, { first: false, second: null })).toBe(true);
+    expect(showFormField(field, { first: true, second: null })).toBe(false);
+    expect(showFormField(field, { first: false, second: "a" })).toBe(false);
+  });
+
   describe("lessThan16WeeksTest matcher", () => {
     const field = makeField({
       visibleIf: { matcher: "lessThan16WeeksTest", field: "startDate" }
@@ -176,7 +188,7 @@ describe("clearHiddenFieldValues", () => {
     expect(clearHiddenFieldValues([otherDetailField], formData)).toBe(formData);
   });
 
-  describe("LTFT No-path startDate (clear-on-edit)", () => {
+  describe("LTFT No-path startDate", () => {
     const startDatePage = (ltftJson as Form).pages.find(
       page => page.pageName === "Start date"
     );
@@ -184,15 +196,14 @@ describe("clearHiddenFieldValues", () => {
       ? startDatePage.sections.flatMap(section => section.fields)
       : [];
 
-    it("clears a stamped startDate when a No-path form revisits the Start date page", () => {
+    it("keeps a stamped startDate when a No-path form revisits the Start date page", () => {
       const stamped = dayjs().add(16, "week").format("YYYY-MM-DD");
       const result = clearHiddenFieldValues(startDateFields, {
         canGiveCompliantStartDate: false,
         startDate: stamped,
         exceptionalReasonsDate: dayjs().add(8, "week").format("YYYY-MM-DD")
       });
-      expect(result.startDate).toBeNull();
-      // the No-path answers the trainee is actually editing are left in place
+      expect(result.startDate).toBe(stamped);
       expect(result.exceptionalReasonsDate).not.toBeNull();
     });
 

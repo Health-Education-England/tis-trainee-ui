@@ -86,7 +86,8 @@
               "type": "radio",
               "optionsKey": "yesNo",
               "visible": true,
-              "hideInViewWhenEmpty": true
+              "hideInViewWhenEmpty": true,
+              "clearsFields": ["startDate"]
             },
             {
               "name": "earliestStartDateInfo",
@@ -117,11 +118,18 @@
               "type": "info",
               "label": "Unless your exceptional circumstances are accepted, the earliest your change to working hours can start is {value} (16 weeks from today). If you submit your form today, this date will be set as your LTFT start date.",
               "visible": false,
-              "visibleIf": {
-                "matcher": "valueInList",
-                "field": "canGiveCompliantStartDate",
-                "values": [false]
-              },
+              "visibleIf": [
+                {
+                  "matcher": "valueInList",
+                  "field": "canGiveCompliantStartDate",
+                  "values": [false]
+                },
+                {
+                  "matcher": "valueInList",
+                  "field": "startDate",
+                  "values": [null, ""]
+                }
+              ],
               "computedValue": "ltft16WeeksNoticeDate"
             },
             {

@@ -63,7 +63,8 @@ export type Field = {
   visible: boolean;
   optionsKey?: string;
   dependencies?: string[];
-  visibleIf?: VisibilityCondition;
+  visibleIf?: VisibilityCondition | VisibilityCondition[];
+  clearsFields?: string[];
   placeholder?: string;
   warnings?: Warning[];
   canGrow?: boolean;

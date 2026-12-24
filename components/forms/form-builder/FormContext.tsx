@@ -174,7 +174,7 @@ export const FormProvider: React.FC<FormProviderProps> = ({
   }, [formData, currentPageFields]);
 
   useEffect(() => {
-    // Note: remove a field's value when it is no longer shown, e.g. a child field whose parent was unchecked, or the stamped startDate from a previous submission when trainee revisits the UNSUBMITTED form Start date page to edit it.
+    // Note: remove a field's value when it is no longer shown, e.g. a child field whose parent was unchecked.
     setFormData(prevFormData =>
       clearHiddenFieldValues(currentPageFields, prevFormData)
     );
@@ -199,6 +199,9 @@ export const FormProvider: React.FC<FormProviderProps> = ({
       );
 
       updateFormData(name, currentValue, arrayIndex, arrayName, dtoName);
+      primaryField?.clearsFields?.forEach(fieldName =>
+        updateFormData(fieldName, null)
+      );
 
       if (primaryField?.type === "text" && primaryField?.canGrow) {
         const newWidth = setTextFieldWidth(currentValue.length);

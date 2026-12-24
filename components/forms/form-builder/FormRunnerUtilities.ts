@@ -220,9 +220,10 @@ const visibilityMatchers: Record<VisibilityMatcherName, VisibilityMatcher> = {
 export function showFormField(field: Field, formData: FormData) {
   if (field.visible) return true;
   if (!field.visibleIf) return false;
-  const matcher = visibilityMatchers[field.visibleIf.matcher];
-  if (!matcher) return false;
-  return matcher(formData[field.visibleIf.field], field.visibleIf);
+  return [field.visibleIf].flat().every(cond => {
+    const matcher = visibilityMatchers[cond.matcher];
+    return !!matcher && matcher(formData[cond.field], cond);
+  });
 }
 
 export function clearHiddenFieldValues(
@@ -230,7 +231,10 @@ export function clearHiddenFieldValues(
   formData: FormData
 ): FormData {
   const valsToClear = fields.filter(
-    field => !showFormField(field, formData) && formData[field.name] != null
+    field =>
+      !field.showInViewWhenPopulated &&
+      !showFormField(field, formData) &&
+      formData[field.name] != null
   );
   if (valsToClear.length === 0) return formData;
 
