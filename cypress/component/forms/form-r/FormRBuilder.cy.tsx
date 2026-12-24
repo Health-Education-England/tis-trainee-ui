@@ -16,6 +16,7 @@ import {
 import formAJson from "../../../../components/forms/form-builder/form-r/part-a/formA.json";
 import { formAValidationSchema } from "../../../../components/forms/form-builder/form-r/part-a/formAValidationSchema";
 import { FormsService } from "../../../../services/FormsService";
+import { LifeCycleState } from "../../../../models/LifeCycleState";
 import {
   buildFormRPrefill,
   FormRPrefillResult
@@ -299,6 +300,93 @@ describe("FormRBuilder - programme linkage", () => {
       "have.text",
       ""
     );
+  });
+});
+
+describe("FormRBuilder - stale linkage on an UNSUBMITTED form", () => {
+  beforeEach(stubAutosave);
+
+  const staleNote = "[data-cy=staleLinkageNote]";
+
+  const mountStale = (programmeMembershipId: string, programmeName: string) =>
+    mountLinkage({
+      lifecycleState: LifeCycleState.Unsubmitted,
+      isArcp: true,
+      programmeMembershipId,
+      programmeName,
+      localOfficeName: "East of England",
+      programmeSpecialty: programmeName
+    });
+
+  it("should keep the saved programme and offer it as no longer available", () => {
+    mountStale(outsideBothWindowsProgramme, "Acute medicine");
+
+    cy.get(`${progSelect} .react-select__single-value`).should(
+      "have.text",
+      "Acute medicine (no longer available)"
+    );
+    cy.get("[data-cy=linkage-data-display-programmeMembershipId]").should(
+      "have.text",
+      outsideBothWindowsProgramme
+    );
+    cy.get("[data-cy=linkage-data-display-localOfficeName]").should(
+      "have.text",
+      "East of England"
+    );
+    cy.get(staleNote).should("exist");
+  });
+
+  it("should still offer the saved programme when it has left the profile", () => {
+    mountStale("left-the-profile", "Old programme");
+
+    cy.get(`${progSelect} .react-select__single-value`).should(
+      "have.text",
+      "Old programme (no longer available)"
+    );
+    cy.get("[data-cy=linkage-data-display-programmeMembershipId]").should(
+      "have.text",
+      "left-the-profile"
+    );
+  });
+
+  it("should drop the stale option once another programme is chosen", () => {
+    mountStale(outsideBothWindowsProgramme, "Acute medicine");
+
+    cy.clickSelect(progSelect);
+    cy.get("[data-cy=linkage-data-display-programmeMembershipId]").should(
+      "have.text",
+      acuteMedicineNow
+    );
+    cy.get(staleNote).should("not.exist");
+    cy.get(`${progSelect} .react-select__control`).click();
+    cy.get(".react-select__menu").should(
+      "not.contain.text",
+      "(no longer available)"
+    );
+  });
+
+  it("should clear the stale linkage when the trainee changes their isArcp answer", () => {
+    mountStale(outsideBothWindowsProgramme, "Acute medicine");
+
+    cy.get(newStarterRadio).click();
+    cy.get("[data-cy=linkage-data-display-programmeMembershipId]").should(
+      "have.text",
+      ""
+    );
+    cy.get("[data-cy=linkage-data-display-programmeName]").should(
+      "have.text",
+      ""
+    );
+    cy.get("[data-cy=linkage-data-display-localOfficeName]").should(
+      "have.text",
+      ""
+    );
+    cy.get("[data-cy=linkage-data-display-programmeSpecialty]").should(
+      "have.text",
+      ""
+    );
+    cy.get(staleNote).should("not.exist");
+    cy.get(`${progSelect} .react-select__single-value`).should("not.exist");
   });
 });
 

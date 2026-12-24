@@ -16,7 +16,6 @@ import {
   updatedFormA
 } from "../../../../redux/slices/formASlice";
 import { LifeCycleState } from "../../../../models/LifeCycleState";
-import { formRStaleLinkageGateLabel } from "../../../../utilities/Constants";
 
 describe("FormRView (Part A)", () => {
   beforeEach(() => {
@@ -396,48 +395,26 @@ describe("FormRView (Part A) - stale linkage on an UNSUBMITTED form", () => {
     );
   });
 
-  it("shows the preserved linkage with a notice instead of change links", () => {
+  it("shows the preserved linkage with a notice and change links", () => {
     cy.get('[data-cy="staleLinkageNote"]').should("exist");
-    cy.get('[data-cy="updateStaleLinkage"]').should("exist");
+    cy.get('[data-cy="updateStaleLinkage"]').should("not.exist");
     cy.get('[data-cy="programmeMembershipId-value"]').should(
       "contain.text",
       "Acute medicine"
     );
-    cy.get('[data-cy="edit-programmeMembershipId"]').should("not.exist");
-    cy.get('[data-cy="edit-isArcp"]').should("not.exist");
-    cy.get('[data-cy="edit-completionDate"]').should("exist");
+    cy.get('[data-cy="edit-programmeMembershipId"]').should("exist");
+    cy.get('[data-cy="edit-isArcp"]').should("exist");
   });
 
-  it("keeps the linkage when the trainee cancels the update", () => {
-    cy.get('[data-cy="updateStaleLinkage"]').click();
-    cy.get(`[data-cy="warningText-${formRStaleLinkageGateLabel}"]`).should(
-      "be.visible"
-    );
-    cy.get('[data-cy="modal-cancel-btn"]:visible').click();
-    cy.get('[data-cy="linkage-form-page"]').should("not.exist");
-    cy.get('[data-cy="programmeMembershipId-value"]').should(
-      "contain.text",
-      "Acute medicine"
-    );
-  });
-
-  it("clears the linkage and opens the form when the trainee confirms", () => {
-    cy.get('[data-cy="updateStaleLinkage"]').click();
-    cy.get(`[data-cy="warningText-${formRStaleLinkageGateLabel}"]`).should(
-      "contain.text",
-      "the linked programme you chose is no longer available"
-    );
-    cy.get(`[data-cy="submitBtn-${formRStaleLinkageGateLabel}"]`).click();
+  it("keeps the linkage when the trainee opens the linkage page", () => {
+    cy.get('[data-cy="edit-programmeMembershipId"]').click();
     cy.get('[data-cy="linkage-form-page"]')
       .should("exist")
       .then(() => {
         const savedForm = store.getState().formA.formData;
-        expect(savedForm.programmeMembershipId).to.equal("");
-        expect(savedForm.programmeName).to.equal("");
-        expect(savedForm.localOfficeName).to.equal("");
-        expect(savedForm.programmeSpecialty).to.equal("");
-        expect(savedForm.isArcp).to.equal(true);
-        expect(store.getState().formA.editPageNumber).to.equal(0);
+        expect(savedForm.programmeMembershipId).to.equal("4");
+        expect(savedForm.programmeName).to.equal("Acute medicine");
+        expect(savedForm.localOfficeName).to.equal("East of England");
       });
   });
 });
