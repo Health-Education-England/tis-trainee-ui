@@ -1,33 +1,26 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import "react-datepicker/dist/react-datepicker.css";
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  Button,
-  Card,
-  Col,
-  Container,
-  ErrorSummary,
-  Row
-} from "nhsuk-react-components";
+import { BackLink, Button, Card, ErrorSummary } from "nhsuk-react-components";
 import {
   getEditPageNumber,
   continueToConfirm,
-  saveDraftForm,
+  exitSavedForm,
+  saveFormQuietly,
   FormDataType
 } from "../../../utilities/FormBuilderUtilities";
 import {
   createErrorObject,
+  hasSameAnswers,
   validateFields,
   formatFieldName,
   showFormField
 } from "./FormRunnerUtilities";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { ImportantText } from "./form-sections/ImportantText";
-import { AutosaveMessage } from "../AutosaveMessage";
-import { AutosaveNote } from "../AutosaveNote";
 import { StartOverButton } from "../StartOverButton";
 import ScrollToTop from "../../common/ScrollToTop";
+import { LeavePageGuard } from "../../common/LeavePageGuard";
 import { ExpanderMsg, ExpanderNameType } from "../../common/ExpanderMsg";
 import { FormFieldBuilder } from "./FormFieldBuilder";
 import { useFormContext } from "./FormContext";
@@ -138,6 +131,8 @@ type LocationState = {
   fieldName?: string;
 };
 
+type SavingButton = "continue" | "review" | "exit";
+
 export default function FormBuilder({
   options,
   validationSchema,
@@ -149,8 +144,7 @@ export default function FormBuilder({
     setIsFormDirty,
     currentPageFields,
     setCurrentPageFields,
-    jsonForm,
-    isAutosaving
+    jsonForm
   } = useFormContext();
 
   const conditionalChildNames = new Set(
@@ -167,8 +161,21 @@ export default function FormBuilder({
   const initialPageValue = getEditPageNumber(jsonFormName);
   const [currentPage, setCurrentPage] = useState(initialPageValue);
   const [formErrors, setFormErrors] = useState<any>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [savingButton, setSavingButton] = useState<SavingButton | null>(null);
+  const [hasSaveFailed, setHasSaveFailed] = useState(false);
+  const [savedFormData, setSavedFormData] = useState(formData);
+  const isSavingRef = useRef(false);
+  const isMountedRef = useRef(false);
+  const isSaving = savingButton !== null;
+  const hasFormErrors = Object.keys(formErrors).length > 0;
   const location = useLocation<LocationState>();
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     setCurrentPageFields(
@@ -191,6 +198,25 @@ export default function FormBuilder({
     }
   }, [formData, currentPageFields, validationSchema, isFormDirty]);
 
+  const saveThen = async (button: SavingButton, onSaved: () => void) => {
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
+    setSavingButton(button);
+    setHasSaveFailed(false);
+    const isSaved = await saveFormQuietly(
+      builderForm,
+      formData as FormDataType
+    );
+    isSavingRef.current = false;
+    if (!isMountedRef.current) return;
+    flushSync(() => {
+      setSavingButton(null);
+      setHasSaveFailed(!isSaved);
+      if (isSaved) setSavedFormData(formData);
+    });
+    if (isSaved) onSaved();
+  };
+
   const handlePageChange = (
     e: { preventDefault: () => void },
     isShortcut?: boolean
@@ -199,19 +225,12 @@ export default function FormBuilder({
     setIsFormDirty(false);
     validateFields(currentPageFields, formData, validationSchema)
       .then(() => {
-        if (currentPage === lastPage || isShortcut) {
-          saveDraftForm(
-            builderForm,
-            formData as FormDataType,
-            true,
-            false,
-            false,
-            false
-          );
-          continueToConfirm(jsonFormName, formData);
-        } else {
-          setCurrentPage(currentPage + 1);
-        }
+        const isReviewNext = currentPage === lastPage || isShortcut;
+        void saveThen(isShortcut ? "review" : "continue", () =>
+          isReviewNext
+            ? continueToConfirm(jsonFormName)
+            : setCurrentPage(currentPage + 1)
+        );
       })
       .catch((err: { inner: { path: string; message: string }[] }) => {
         setFormErrors(() => {
@@ -221,19 +240,32 @@ export default function FormBuilder({
       });
   };
 
-  const handleSaveBtnClick = async () => {
-    setIsSubmitting(true);
-    await saveDraftForm(builderForm, formData as FormDataType);
-    setIsSubmitting(false);
+  const handleBack = () => {
+    if (isSaving) return;
+    setIsFormDirty(false);
+    setFormErrors({});
+    setHasSaveFailed(false);
+    setCurrentPage(currentPage - 1);
   };
 
   return (
-    <form onSubmit={handlePageChange} acceptCharset="UTF-8">
+    <form onSubmit={handlePageChange} acceptCharset="UTF-8" noValidate>
       <ScrollToTop
         errors={formErrors}
         page={currentPage}
         isPageDirty={isFormDirty}
       />
+      {currentPage > 0 && (
+        <BackLink
+          asElement="button"
+          type="button"
+          className="nhsuk-u-margin-bottom-4"
+          onClick={handleBack}
+          data-cy="navPrevious"
+        >
+          {`Back to ${pages[currentPage - 1].pageName}`}
+        </BackLink>
+      )}
       {pages && (
         <div data-cy="progress-header">
           {pages[currentPage].pageName && (
@@ -253,7 +285,6 @@ export default function FormBuilder({
               }
             />
           )}
-          <AutosaveNote />
           {pageNotices?.[pages[currentPage].pageName]}
           {pages[currentPage]?.sections.map((section: Section) => (
             <React.Fragment key={section.sectionHeader}>
@@ -292,94 +323,53 @@ export default function FormBuilder({
           ))}
         </div>
       )}
-      <AutosaveMessage formName={jsonFormName} />
-      {Object.keys(formErrors).length > 0 && (
-        <FormErrors formErrors={formErrors} />
+      {hasFormErrors && <FormErrors formErrors={formErrors} />}
+      {hasSaveFailed && (
+        <ErrorSummary data-cy="form-save-error">
+          <ErrorSummary.Title>Oops! Something went wrong</ErrorSummary.Title>
+          <p>We could not save your form. Try again.</p>
+        </ErrorSummary>
       )}
-      <nav className="nhsuk-pagination">
-        <ul className="nhsuk-list nhsuk-pagination__list">
-          <li className="nhsuk-pagination-item--previous">
-            {currentPage > 0 && pages.length > 1 && (
-              <Link
-                to="#"
-                className={
-                  "nhsuk-pagination__link nhsuk-pagination__link--prev"
-                }
-                onClick={() => {
-                  setIsFormDirty(false);
-                  setFormErrors({});
-                  setCurrentPage(currentPage - 1);
-                }}
-                data-cy="navPrevious"
-              >
-                <span className="nhsuk-pagination__title">{"Previous"}</span>
-                <span className="nhsuk-u-visually-hidden">:</span>
-                <span className="nhsuk-pagination__page">
-                  <div>{`${currentPage}. ${
-                    pages[currentPage - 1].pageName
-                  }`}</div>
-                </span>
-                <ArrowLeftIcon />
-              </Link>
-            )}
-          </li>
-          <li className="nhsuk-pagination-item--next">
-            <Link
-              to="#"
-              className={`nhsuk-pagination__link nhsuk-pagination__link--next ${
-                Object.keys(formErrors).length > 0 ? "disabled-link" : ""
-              }`}
-              onClick={handlePageChange}
-              data-cy="navNext"
-            >
-              <span className="nhsuk-pagination__title">{"Next"}</span>
-              <span className="nhsuk-u-visually-hidden">:</span>
-              <span className="nhsuk-pagination__page">
-                {currentPage === lastPage ? (
-                  <>{"Review & submit"}</>
-                ) : (
-                  <div>{`${currentPage + 2}. ${
-                    pages[currentPage + 1].pageName
-                  }`}</div>
-                )}
-              </span>
-              <ArrowRightIcon />
-            </Link>
-          </li>
-        </ul>
-      </nav>
-      <Container>
-        <Row>
-          {(location.state?.fieldName ||
-            formData.status?.current?.state === "UNSUBMITTED" ||
-            formData.lifecycleState === LifeCycleState.Unsubmitted) && (
-            <Col width="one-half">
-              <Button
-                onClick={(e: { preventDefault: () => void }) =>
-                  handlePageChange(e, true)
-                }
-                data-cy="BtnShortcutToConfirm"
-                disabled={Object.keys(formErrors).length > 0}
-              >
-                {"Return to Review & submit"}
-              </Button>
-            </Col>
-          )}
-          <Col width="one-quarter">
-            <SaveAndExitButton
-              onClick={handleSaveBtnClick}
-              isSubmitting={isSubmitting}
-              isAutosaving={isAutosaving}
-              formName={jsonFormName}
-            />
-          </Col>
-          {formData.status?.current?.state != "UNSUBMITTED" ? (
-            <Col width="one-quarter">
-              <StartOverButton formName={jsonFormName} btnLocation="form" />
-            </Col>
-          ) : null}
-        </Row>
-      </Container>
+      <div className="nhsuk-button-group">
+        <Button type="submit" disabled={isSaving} data-cy="navNext">
+          {savingButton === "continue" ? "Saving..." : "Save and continue"}
+        </Button>
+        {(location.state?.fieldName ||
+          formData.status?.current?.state === "UNSUBMITTED" ||
+          formData.lifecycleState === LifeCycleState.Unsubmitted) && (
+          <Button
+            secondary
+            onClick={(e: { preventDefault: () => void }) =>
+              handlePageChange(e, true)
+            }
+            data-cy="BtnShortcutToConfirm"
+            disabled={isSaving || hasFormErrors}
+          >
+            {savingButton === "review"
+              ? "Saving..."
+              : "Return to Review & submit"}
+          </Button>
+        )}
+        <SaveAndExitButton
+          onClick={() =>
+            void saveThen("exit", () => exitSavedForm(jsonFormName))
+          }
+          isSubmitting={savingButton === "exit"}
+          disabled={isSaving}
+          formName={jsonFormName}
+        />
+      </div>
+      {formData.status?.current?.state != "UNSUBMITTED" ? (
+        <StartOverButton
+          formName={jsonFormName}
+          btnLocation="form"
+          disabled={isSaving}
+          onDeleted={() => flushSync(() => setSavedFormData(formData))}
+        />
+      ) : null}
+      <LeavePageGuard
+        hasUnsavedChanges={!hasSameAnswers(formData, savedFormData)}
+      />
     </form>
   );
 }

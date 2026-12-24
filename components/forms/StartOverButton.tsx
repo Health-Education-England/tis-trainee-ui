@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { useAppSelector } from "../../redux/hooks/hooks";
 import { Button } from "nhsuk-react-components";
 import {
   BtnLocation,
@@ -18,29 +17,34 @@ export type StartOverButtonProps = {
   formName: FormName;
   btnLocation: BtnLocation;
   formsListDraftId?: string;
+  disabled?: boolean;
+  onDeleted?: () => void;
 };
 
 export const StartOverButton = ({
   formName,
   btnLocation,
-  formsListDraftId
+  formsListDraftId,
+  disabled = false,
+  onDeleted
 }: Readonly<StartOverButtonProps>) => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const formId =
     btnLocation === "formsList"
       ? formsListDraftId
       : getDraftFormId(store.getState()[formName].formData, formName);
-  const saveStatus = useAppSelector(state => state[formName].saveStatus);
-  const isSaving = saveStatus === "saving";
 
   const handleConfirm = async () => {
     setShowConfirmModal(false);
     const shouldStartOver = formId
       ? await isFormDeleted(formName, formId)
       : btnLocation === "formView";
-    shouldStartOver
-      ? checkPush(formName, btnLocation)
-      : console.log("startover failed");
+    if (shouldStartOver) {
+      onDeleted?.();
+      checkPush(formName, btnLocation);
+    } else {
+      console.log("startover failed");
+    }
   };
 
   return formId || btnLocation === "formView" ? (
@@ -50,7 +54,7 @@ export const StartOverButton = ({
         reverse
         type="button"
         onClick={() => setShowConfirmModal(true)}
-        disabled={isSaving}
+        disabled={disabled}
       >
         Start over
       </Button>

@@ -12,7 +12,7 @@ import {
   Form,
   FormData
 } from "../../../../components/forms/form-builder/FormBuilder";
-import { FormsService } from "../../../../services/FormsService";
+import { stubFormSaves } from "../../../support/stubFormSaves";
 import { resetToInitFormA } from "../../../../redux/slices/formASlice";
 
 // Note: the runner still keys saving and navigation on the form name, so the test form uses "formA" for now until follow-up work looking at the FormName union.
@@ -217,10 +217,5 @@ export function mountInRunner(
 export function resetRunnerTestState() {
   store.dispatch(resetToInitFormA());
   history.replace("/");
-  cy.stub(FormsService.prototype, "saveTraineeFormRPartA")
-    .as("saveFormA")
-    .resolves({ data: { id: "new-form-1" } });
-  cy.stub(FormsService.prototype, "updateTraineeFormRPartA")
-    .as("updateFormA")
-    .resolves({ data: { id: "test-form-1" } });
+  stubFormSaves();
 }

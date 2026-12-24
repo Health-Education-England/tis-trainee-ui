@@ -8,7 +8,7 @@ describe("SaveAndExitButton", () => {
   const defaultProps = {
     onClick: mockOnClick,
     isSubmitting: false,
-    isAutosaving: false,
+    disabled: false,
     formName: "formA" as FormName
   };
 
@@ -25,33 +25,25 @@ describe("SaveAndExitButton", () => {
     expect(button).toHaveAttribute("data-cy", "BtnSaveExit-formA");
   });
 
-  it("is disabled with 'Saving...' text when isSubmitting is true", () => {
-    render(<SaveAndExitButton {...defaultProps} isSubmitting={true} />);
-
-    const button = screen.getByRole("button");
-    expect(button).toHaveTextContent("Saving...");
-    expect(button).toBeDisabled();
-  });
-
-  it("is disabled with 'Saving...' text when isAutosaving is true", () => {
-    render(<SaveAndExitButton {...defaultProps} isAutosaving={true} />);
-
-    const button = screen.getByRole("button");
-    expect(button).toHaveTextContent("Saving...");
-    expect(button).toBeDisabled();
-  });
-
-  it("is disabled when both isSubmitting and isAutosaving are true", () => {
+  it("shows 'Saving...' while its own save is running", () => {
     render(
       <SaveAndExitButton
         {...defaultProps}
         isSubmitting={true}
-        isAutosaving={true}
+        disabled={true}
       />
     );
 
     const button = screen.getByRole("button");
     expect(button).toHaveTextContent("Saving...");
+    expect(button).toBeDisabled();
+  });
+
+  it("keeps its text when it is disabled by another button's save", () => {
+    render(<SaveAndExitButton {...defaultProps} disabled={true} />);
+
+    const button = screen.getByRole("button");
+    expect(button).toHaveTextContent("Save & exit");
     expect(button).toBeDisabled();
   });
 

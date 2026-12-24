@@ -167,14 +167,6 @@ Cypress.Commands.add("checkAndFillFormASection1", () => {
     [
       ".nhsuk-card--warning .nhsuk-card__content > :nth-child(2)",
       "This form has been pre-populated using the information available against your records"
-    ],
-    [
-      '[data-cy="autosaveNote"]',
-      "Note: This form will autosave 2 seconds after you pause making changes."
-    ],
-    [
-      '[data-cy="autosaveStatusMsg"]',
-      "Autosave status: Waiting for new changes..."
     ]
   ];
 
@@ -262,12 +254,9 @@ Cypress.Commands.add("checkAndFillFormASection1", () => {
   cy.get(".field-warning-msg").should("exist");
   cy.get("#postCode-error").should("not.exist");
 
-  // check disabled next button
+  // check errors
   cy.clearAndType('[data-cy="email-input"]', "x@x");
   cy.navNext(true);
-  cy.get('[data-cy="navNext"]').should("have.class", "disabled-link");
-
-  // check errors too
   cy.get(".nhsuk-error-summary").should("exist");
   cy.get('[data-cy="error-txt-Email address is invalid"]').should("exist");
   cy.clearAndType('[data-cy="email-input"]', "traineeui.tester@hee.nhs.uk");
@@ -392,8 +381,6 @@ Cypress.Commands.add("checkAndFillFormASection3", () => {
   cy.clickSelect('[data-cy="programmeMembershipType"]', null);
   cy.checkElement("programmeMembershipType", "Military");
   cy.get(".nhsuk-error-summary").should("not.exist");
-  // wait to trigger autosave
-  cy.wait(2000);
 });
 
 // Form B
@@ -417,19 +404,13 @@ Cypress.Commands.add("checkAndFillSection1", () => {
 
   // header stuff
   const pdContainsEls1 = [
-    [
-      '[data-cy="autosaveNote"]',
-      "Note: This form will autosave 2 seconds after you pause making changes."
-    ],
     [".nhsuk-card__heading", "Personal Details"],
-    [".nhsuk-pagination__title", "Next"],
-    [".nhsuk-pagination__page > div", "Whole Scope of Practice: Work"]
+    ['[data-cy="navNext"]', "Save and continue"]
   ];
   pdContainsEls1.forEach(([selector, text]) => {
     cy.get(selector).should("exist").contains(text);
   });
 
-  // check the 'save & exit' button is not disabled when form not dirty/no autosave triggered
   cy.get('[data-cy="BtnSaveExit-formB"]')
     .should("not.be.disabled")
     .should("have.text", "Save & exit");
@@ -439,11 +420,6 @@ Cypress.Commands.add("checkAndFillSection1", () => {
   cy.get('[data-cy="surname-input"]').clear();
   cy.get('[data-cy="gmcNumber-input"]').clear();
   cy.get('[data-cy="email-input"]').clear();
-
-  // check the 'save & exit' button is disabled when form dirty and and autosave is triggered
-  cy.get('[data-cy="BtnSaveExit-formB"]')
-    .should("be.disabled")
-    .should("have.text", "Saving...");
 
   cy.get('[data-cy="currRevalDate-input"]').clear();
   cy.get('[data-cy="programmeSpecialty-input"]').should(
@@ -489,12 +465,6 @@ Cypress.Commands.add("checkAndFillSection1", () => {
   cy.get("#prevRevalDate-error").should("not.exist");
   cy.get("#dualSpecialty-error").should("not.exist");
 
-  // check disabled navNext
-  cy.get('[data-cy="navNext"]').should(
-    "have.class",
-    "nhsuk-pagination__link nhsuk-pagination__link--next disabled-link"
-  );
-
   // more email validation
   cy.clearAndType('[data-cy="email-input"]', "bo");
   cy.get("#email-error").should("exist").contains("Email address is invalid");
@@ -531,10 +501,6 @@ Cypress.Commands.add("checkAndFillSection1", () => {
   cy.clearAndType('[data-cy="gmcNumber-input"]', "1234567");
 
   cy.get(".error-summary").should("not.exist");
-  cy.get('[data-cy="navNext"]').should(
-    "not.have.class",
-    "nhsuk-pagination__link nhsuk-pagination__link--next disabled-link"
-  );
 });
 
 // ### SECTION 2: CHECK AND FILL
@@ -544,7 +510,6 @@ Cypress.Commands.add("checkAndFillSection2", () => {
     "Whole Scope of Practice: Work"
   );
   cy.checkElement("WarningCallout-workInstructions-label");
-  cy.checkElement("autosaveNote");
   cy.get(".nhsuk-card__heading").contains("Type of Work");
   cy.clickAllRemoveWorkButtons();
   cy.get(".nhsuk-error-summary").contains("There is a problem");
@@ -688,10 +653,6 @@ Cypress.Commands.add("checkAndFillSection4", () => {
     "error-txt-Please select Yes or No relating to conditions, warnings, or undertakings"
   );
 
-  cy.get('[data-cy="navNext"]').should(
-    "have.class",
-    "nhsuk-pagination__link nhsuk-pagination__link--next disabled-link"
-  );
   // test navigation to previous even with errors
   cy.get('[data-cy="navPrevious"]').click();
   cy.get('[data-cy="progress-header"] > h3').should(

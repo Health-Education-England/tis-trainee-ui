@@ -3,6 +3,7 @@ import ltftJson from "../../ltft/ltft.json";
 import { Field, Form } from "../FormBuilder";
 import {
   clearHiddenFieldValues,
+  hasSameAnswers,
   isDateWithin16WeeksOfFirstDate,
   showFormField
 } from "../FormRunnerUtilities";
@@ -215,5 +216,28 @@ describe("clearHiddenFieldValues", () => {
       });
       expect(result.startDate).toBe(entered);
     });
+  });
+});
+
+describe("hasSameAnswers", () => {
+  it.each([
+    ["a blank text field that was only visited", { a: null }, { a: "" }],
+    ["a field that has not been set yet", {}, { a: null }],
+    ["a number that a visit turned into text", { a: 80 }, { a: "80" }],
+    ["an empty list that was cleared", { a: [] }, { a: null }],
+    ["a blank nested field", { a: { b: null } }, { a: { b: "" } }]
+  ])("should ignore %s", (_description, before, after) => {
+    expect(hasSameAnswers(before, after)).toBe(true);
+  });
+
+  it.each([
+    ["edited text", { a: "x" }, { a: "y" }],
+    ["cleared text", { a: "x" }, { a: "" }],
+    ["a first No answer", { a: null }, { a: false }],
+    ["a zero", { a: null }, { a: 0 }],
+    ["an added blank panel", { a: [] }, { a: [{ b: "" }] }],
+    ["an edited panel", { a: [{ b: "x" }] }, { a: [{ b: "y" }] }]
+  ])("should notice %s", (_description, before, after) => {
+    expect(hasSameAnswers(before, after)).toBe(false);
   });
 });

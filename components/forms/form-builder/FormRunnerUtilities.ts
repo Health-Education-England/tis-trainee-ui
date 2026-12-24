@@ -245,6 +245,17 @@ export function clearHiddenFieldValues(
   return cleaned;
 }
 
+const toComparableAnswers = (formData: FormData) =>
+  JSON.stringify(formData, (_key, value) => {
+    if (value === null || value === "") return undefined;
+    if (Array.isArray(value) && value.length === 0) return undefined;
+    return typeof value === "number" ? String(value) : value;
+  });
+
+export function hasSameAnswers(formData: FormData, otherFormData: FormData) {
+  return toComparableAnswers(formData) === toComparableAnswers(otherFormData);
+}
+
 export const computedValueGenerators: Record<ComputedValueName, () => string> =
   {
     ltft16WeeksNoticeDate: () => dayjs().add(16, "week").format("YYYY-MM-DD")

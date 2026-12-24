@@ -12,7 +12,7 @@ const startDate = dayjs()
 describe("Form R Part A - Draft form", () => {
   it("should create and delete draft form", () => {
     cy.signInToTss("/formr-a");
-    cy.log("################ Check autosave functionality ###################");
+    cy.log("################ Check save functionality ###################");
     cy.wait(5000);
     cy.get("#btnOpenForm").should("exist").click();
     cy.confirmNewFormIfWarned();
@@ -31,15 +31,11 @@ describe("Form R Part A - Draft form", () => {
     );
     cy.get('[data-cy="dataSourceSummary"]').should("exist").click();
     const immigrationTxt = "Refugee in the UK";
-    cy.get('[data-cy="autosaveStatusMsg"]')
-      .should("exist")
-      .should("contain.text", "Autosave status: Waiting for new changes...");
-    cy.get('[data-cy="startOverButton"]').should("not.exist");
+    cy.get('[data-cy="startOverButton"]').should("exist");
     cy.clickSelect('[data-cy="immigrationStatus"]', "ref", true);
     cy.get('[data-cy="immigrationStatus"] ').contains(immigrationTxt);
-    cy.get('[data-cy="autosaveStatusMsg"]')
-      .should("exist")
-      .should("include.text", "Autosave status: Success");
+    cy.get('[data-cy="BtnSaveExit-formA"]').click();
+    cy.checkElement("btn-Edit saved draft form").click();
     cy.log(
       "################ Refresh page and check it reloads the form page with saved data ###################"
     );

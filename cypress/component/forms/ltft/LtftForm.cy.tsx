@@ -1,5 +1,6 @@
 import store from "../../../../redux/store/store";
 import { mount } from "cypress/react";
+import { stubFormSaves } from "../../../support/stubFormSaves";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router-dom";
 import {
@@ -34,6 +35,7 @@ import {
 } from "../../../../components/forms/ltft/ltftValidationSchema";
 
 const mountLtftWithMockData = (mockLtftObj: LtftObjNew) => {
+  stubFormSaves();
   store.dispatch(updatedLtft(mockLtftObj));
   store.dispatch(updatedTraineeProfileData(mockTraineeProfile));
   const qualifyingProgrammes = ["7ab1aae3-83c2-4bb6-b1f3-99146e79b362"];
@@ -217,7 +219,6 @@ describe("LtftForm - draft", () => {
     cy.get(".nhsuk-error-summary").should("exist");
     cy.get('[data-cy="error-txt-Email address is required"]').should("exist");
     cy.navNext(true);
-    cy.get('[data-cy="navNext"]').should("have.class", "disabled-link");
     cy.get('[data-cy="tpdEmail-label"]').contains("Pre-approver email");
     cy.get('[data-cy="tpdEmail-input"]').type("tpd@e.mail");
     cy.navNext(true);

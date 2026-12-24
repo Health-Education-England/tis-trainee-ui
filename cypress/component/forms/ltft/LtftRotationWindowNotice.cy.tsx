@@ -1,5 +1,6 @@
 import store from "../../../../redux/store/store";
 import { mount } from "cypress/react";
+import { stubFormSaves } from "../../../support/stubFormSaves";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router-dom";
 import { mockLtftNewFormObj } from "../../../../mock-data/mock-ltft-data";
@@ -56,6 +57,8 @@ const mountLtftWithPms = () => {
     </Provider>
   );
 };
+
+beforeEach(() => stubFormSaves());
 
 describe("LTFT rotation window notice", () => {
   it("does not show the notice until a programme is selected", () => {
