@@ -598,7 +598,7 @@ Cypress.Commands.add("checkAndFillSection2", () => {
 
   // check error summary again
   cy.get(".error-summary").contains("Work 1");
-  cy.get(":nth-child(2) > .nhsuk-u-font-weight-bold").contains("Work 2");
+  cy.get(".error-summary").contains("Work 2");
 
   // check inline errors on first panel
   cy.get("#work-0-startDate--input-error").should("exist");
@@ -616,7 +616,7 @@ Cypress.Commands.add("checkAndFillSection2", () => {
     "The Firey Pit of Despair"
   );
 
-  cy.get(":nth-child(2) > :nth-child(1) > b").should("not.exist");
+  cy.get(".error-summary").should("not.contain", "Work 2");
   cy.get(".error-summary").should("exist");
 
   // delete the first panel
