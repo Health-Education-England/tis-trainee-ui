@@ -34,7 +34,7 @@ export function FormRHome() {
   );
 
   useEffect(() => {
-    dispatch(fetchForms(pathname));
+    void dispatch(fetchForms(pathname));
     dispatch(updatedFormsRefreshNeeded(false));
     return resetFormAfterSaves(formName);
   }, [dispatch, pathname, needFormsRefresh, formName]);

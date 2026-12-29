@@ -16,7 +16,7 @@ export const useLtftHomeStartover = () => {
 
   useEffect(() => {
     if (isLtftPilot) {
-      dispatch(fetchLtftSummaryList());
+      void dispatch(fetchLtftSummaryList());
       updatedLtftFormsRefreshNeeded(false);
       return resetFormAfterSaves("ltft");
     }
