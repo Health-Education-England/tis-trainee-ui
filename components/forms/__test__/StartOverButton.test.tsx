@@ -8,15 +8,14 @@ import {
   updatedNewFormId
 } from "../../../redux/slices/formASlice";
 import { formANew } from "../../../mock-data/draft-formr-parta";
-import {
-  updatedDraftFormProps,
-  updatedFormsRefreshNeeded
-} from "../../../redux/slices/formsSlice";
+import { updatedDraftFormProps } from "../../../redux/slices/formsSlice";
 import { LifeCycleState } from "../../../models/LifeCycleState";
-import { DraftFormProps } from "../../../utilities/FormBuilderUtilities";
+import {
+  checkPush,
+  DraftFormProps
+} from "../../../utilities/FormBuilderUtilities";
 import { useLocation } from "react-router-dom";
 import history from "../../navigation/history";
-import { updatedLtftFormsRefreshNeeded } from "../../../redux/slices/ltftSummaryListSlice";
 
 jest.mock("react-router-dom", () => ({
   ...jest.requireActual("react-router-dom"),
@@ -46,21 +45,7 @@ jest.mock("../../../utilities/FormBuilderUtilities", () => ({
   checkPush: jest.fn((formName, btnLocation) => {
     const { resetForm } = require("../../../utilities/FormBuilderUtilities");
     resetForm(formName);
-    if (btnLocation === "formsList") {
-      const store = require("../../../redux/store/store").default;
-      const {
-        updatedFormsRefreshNeeded
-      } = require("../../../redux/slices/formsSlice");
-      const {
-        updatedLtftFormsRefreshNeeded
-      } = require("../../../redux/slices/ltftSummaryListSlice");
-
-      if (formName !== "ltft") {
-        store.dispatch(updatedFormsRefreshNeeded(true));
-      } else {
-        store.dispatch(updatedLtftFormsRefreshNeeded(true));
-      }
-    } else {
+    if (btnLocation !== "formsList") {
       const history = require("../../navigation/history").default;
       history.push("/formr-a");
     }
@@ -207,12 +192,11 @@ describe("StartOverButton Component", () => {
     ).toHaveBeenCalledWith("formA");
   });
 
-  it("should call redux dispatch (updatedFormsRefreshNeeded) when successful form delete triggered from 'start over' click on forms list page (CreateList comp)", async () => {
+  it("should call checkPush when successful form delete triggered from 'start over' click on forms list page (CreateList comp)", async () => {
     const mockIsFormDeleted = jest.fn().mockResolvedValue(true);
     require("../../../utilities/FormBuilderUtilities").isFormDeleted.mockImplementationOnce(
       mockIsFormDeleted
     );
-    const dispatchSpy = jest.spyOn(store, "dispatch");
     const { queryByRole } = renderStartOverButton({
       btnLocation: "formsList",
       formsListDraftId: "123"
@@ -223,17 +207,15 @@ describe("StartOverButton Component", () => {
 
     await clickStartOverAndConfirm(startOverButton as HTMLElement);
     expect(mockIsFormDeleted).toHaveBeenCalled();
-    expect(dispatchSpy).toHaveBeenCalledWith(updatedFormsRefreshNeeded(true));
+    expect(checkPush).toHaveBeenCalledWith("formA", "formsList");
     mockIsFormDeleted.mockReset();
-    dispatchSpy.mockRestore();
   });
 
-  it("should call redux dispatch (updatedLtftFormsRefreshNeeded) when btnLocation is 'formsList' and formName is 'ltft'", async () => {
+  it("should call checkPush when btnLocation is 'formsList' and formName is 'ltft'", async () => {
     const mockIsFormDeleted = jest.fn().mockResolvedValue(true);
     require("../../../utilities/FormBuilderUtilities").isFormDeleted.mockImplementationOnce(
       mockIsFormDeleted
     );
-    const dispatchSpy = jest.spyOn(store, "dispatch");
     const { queryByRole } = renderStartOverButton({
       formName: "ltft",
       btnLocation: "formsList",
@@ -245,11 +227,8 @@ describe("StartOverButton Component", () => {
 
     await clickStartOverAndConfirm(startOverButton as HTMLElement);
     expect(mockIsFormDeleted).toHaveBeenCalled();
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      updatedLtftFormsRefreshNeeded(true)
-    );
+    expect(checkPush).toHaveBeenCalledWith("ltft", "formsList");
     mockIsFormDeleted.mockReset();
-    dispatchSpy.mockRestore();
   });
 
   it("should navigate to the correct URL when btnLocation is not 'formsList'", async () => {

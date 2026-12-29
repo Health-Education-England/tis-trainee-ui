@@ -9,7 +9,6 @@ import {
   createColumnHelper,
   HeaderContext
 } from "@tanstack/react-table";
-import { updatedLtftFormsRefreshNeeded } from "../../../redux/slices/ltftSummaryListSlice";
 import store from "../../../redux/store/store";
 import { ReactNode, useMemo, useState } from "react";
 import { Button, CheckboxField } from "@aws-amplify/ui-react";
@@ -387,7 +386,6 @@ const LtftSummary = ({
             </div>
             <ActionModal
               onSubmit={async (reasonObj?: ReasonMsgObj) => {
-                store.dispatch(updatedLtftFormsRefreshNeeded(false));
                 startSubmitting();
                 const shouldStartOver = await handleLtftSummaryModalSub(
                   currentAction,

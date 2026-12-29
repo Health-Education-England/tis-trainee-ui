@@ -33,14 +33,12 @@ import { FormRPartB } from "../../models/FormRPartB";
 import history from "../../components/navigation/history";
 import { resetToInitFormA, saveFormA } from "../../redux/slices/formASlice";
 import { resetToInitFormB, saveFormB } from "../../redux/slices/formBSlice";
-import { updatedFormsRefreshNeeded } from "../../redux/slices/formsSlice";
 import {
   resetToInitLtft,
   saveLtft,
   updatedLtft
 } from "../../redux/slices/ltftSlice";
 import { mockLtftNewFormObj } from "../../mock-data/mock-ltft-data";
-import { updatedLtftFormsRefreshNeeded } from "../../redux/slices/ltftSummaryListSlice";
 
 describe("transformReferenceData", () => {
   beforeEach(() => {
@@ -288,24 +286,6 @@ describe("handleSaveRedirect", () => {
 describe("checkPush", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-  });
-
-  it("should dispatch updatedFormsRefreshNeeded when btnLocation is formsList and formName is not ltft", () => {
-    const dispatchSpy = jest.spyOn(store, "dispatch");
-
-    checkPush("formA", "formsList");
-
-    expect(dispatchSpy).toHaveBeenCalledWith(updatedFormsRefreshNeeded(true));
-  });
-
-  it("should dispatch updatedLtftFormsRefreshNeeded when btnLocation is formsList and formName is ltft", () => {
-    const dispatchSpy = jest.spyOn(store, "dispatch");
-
-    checkPush("ltft", "formsList");
-
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      updatedLtftFormsRefreshNeeded(true)
-    );
   });
 
   it.each([

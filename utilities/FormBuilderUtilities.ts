@@ -36,11 +36,8 @@ import {
   updatedEditPageNumberLtft,
   updateLtft
 } from "../redux/slices/ltftSlice";
-import {
-  fetchForms,
-  updatedFormsRefreshNeeded
-} from "../redux/slices/formsSlice";
-import { updatedLtftFormsRefreshNeeded } from "../redux/slices/ltftSummaryListSlice";
+import { fetchForms } from "../redux/slices/formsSlice";
+import { fetchLtftSummaryList } from "../redux/slices/ltftSummaryListSlice";
 import { LtftObjNew } from "../models/LtftTypes";
 import { isPastIt } from "./DateUtilities";
 import { toastSuccessText } from "./Constants";
@@ -158,13 +155,13 @@ export type BtnLocation = "formsList" | "form" | "formView";
 
 export function checkPush(formName: FormName, btnLocation: BtnLocation) {
   resetForm(formName);
+  const homeUrl = `/${mapFormNameToUrl(formName)}`;
   if (btnLocation === "formsList") {
     if (formName !== "ltft") {
-      store.dispatch(updatedFormsRefreshNeeded(true));
-    } else store.dispatch(updatedLtftFormsRefreshNeeded(true));
+      void store.dispatch(fetchForms(homeUrl));
+    } else void store.dispatch(fetchLtftSummaryList());
   } else {
-    const mappedUrl = mapFormNameToUrl(formName);
-    history.push(`/${mappedUrl}`);
+    history.push(homeUrl);
   }
 }
 

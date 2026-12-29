@@ -228,5 +228,4 @@ export type LtftSummaryList = {
   ltftList: LtftSummaryObj[];
   status: string;
   error: any;
-  ltftFormsRefreshNeeded: boolean;
 };

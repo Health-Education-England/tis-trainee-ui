@@ -4,8 +4,7 @@ import ScrollTo from "../../ScrollTo";
 import { useAppSelector, useAppDispatch } from "../../../../redux/hooks/hooks";
 import {
   fetchForms,
-  selectAllSubmittedforms,
-  updatedFormsRefreshNeeded
+  selectAllSubmittedforms
 } from "../../../../redux/slices/formsSlice";
 import FormRListBtn from "./FormRListBtn";
 import { useLocation } from "react-router-dom";
@@ -26,9 +25,6 @@ export function FormRHome() {
     : null;
   const formRListStatus = useAppSelector(state => state.forms?.status);
 
-  const needFormsRefresh = useAppSelector(
-    state => state.forms?.formsRefreshNeeded
-  );
   const formIdFromDraftFormProps = useAppSelector(
     state => state.forms?.draftFormProps?.id
   );
@@ -36,8 +32,7 @@ export function FormRHome() {
   useEffect(() => {
     resetForm(formName);
     dispatch(fetchForms(pathname));
-    dispatch(updatedFormsRefreshNeeded(false));
-  }, [dispatch, pathname, needFormsRefresh, formName]);
+  }, [dispatch, pathname, formName]);
 
   if (formRListStatus === "loading") return <Loading />;
   if (formRListStatus === "failed")
