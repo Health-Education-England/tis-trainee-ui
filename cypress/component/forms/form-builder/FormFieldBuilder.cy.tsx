@@ -178,6 +178,33 @@ describe("FormFieldBuilder - array and dto fields", () => {
     probe("previousRoles").should("have.text", "[]");
   });
 
+  it("should keep a text area's answer inside its dto on blur", () => {
+    const address: Field = {
+      ...fieldNamed("address"),
+      objectFields: [
+        {
+          name: "directions",
+          label: "Directions",
+          type: "textArea",
+          visible: true
+        }
+      ]
+    };
+    mountInRunner(
+      <>
+        <FormDataProbe names={["address", "directions"]} />
+        <FieldUnderTest field={address} />
+      </>,
+      { address: { directions: "Left" } },
+      1
+    );
+
+    cy.get("[data-cy=directions-text-area-input]").type(" turn  ");
+    cy.get("[data-cy=directions-text-area-input]").blur();
+    probe("address").should("have.text", '{"directions":"Left turn"}');
+    probe("directions").should("have.text", "undefined");
+  });
+
   it("should write a dto's fields into its object", () => {
     mountField(fieldNamed("address"), {
       address: { street: "", postcode: "" }

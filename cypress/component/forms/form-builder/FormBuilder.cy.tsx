@@ -339,6 +339,49 @@ describe("FormBuilder - saving", () => {
     cy.get(saveError).should("not.exist");
   });
 
+  it("should stay on the page when an answer is edited during the save, then save the edit", () => {
+    mountBuilder(validRunnerData);
+    cy.then(() => {
+      const pending = holdSaves();
+
+      cy.get("[data-cy=navNext]").click();
+      cy.get("[data-cy=navNext]").should("have.text", "Saving...");
+      cy.get("[data-cy=fullName-input]").clear();
+      cy.then(() => pending[0].resolve());
+
+      cy.get("[data-cy=navNext]").should("have.text", "Save and continue");
+      cy.get(header).should("contain.text", "Part 1 of 2");
+      cy.get("[data-cy=navNext]").click();
+      cy.get(errorSummary).should("contain.text", "Full name is required");
+
+      cy.get("[data-cy=fullName-input]").type("Bob Example");
+      cy.get("[data-cy=navNext]").click();
+      cy.get("[data-cy=navNext]").should("have.text", "Saving...");
+      cy.then(() => pending[1].resolve());
+    });
+
+    cy.get(header).should("contain.text", "Part 2 of 2");
+    cy.get("@updateFormA").should("have.been.calledTwice");
+    cy.get("@updateFormA").should("have.been.calledWithMatch", {
+      fullName: "Bob Example"
+    });
+  });
+
+  it("should show an error and allow a retry when the save throws", () => {
+    mountBuilder(validRunnerData);
+    cy.then(() =>
+      (FormsService.prototype.updateTraineeFormRPartA as any).resolves({
+        data: null
+      })
+    );
+
+    cy.get("[data-cy=navNext]").click();
+    cy.get(saveError).should("contain.text", "We could not save your form");
+    cy.get("[data-cy=navNext]")
+      .should("have.text", "Save and continue")
+      .and("not.be.disabled");
+  });
+
   it("should not open the review page or leave when the save fails", () => {
     store.dispatch(updatedEditPageNumber(1));
     mountBuilder(validRunnerData, 1);

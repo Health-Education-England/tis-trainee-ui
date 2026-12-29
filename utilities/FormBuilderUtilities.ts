@@ -435,7 +435,15 @@ const getSaveStatus = (formName: string) => {
 
 export type FormDataType = FormRPartA | FormRPartB | LtftObjNew;
 
-export async function saveDraftForm(
+let lastSave: Promise<void> = Promise.resolve();
+
+export function saveDraftForm(...args: Parameters<typeof sendDraftForm>) {
+  const thisSave = lastSave.then(() => sendDraftForm(...args));
+  lastSave = thisSave.catch(() => undefined);
+  return thisSave;
+}
+
+async function sendDraftForm(
   jsonForm: Form,
   formData: FormDataType,
   isQuiet: boolean = false,
@@ -478,7 +486,12 @@ export async function saveFormQuietly(
   jsonForm: Form,
   formData: FormDataType
 ): Promise<boolean> {
-  await saveDraftForm(jsonForm, formData, true, false, false, false);
+  try {
+    await saveDraftForm(jsonForm, formData, true, false, false, false);
+  } catch (error) {
+    console.error("Error saving form:", error);
+    return false;
+  }
   return getSaveStatus(jsonForm.name) === "succeeded";
 }
 

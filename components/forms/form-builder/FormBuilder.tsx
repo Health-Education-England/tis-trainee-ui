@@ -166,6 +166,7 @@ export default function FormBuilder({
   const [savedFormData, setSavedFormData] = useState(formData);
   const isSavingRef = useRef(false);
   const isMountedRef = useRef(false);
+  const latestFormDataRef = useRef(formData);
   const isSaving = savingButton !== null;
   const hasFormErrors = Object.keys(formErrors).length > 0;
   const location = useLocation<LocationState>();
@@ -176,6 +177,10 @@ export default function FormBuilder({
       isMountedRef.current = false;
     };
   }, []);
+
+  useEffect(() => {
+    latestFormDataRef.current = formData;
+  }, [formData]);
 
   useEffect(() => {
     setCurrentPageFields(
@@ -214,7 +219,8 @@ export default function FormBuilder({
       setHasSaveFailed(!isSaved);
       if (isSaved) setSavedFormData(formData);
     });
-    if (isSaved) onSaved();
+    if (isSaved && hasSameAnswers(latestFormDataRef.current, formData))
+      onSaved();
   };
 
   const handlePageChange = (
