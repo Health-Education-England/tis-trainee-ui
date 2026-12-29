@@ -85,7 +85,8 @@ jest.mock("../../../../redux/store/store", () => ({
 }));
 
 const testStore = configureStore({
-  reducer: (state = mockStoreState) => state
+  reducer: (state = { ltft: { ...mockStoreState.ltft, saveRequestIds: [] } }) =>
+    state
 });
 
 describe("LtftFormView - Modal Display Tests", () => {

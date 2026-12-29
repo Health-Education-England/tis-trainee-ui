@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { FormsService } from "../../services/FormsService";
 import { showToast, ToastType } from "../../components/common/ToastMessage";
+import { waitForSaves } from "../../utilities/SliceUtilities";
 import { toastErrText } from "../../utilities/Constants";
 import { LtftSummaryList, LtftSummaryObj } from "../../models/LtftTypes";
 
@@ -14,6 +15,7 @@ export const initialState: LtftSummaryList = {
 export const fetchLtftSummaryList = createAsyncThunk(
   "ltftSummaryList/fetchLtftSummaryList",
   async () => {
+    await waitForSaves();
     const formsService = new FormsService();
     const response = await formsService.getLtftSummaryList();
     return response.data;

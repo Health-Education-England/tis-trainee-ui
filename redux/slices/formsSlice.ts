@@ -4,6 +4,7 @@ import { LifeCycleState } from "../../models/LifeCycleState";
 import { ApiResponse } from "../../services/apiService";
 import { FormsService } from "../../services/FormsService";
 import { DateUtilities } from "../../utilities/DateUtilities";
+import { waitForSaves } from "../../utilities/SliceUtilities";
 import { toastErrText } from "../../utilities/Constants";
 import { ToastType, showToast } from "../../components/common/ToastMessage";
 import {
@@ -32,6 +33,7 @@ export const initialState: IForms = {
 export const fetchForms = createAsyncThunk(
   "forms/fetchForms",
   async (path: string) => {
+    await waitForSaves();
     const formsService = new FormsService();
     let response: ApiResponse<IFormR[]>;
     if (path === "/formr-a") {

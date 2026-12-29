@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { FormName } from "../../components/forms/form-builder/FormBuilder";
 import history from "../../components/navigation/history";
@@ -19,6 +19,16 @@ export function useFormLoad(
   const storedFormId = useAppSelector(state => state[formName].formData?.id);
   const status = useAppSelector(state => state[formName].status);
   const newFormId = useAppSelector(state => state[formName].newFormId);
+  const hasPendingSave = useAppSelector(
+    state => state[formName].saveRequestIds.length > 0
+  );
+  const [isReturningMidSave, setIsReturningMidSave] = useState(
+    !id && hasPendingSave
+  );
+
+  useEffect(() => {
+    if (!hasPendingSave) setIsReturningMidSave(false);
+  }, [hasPendingSave]);
 
   useEffect(() => {
     if (!id && newFormId) {
@@ -42,7 +52,7 @@ export function useFormLoad(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, formName, dispatch]);
 
-  if (!id) return "new";
+  if (!id) return isReturningMidSave ? "loading" : "new";
   if (storedFormId === id) return "ready";
   return status === "failed" ? "failed" : "loading";
 }

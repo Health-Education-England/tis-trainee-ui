@@ -7,10 +7,10 @@ import {
   fetchLtftSummaryList,
   updatedLtftFormsRefreshNeeded
 } from "../../../redux/slices/ltftSummaryListSlice";
-import { resetForm } from "../../FormBuilderUtilities";
+import { resetFormAfterSaves } from "../../FormBuilderUtilities";
 
 jest.mock("../../FormBuilderUtilities", () => ({
-  resetForm: jest.fn()
+  resetFormAfterSaves: jest.fn()
 }));
 
 // Mock action creators with proper return values
@@ -62,7 +62,7 @@ describe("useLtftHomeStartover", () => {
     });
   });
 
-  it("should dispatch actions and call resetForm when isLtftPilot is true", async () => {
+  it("should dispatch actions and reset the form when isLtftPilot is true", async () => {
     render(
       <Provider store={testStore}>
         <TestComponent />
@@ -72,7 +72,7 @@ describe("useLtftHomeStartover", () => {
     await waitFor(() => {
       expect(fetchLtftSummaryList).toHaveBeenCalled();
       expect(updatedLtftFormsRefreshNeeded).toHaveBeenCalledWith(false);
-      expect(resetForm).toHaveBeenCalledWith("ltft");
+      expect(resetFormAfterSaves).toHaveBeenCalledWith("ltft");
     });
   });
 });
