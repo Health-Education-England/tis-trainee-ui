@@ -350,46 +350,6 @@ describe("saveDraftForm integration tests", () => {
     });
   });
 
-  describe("Overlapping saves", () => {
-    const olderForm = { id: "form123", forename: "Older" } as FormRPartA;
-    const newerForm = { id: "form123", forename: "Newer" } as FormRPartA;
-    const flush = () => new Promise(resolve => setTimeout(resolve));
-
-    it("should hold a second save until the first has finished", async () => {
-      let finishFirstSave: () => void = () => {};
-      (store.dispatch as jest.Mock).mockReturnValueOnce(
-        new Promise<void>(resolve => {
-          finishFirstSave = resolve;
-        })
-      );
-
-      const firstSave = saveDraftForm(formAJson, olderForm);
-      const secondSave = saveDraftForm(formAJson, newerForm);
-      await flush();
-      expect(updateFormA).toHaveBeenCalledTimes(1);
-
-      finishFirstSave();
-      await Promise.all([firstSave, secondSave]);
-      expect(updateFormA).toHaveBeenCalledTimes(2);
-      expect(updateFormA).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          formData: expect.objectContaining({ forename: "Newer" })
-        })
-      );
-    });
-
-    it("should still run the second save when the first one throws", async () => {
-      (store.dispatch as jest.Mock).mockRejectedValueOnce(new Error("broken"));
-
-      const firstSave = saveDraftForm(formAJson, olderForm);
-      const secondSave = saveDraftForm(formAJson, newerForm);
-
-      await expect(firstSave).rejects.toThrow("broken");
-      await secondSave;
-      expect(updateFormA).toHaveBeenCalledTimes(2);
-    });
-  });
-
   describe("Form ID handling tests", () => {
     it("should get formA ID from store when not in formData", async () => {
       const formData: Partial<FormRPartA> = { traineeTisId: "trainee123" };

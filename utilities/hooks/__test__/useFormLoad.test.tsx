@@ -43,7 +43,6 @@ const forms = [
     update: (form: any) => updatedFormA(form),
     saving: saveFormA.pending.type,
     saved: saveFormA.fulfilled.type,
-    saveFailed: saveFormA.rejected.type,
     deleteFailed: deleteFormA.rejected.type
   },
   {
@@ -55,7 +54,6 @@ const forms = [
     update: (form: any) => updatedFormB(form),
     saving: saveFormB.pending.type,
     saved: saveFormB.fulfilled.type,
-    saveFailed: saveFormB.rejected.type,
     deleteFailed: deleteFormB.rejected.type
   },
   {
@@ -67,7 +65,6 @@ const forms = [
     update: (form: any) => updatedLtft(form),
     saving: saveLtft.pending.type,
     saved: saveLtft.fulfilled.type,
-    saveFailed: saveLtft.rejected.type,
     deleteFailed: deleteLtft.rejected.type
   }
 ];
@@ -83,7 +80,6 @@ describe.each(forms)(
     update,
     saving,
     saved,
-    saveFailed,
     deleteFailed
   }) => {
     const savedId = savedForm.id as string;
@@ -94,26 +90,17 @@ describe.each(forms)(
       locationState?: object
     ) => {
       history.push(`${url}/${id}/${page}`, locationState);
-      const statuses: string[] = [];
-      const hook = renderHook(
-        () => {
-          const status = useFormLoad(formName, page);
-          statuses.push(status);
-          return status;
-        },
-        {
-          wrapper: ({ children }: { children: ReactNode }) => (
-            <Provider store={store}>
-              <Router history={history}>
-                <Route path={[`${url}/new/${page}`, `${url}/:id/${page}`]}>
-                  {children}
-                </Route>
-              </Router>
-            </Provider>
-          )
-        }
-      );
-      return { ...hook, statuses };
+      return renderHook(() => useFormLoad(formName, page), {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <Provider store={store}>
+            <Router history={history}>
+              <Route path={[`${url}/new/${page}`, `${url}/:id/${page}`]}>
+                {children}
+              </Route>
+            </Router>
+          </Provider>
+        )
+      });
     };
 
     beforeEach(() => {
@@ -204,63 +191,5 @@ describe.each(forms)(
         expect(getForm).not.toHaveBeenCalled();
       }
     );
-
-    describe("when a new form's first save is still running", () => {
-      const meta = { requestId: "first-save", arg: { isQuiet: true } };
-
-      beforeEach(() => {
-        store.dispatch(update({ ...savedForm, id: undefined }));
-      });
-
-      it("keeps showing the form that is being saved", () => {
-        const { result } = renderAt("new", "create");
-        act(() => {
-          store.dispatch({ type: saving, meta });
-        });
-
-        expect(result.current).toBe("new");
-      });
-
-      it.each(["create", "view"] as const)(
-        "waits when the %s page is reopened, then opens the saved draft",
-        page => {
-          store.dispatch({ type: saving, meta });
-          const { result, statuses } = renderAt("new", page);
-          expect(result.current).toBe("loading");
-
-          act(() => {
-            store.dispatch({
-              type: saved,
-              payload: { data: savedForm, isQuiet: true, isSubmit: false },
-              meta
-            });
-          });
-
-          expect(result.current).toBe("ready");
-          expect(statuses).not.toContain("new");
-          expect(history.location.pathname).toBe(`${url}/${savedId}/${page}`);
-        }
-      );
-
-      it("shows the new form again if the save fails", () => {
-        store.dispatch({ type: saving, meta });
-        const { result } = renderAt("new", "create");
-        expect(result.current).toBe("loading");
-
-        act(() => {
-          store.dispatch({
-            type: saveFailed,
-            payload: {
-              error: { message: "failed" },
-              isQuiet: true,
-              isSubmit: false
-            },
-            meta
-          });
-        });
-
-        expect(result.current).toBe("new");
-      });
-    });
   }
 );

@@ -416,6 +416,40 @@ describe("FormBuilder - saving", () => {
     cy.get("[data-cy=street-input]").should("have.value", "1 High Street!");
   });
 
+  it("should not let the trainee leave until a running save has finished", () => {
+    history.push("/start");
+    mountBuilder(validRunnerData);
+    cy.then(() => {
+      const pending = holdSaves();
+
+      cy.get("[data-cy=navNext]").click();
+      cy.get("[data-cy=navNext]").should("have.text", "Saving...");
+      cy.then(() => history.push("/profile"));
+      cy.wrap(history).its("location.pathname").should("eq", "/start");
+      cy.then(() => history.goBack());
+      cy.wait(300);
+      cy.wrap(history).its("location.pathname").should("eq", "/start");
+      cy.get(leaveModal).should("not.exist");
+      cy.then(() => pending[0].resolve());
+    });
+
+    cy.get(header).should("contain.text", "Part 2 of 2");
+    cy.then(() => history.push("/profile"));
+    cy.wrap(history).its("location.pathname").should("eq", "/profile");
+  });
+
+  it("should warn again before leaving once a save has failed", () => {
+    mountBuilder(validRunnerData);
+    cy.then(failSaves);
+
+    cy.get("[data-cy=fullName-input]").type("!");
+    cy.get("[data-cy=navNext]").click();
+    cy.get(saveError).should("exist");
+    cy.then(() => history.push("/profile"));
+    cy.get(leaveModal).should("contain.text", "You have unsaved changes");
+    cy.wrap(history).its("location.pathname").should("eq", "/");
+  });
+
   it("should warn before leaving with unsaved answers", () => {
     mountBuilder(validRunnerData);
 

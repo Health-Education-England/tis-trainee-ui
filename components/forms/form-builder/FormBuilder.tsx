@@ -375,6 +375,7 @@ export default function FormBuilder({
       ) : null}
       <LeavePageGuard
         hasUnsavedChanges={!hasSameAnswers(formData, savedFormData)}
+        isSaving={isSaving}
       />
     </form>
   );

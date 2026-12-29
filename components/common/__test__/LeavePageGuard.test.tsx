@@ -2,9 +2,9 @@ import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { LeavePageGuard } from "../LeavePageGuard";
 
-const guard = (hasUnsavedChanges: boolean) => (
+const guard = (hasUnsavedChanges: boolean, isSaving = false) => (
   <MemoryRouter>
-    <LeavePageGuard hasUnsavedChanges={hasUnsavedChanges} />
+    <LeavePageGuard hasUnsavedChanges={hasUnsavedChanges} isSaving={isSaving} />
   </MemoryRouter>
 );
 
@@ -22,6 +22,11 @@ describe("LeavePageGuard", () => {
 
   it("asks the browser to warn before the page unloads while there are unsaved changes", () => {
     render(guard(true));
+    expect(isUnloadCancelled()).toBe(true);
+  });
+
+  it("asks the browser to warn before the page unloads during a save", () => {
+    render(guard(false, true));
     expect(isUnloadCancelled()).toBe(true);
   });
 

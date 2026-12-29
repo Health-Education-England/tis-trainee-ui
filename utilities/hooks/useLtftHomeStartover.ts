@@ -5,7 +5,7 @@ import {
   fetchLtftSummaryList,
   updatedLtftFormsRefreshNeeded
 } from "../../redux/slices/ltftSummaryListSlice";
-import { resetFormAfterSaves } from "../FormBuilderUtilities";
+import { resetForm } from "../FormBuilderUtilities";
 
 export const useLtftHomeStartover = () => {
   const dispatch = useAppDispatch();
@@ -16,9 +16,9 @@ export const useLtftHomeStartover = () => {
 
   useEffect(() => {
     if (isLtftPilot) {
-      void dispatch(fetchLtftSummaryList());
+      dispatch(fetchLtftSummaryList());
       updatedLtftFormsRefreshNeeded(false);
-      return resetFormAfterSaves("ltft");
+      resetForm("ltft");
     }
   }, [dispatch, isLtftPilot, needLtftFormsRefresh]);
 };

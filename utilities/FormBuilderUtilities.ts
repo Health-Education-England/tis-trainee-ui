@@ -10,7 +10,6 @@ import {
   updatedFormALifecycleState
 } from "../redux/slices/formASlice";
 import store from "../redux/store/store";
-import { queueSave, waitForSaves } from "./SliceUtilities";
 import type {
   Form,
   FormData,
@@ -82,16 +81,6 @@ export function resetForm(formName: string) {
   } else if (formName === "ltft") {
     store.dispatch(resetToInitLtft());
   }
-}
-
-export function resetFormAfterSaves(formName: FormName) {
-  let isCancelled = false;
-  void waitForSaves().then(() => {
-    if (!isCancelled) resetForm(formName);
-  });
-  return () => {
-    isCancelled = true;
-  };
 }
 
 export function prepLtftFormData(formData: LtftObjNew) {
@@ -446,11 +435,7 @@ const getSaveStatus = (formName: string) => {
 
 export type FormDataType = FormRPartA | FormRPartB | LtftObjNew;
 
-export function saveDraftForm(...args: Parameters<typeof sendDraftForm>) {
-  return queueSave(() => sendDraftForm(...args));
-}
-
-async function sendDraftForm(
+export async function saveDraftForm(
   jsonForm: Form,
   formData: FormDataType,
   isQuiet: boolean = false,
