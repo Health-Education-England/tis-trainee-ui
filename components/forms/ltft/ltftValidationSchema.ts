@@ -3,9 +3,11 @@ import dayjs from "dayjs";
 import { StringValidationSchema } from "../StringValidationSchema";
 import { CHECK_PHONE_REGEX } from "../../../utilities/Constants";
 import store from "../../../redux/store/store";
-import { isPastIt } from "../../../utilities/DateUtilities";
+import {
+  isDateWithin16WeeksOfFirstDate,
+  isPastIt
+} from "../../../utilities/DateUtilities";
 import { findLinkedProgramme } from "../../../utilities/ProfileUtilities";
-import { isDateWithin16WeeksOfFirstDate } from "../../form-runner/FormRunnerUtilities";
 
 export const LtftVisaError =
   "Please select Yes or No for Skilled Worker visa status";

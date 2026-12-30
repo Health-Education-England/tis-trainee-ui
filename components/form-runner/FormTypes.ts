@@ -10,7 +10,7 @@ export type FieldType =
   | "dto"
   | "info";
 
-export type VisibilityMatcherName = "valueInList" | "lessThan16WeeksTest";
+export type VisibilityMatcherName = "valueInList";
 
 export type VisibilityCondition = {
   field: string;
@@ -74,7 +74,6 @@ export type Form = {
 export type MatcherName =
   | "prevDateTest"
   | "postcodeTest"
-  | "ltft16WeeksTest"
   | "ltftStandardWteTest";
 
 export type Warning = {

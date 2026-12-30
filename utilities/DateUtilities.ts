@@ -216,6 +216,15 @@ export function isPastIt(date: DateType): boolean {
   return day(date).format("YYYY-MM-DD") < today;
 }
 
+export function isDateWithin16WeeksOfFirstDate(
+  dateVal: Date | string,
+  firstDate: Date | string = new Date()
+): boolean {
+  const subDate = day(firstDate).startOf("day");
+  const inputDate = day(dateVal).startOf("day");
+  return inputDate.isBefore(subDate.add(16, "week"));
+}
+
 export function isCurrentDateBoxed(dateBoxed: ProfilePanelDefaults): boolean {
   const { startDate, endDate } = dateBoxed;
   return (

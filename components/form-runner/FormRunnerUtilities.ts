@@ -10,15 +10,6 @@ import type {
   Warning
 } from "./FormTypes";
 
-export function isDateWithin16WeeksOfFirstDate(
-  dateVal: Date | string,
-  firstDate: Date | string = new Date()
-): boolean {
-  const subDate = dayjs(firstDate).startOf("day");
-  const inputDate = dayjs(dateVal).startOf("day");
-  return inputDate.isBefore(subDate.add(16, "week"));
-}
-
 export function getFieldWarningMsgs(
   inputValue: string | number,
   warnings: Warning[],
@@ -32,8 +23,7 @@ export function getFieldWarningMsgs(
       return dayjs(val).isBefore(testDate);
     },
     postcodeTest: (val: string) =>
-      !/^[A-Z]{1,2}\d{1,2}[A-Z]?\s?\d[A-Z]{2}$/i.test(val),
-    ltft16WeeksTest: (val: string) => isDateWithin16WeeksOfFirstDate(val)
+      !/^[A-Z]{1,2}\d{1,2}[A-Z]?\s?\d[A-Z]{2}$/i.test(val)
   };
 
   const numberTypeChecks: Partial<
@@ -212,9 +202,7 @@ const visibilityMatchers: Record<VisibilityMatcherName, VisibilityMatcher> = {
       return fieldValue.some(v => cond.values!.includes(v));
     }
     return cond.values.includes(fieldValue);
-  },
-  lessThan16WeeksTest: fieldValue =>
-    !!fieldValue && isDateWithin16WeeksOfFirstDate(fieldValue as string)
+  }
 };
 
 export function showFormField(field: Field, formData: FormData) {
