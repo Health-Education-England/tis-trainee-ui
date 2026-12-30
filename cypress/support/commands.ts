@@ -747,7 +747,9 @@ Cypress.Commands.add("checkAndFillSection7", () => {
   cy.get("#previousDeclarationSummary-error").should("exist");
   cy.get('[data-cy="previousDeclarationSummary-text-area-input"]')
     .should("be.visible")
-    .type("prev unresolved dec summary ");
+    .type("prev unresolved dec summary ")
+    .blur()
+    .should("have.value", "prev unresolved dec summary");
 });
 
 // ### SECTION 8: CHECK AND FILL
