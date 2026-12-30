@@ -1,8 +1,7 @@
 import { Field, Form, FormData, FormErrorsType } from "./FormTypes";
 import { Card, SummaryList } from "nhsuk-react-components";
 import { formatFieldName, showFormField } from "./FormRunnerUtilities";
-import { DateUtilities } from "../../utilities/DateUtilities";
-import { strDateRegex } from "../../utilities/Constants";
+import { DateUtilities, strDateRegex } from "../../utilities/DateUtilities";
 
 export type ChangeLinkProps = {
   fieldName: string;

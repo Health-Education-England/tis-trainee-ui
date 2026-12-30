@@ -18,6 +18,7 @@ export const dateMoreThanYearAgo = day()
   .subtract(1, "year")
   .subtract(1, "day")
   .toDate();
+export const strDateRegex = /^\d{4}-\d{2}-\d{2}$/;
 export type DateType = Date | string | null | undefined;
 export type DateUnitType =
   | "millisecond"
