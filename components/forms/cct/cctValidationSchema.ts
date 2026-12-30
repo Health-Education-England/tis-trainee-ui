@@ -1,10 +1,10 @@
 import * as yup from "yup";
 import day from "dayjs";
-import { Field, FormData } from "../form-builder/FormBuilder";
+import { Field, FormData } from "../../form-runner/FormBuilder";
 import {
   createErrorObject,
   showFormField
-} from "../form-builder/FormRunnerUtilities";
+} from "../../form-runner/FormRunnerUtilities";
 import {
   CctChangeDto,
   CctProgrammeDetails,

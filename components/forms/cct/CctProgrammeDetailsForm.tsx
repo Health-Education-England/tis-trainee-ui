@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Button } from "nhsuk-react-components";
-import { FormData, FormErrors } from "../form-builder/FormBuilder";
-import { FormProvider, useFormContext } from "../form-builder/FormContext";
+import { FormData, FormErrors } from "../../form-runner/FormBuilder";
+import { FormProvider, useFormContext } from "../../form-runner/FormContext";
 import { CctSpecialty } from "../../../models/CctTypes";
 import {
   findCctSpecialty,

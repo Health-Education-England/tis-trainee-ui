@@ -14,8 +14,8 @@ import type {
   Form,
   FormData,
   FormName
-} from "../components/forms/form-builder/FormBuilder";
-import { showFormField } from "../components/forms/form-builder/FormRunnerUtilities";
+} from "../components/form-runner/FormBuilder";
+import { showFormField } from "../components/form-runner/FormRunnerUtilities";
 import {
   saveFormB,
   updateFormB,

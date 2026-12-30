@@ -18,12 +18,12 @@ jest.mock("../useSelectFormData", () => ({
 
 // Explicit mocks for part-b JSONs to ensure predictable structure
 jest.mock(
-  "../../../components/forms/form-builder/form-r/part-b/formB.json",
+  "../../../components/forms/form-r/part-b/formB.json",
   () => ({ name: "formB", pages: [{ pageName: "Personal Details" }] }),
   { virtual: true }
 );
 jest.mock(
-  "../../../components/forms/form-builder/form-r/part-b-ph/formB.json",
+  "../../../components/forms/form-r/part-b-ph/formB.json",
   () => ({ name: "formB-ph", pages: [{ pageName: "Personal Details" }] }),
   { virtual: true }
 );
@@ -68,12 +68,12 @@ describe("useFormRViewConfig", () => {
     });
 
     const { result } = renderHook(() => useFormRViewConfig("A"));
-    const expectedFormJson = require("../../../components/forms/form-builder/form-r/part-a/formA.json");
+    const expectedFormJson = require("../../../components/forms/form-r/part-a/formA.json");
     expect(JSON.parse(JSON.stringify(result.current.formJson))).toEqual(
       JSON.parse(JSON.stringify(expectedFormJson))
     );
     expect(result.current.validationSchemaForView.describe()).toEqual(
-      require("../../../components/forms/form-builder/form-r/part-a/formAValidationSchema").formAValidationSchema.describe()
+      require("../../../components/forms/form-r/part-a/formAValidationSchema").formAValidationSchema.describe()
     );
   });
 
@@ -96,12 +96,12 @@ describe("useFormRViewConfig", () => {
     });
 
     const { result } = renderHook(() => useFormRViewConfig("A"));
-    const expectedFormJsonPH = require("../../../components/forms/form-builder/form-r/part-a-ph/formA.json");
+    const expectedFormJsonPH = require("../../../components/forms/form-r/part-a-ph/formA.json");
     expect(JSON.parse(JSON.stringify(result.current.formJson))).toEqual(
       JSON.parse(JSON.stringify(expectedFormJsonPH))
     );
     expect(result.current.validationSchemaForView.describe()).toEqual(
-      require("../../../components/forms/form-builder/form-r/part-a-ph/formAValidationSchema").formAValidationSchema.describe()
+      require("../../../components/forms/form-r/part-a-ph/formAValidationSchema").formAValidationSchema.describe()
     );
   });
 
@@ -126,12 +126,12 @@ describe("useFormRViewConfig", () => {
     });
 
     const { result } = renderHook(() => useFormRViewConfig("B"));
-    const expectedFormJson = require("../../../components/forms/form-builder/form-r/part-b/formB.json");
+    const expectedFormJson = require("../../../components/forms/form-r/part-b/formB.json");
     expect(JSON.parse(JSON.stringify(result.current.formJson))).toEqual(
       JSON.parse(JSON.stringify(expectedFormJson))
     );
     expect(result.current.validationSchemaForView.describe()).toEqual(
-      require("../../../components/forms/form-builder/form-r/part-b/formBValidationSchema")
+      require("../../../components/forms/form-r/part-b/formBValidationSchema")
         .getFormBValidationSchema(false)
         .describe()
     );
@@ -157,12 +157,12 @@ describe("useFormRViewConfig", () => {
     });
 
     const { result } = renderHook(() => useFormRViewConfig("B"));
-    const expectedFormJsonPH = require("../../../components/forms/form-builder/form-r/part-b-ph/formB.json");
+    const expectedFormJsonPH = require("../../../components/forms/form-r/part-b-ph/formB.json");
     expect(JSON.parse(JSON.stringify(result.current.formJson))).toEqual(
       JSON.parse(JSON.stringify(expectedFormJsonPH))
     );
     expect(result.current.validationSchemaForView.describe()).toEqual(
-      require("../../../components/forms/form-builder/form-r/part-b-ph/formBValidationSchema")
+      require("../../../components/forms/form-r/part-b-ph/formBValidationSchema")
         .getFormBValidationSchema(false)
         .describe()
     );

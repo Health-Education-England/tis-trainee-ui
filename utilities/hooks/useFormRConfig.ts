@@ -1,20 +1,17 @@
-import {
-  Form,
-  FormName
-} from "../../components/forms/form-builder/FormBuilder";
+import { Form, FormName } from "../../components/form-runner/FormBuilder";
 import { FormRPartA } from "../../models/FormRPartA";
 import { FormRPartB } from "../../models/FormRPartB";
 import { useAppSelector } from "../../redux/hooks/hooks";
 import { selectAllReference } from "../../redux/slices/referenceSlice";
 import { useSelectFormData } from "./useSelectFormData";
-import formAJson from "../../components/forms/form-builder/form-r/part-a/formA.json";
-import { formAValidationSchema } from "../../components/forms/form-builder/form-r/part-a/formAValidationSchema";
-import formBJson from "../../components/forms/form-builder/form-r/part-b/formB.json";
-import { getFormBValidationSchema } from "../../components/forms/form-builder/form-r/part-b/formBValidationSchema";
-import formAJsonPH from "../../components/forms/form-builder/form-r/part-a-ph/formA.json";
-import { formAValidationSchema as formAValidationSchemaPH } from "../../components/forms/form-builder/form-r/part-a-ph/formAValidationSchema";
-import formBJsonPH from "../../components/forms/form-builder/form-r/part-b-ph/formB.json";
-import { getFormBValidationSchema as getFormBValidationSchemaPH } from "../../components/forms/form-builder/form-r/part-b-ph/formBValidationSchema";
+import formAJson from "../../components/forms/form-r/part-a/formA.json";
+import { formAValidationSchema } from "../../components/forms/form-r/part-a/formAValidationSchema";
+import formBJson from "../../components/forms/form-r/part-b/formB.json";
+import { getFormBValidationSchema } from "../../components/forms/form-r/part-b/formBValidationSchema";
+import formAJsonPH from "../../components/forms/form-r/part-a-ph/formA.json";
+import { formAValidationSchema as formAValidationSchemaPH } from "../../components/forms/form-r/part-a-ph/formAValidationSchema";
+import formBJsonPH from "../../components/forms/form-r/part-b-ph/formB.json";
+import { getFormBValidationSchema as getFormBValidationSchemaPH } from "../../components/forms/form-r/part-b-ph/formBValidationSchema";
 import { transformReferenceData } from "../FormBuilderUtilities";
 import { DesignatedBodyKeyValue } from "../../models/DesignatedBodyKeyValue";
 import {

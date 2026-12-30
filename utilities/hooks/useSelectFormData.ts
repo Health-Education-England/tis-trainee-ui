@@ -1,4 +1,4 @@
-import { FormName } from "../../components/forms/form-builder/FormBuilder";
+import { FormName } from "../../components/form-runner/FormBuilder";
 import { useAppSelector } from "../../redux/hooks/hooks";
 import { RootState } from "../../redux/store/store";
 

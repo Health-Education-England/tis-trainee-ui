@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import day from "dayjs";
 import { Button, Card, ErrorSummary, Table, Tag } from "nhsuk-react-components";
-import { FormData } from "../form-builder/FormBuilder";
+import { FormData } from "../../form-runner/FormBuilder";
 import {
   CctCalculatedChange,
   CctChange,

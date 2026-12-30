@@ -1,7 +1,7 @@
-import { Field } from "../form-builder/FormBuilder";
-import { FormFieldBuilder } from "../form-builder/FormFieldBuilder";
-import { useFormContext } from "../form-builder/FormContext";
-import { showFormField } from "../form-builder/FormRunnerUtilities";
+import { Field } from "../../form-runner/FormBuilder";
+import { FormFieldBuilder } from "../../form-runner/FormFieldBuilder";
+import { useFormContext } from "../../form-runner/FormContext";
+import { showFormField } from "../../form-runner/FormRunnerUtilities";
 
 type CctFieldsProps = {
   fields: Field[];
@@ -10,7 +10,7 @@ type CctFieldsProps = {
   disabled?: boolean;
 };
 
-// Note: must be rendered inside a FormProvider - the form-builder field components all read it for their change handlers.
+// Note: must be rendered inside a FormProvider - the form-runner field components all read it for their change handlers.
 export function CctFields({
   fields,
   options,

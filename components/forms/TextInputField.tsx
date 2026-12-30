@@ -5,7 +5,7 @@ import InputFooterLabel from "./InputFooterLabel";
 import {
   handleKeyDown,
   handleNumberInput
-} from "./form-builder/FormRunnerUtilities";
+} from "../form-runner/FormRunnerUtilities";
 interface Props {
   name: string;
   label: string;

@@ -1,6 +1,6 @@
 import { Checkboxes } from "nhsuk-react-components";
 import { useEffect, useMemo, useState } from "react";
-import { FormDeclaration } from "./form-builder/FormBuilder";
+import { FormDeclaration } from "../form-runner/FormBuilder";
 
 type DeclarationsProps = {
   setCanSubmit: (canSubmit: boolean) => void;

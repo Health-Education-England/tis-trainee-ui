@@ -18,10 +18,10 @@ const CojView = lazyWithReload(
   () => import("../forms/conditionOfJoining/CojView")
 );
 const FormRPartA = lazyWithReload(
-  () => import("../forms/form-builder/form-r/part-a/FormRPartA")
+  () => import("../forms/form-r/part-a/FormRPartA")
 );
 const FormRPartB = lazyWithReload(
-  () => import("../forms/form-builder/form-r/part-b/FormRPartB")
+  () => import("../forms/form-r/part-b/FormRPartB")
 );
 const Ltft = lazyWithReload(() =>
   import("../forms/ltft/Ltft").then(m => ({ default: m.Ltft }))

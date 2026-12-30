@@ -20,14 +20,11 @@ import {
   setFormRDataForSubmit,
   transformReferenceData
 } from "../FormBuilderUtilities";
-import formAJson from "../../components/forms/form-builder/form-r/part-a/formA.json";
-import formBJson from "../../components/forms/form-builder/form-r/part-b/formB.json";
+import formAJson from "../../components/forms/form-r/part-a/formA.json";
+import formBJson from "../../components/forms/form-r/part-b/formB.json";
 import { formANew } from "../../mock-data/draft-formr-parta";
 import { draftFormRPartB } from "../../mock-data/draft-formr-partb";
-import {
-  Form,
-  FormName
-} from "../../components/forms/form-builder/FormBuilder";
+import { Form, FormName } from "../../components/form-runner/FormBuilder";
 import { FormRPartA } from "../../models/FormRPartA";
 import { FormRPartB } from "../../models/FormRPartB";
 import history from "../../components/navigation/history";

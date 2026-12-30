@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Button } from "nhsuk-react-components";
-import { FormData, FormErrors } from "../form-builder/FormBuilder";
-import { FormProvider, useFormContext } from "../form-builder/FormContext";
+import { FormData, FormErrors } from "../../form-runner/FormBuilder";
+import { FormProvider, useFormContext } from "../../form-runner/FormContext";
 import { CctFields } from "./CctFields";
 import { cctChangeFields, cctFieldOptions } from "./cctFormFields";
 import {

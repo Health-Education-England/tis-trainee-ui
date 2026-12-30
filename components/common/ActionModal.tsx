@@ -8,7 +8,7 @@ import {
   WarningCallout
 } from "nhsuk-react-components";
 import { ACTION_REASONS } from "../../utilities/Constants";
-import { handleKeyDown } from "../forms/form-builder/FormRunnerUtilities";
+import { handleKeyDown } from "../form-runner/FormRunnerUtilities";
 
 export type ActionType = "Save" | "Submit" | "Unsubmit" | "Withdraw" | "Delete";
 

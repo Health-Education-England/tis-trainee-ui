@@ -3,11 +3,11 @@ import {
   Form,
   FormData,
   FormErrorsType
-} from "../../components/forms/form-builder/FormBuilder";
+} from "../../components/form-runner/FormBuilder";
 import {
   createErrorObject,
   validateFields
-} from "../../components/forms/form-builder/FormRunnerUtilities";
+} from "../../components/form-runner/FormRunnerUtilities";
 
 type FormReviewErrorsOptions = {
   formJson: Form;

@@ -1,6 +1,6 @@
 import React from "react";
 import { Button } from "nhsuk-react-components";
-import { FormName } from "./form-builder/FormBuilder";
+import { FormName } from "../form-runner/FormBuilder";
 
 type SaveAndExitButtonProps = {
   onClick: (e: { preventDefault: () => void }) => void;

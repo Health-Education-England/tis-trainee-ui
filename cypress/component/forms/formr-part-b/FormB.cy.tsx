@@ -6,7 +6,7 @@ import { stubFormSaves } from "../../../support/stubFormSaves";
 import { MemoryRouter, Route } from "react-router-dom";
 import { Provider } from "react-redux";
 import store from "../../../../redux/store/store";
-import { FormRForm } from "../../../../components/forms/form-builder/form-r/FormRForm";
+import { FormRForm } from "../../../../components/forms/form-r/FormRForm";
 import {
   mockPersonalDetails,
   mockProgrammesForLinkerTest

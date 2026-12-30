@@ -10,9 +10,9 @@ import {
   Form as FormType,
   FormErrors,
   FormName
-} from "../form-builder/FormBuilder";
+} from "../../form-runner/FormBuilder";
 import ltftJson from "./ltft.json";
-import FormViewBuilder from "../form-builder/FormViewBuilder";
+import FormReview from "../../form-runner/FormReview";
 import { useState } from "react";
 import {
   Button,
@@ -26,7 +26,7 @@ import {
 import Declarations from "../Declarations";
 import { StartOverButton } from "../StartOverButton";
 import { saveDraftForm } from "../../../utilities/FormBuilderUtilities";
-import { computedValueGenerators } from "../form-builder/FormRunnerUtilities";
+import { computedValueGenerators } from "../../form-runner/FormRunnerUtilities";
 import { useFormReviewErrors } from "../../../utilities/hooks/useFormReviewErrors";
 import { useSubmitting } from "../../../utilities/hooks/useSubmitting";
 import TextInputField from "../TextInputField";
@@ -150,7 +150,7 @@ export const LtftFormView = () => {
         Review & submit your LTFT training application
       </h2>
       {hasErrors && <FormErrors formErrors={errors} />}
-      <FormViewBuilder
+      <FormReview
         jsonForm={formJson}
         formData={formData}
         canEdit={canEditStatus}
