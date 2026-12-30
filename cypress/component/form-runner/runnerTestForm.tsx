@@ -12,7 +12,7 @@ import { Form, FormData } from "../../../components/form-runner/FormTypes";
 import { stubFormSaves } from "../../support/stubFormSaves";
 import { resetToInitFormA } from "../../../redux/slices/formASlice";
 
-// Note: the runner still keys saving and navigation on the form name, so the test form uses "formA" for now until follow-up work looking at the FormName union.
+// Note: the runner doesn't use the form name, but the useDraftForm tests save this one as Form A.
 export const runnerTestForm: Form = {
   name: "formA",
   declarations: [],

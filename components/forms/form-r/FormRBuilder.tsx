@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
-import FormBuilder from "../../form-runner/FormBuilder";
+import { FormRunner } from "../../form-runner/FormRunner";
 import { useFormContext } from "../../form-runner/FormContext";
+import { Form } from "../../form-runner/FormTypes";
 import { useAppSelector } from "../../../redux/hooks/hooks";
 import { selectTraineeProfile } from "../../../redux/slices/traineeProfileSlice";
 import {
@@ -8,6 +9,7 @@ import {
   hasStaleLinkage,
   resolveLinkedProgrammeFields
 } from "../../../utilities/FormRUtilities";
+import { useDraftForm } from "../../../utilities/hooks/useDraftForm";
 import { useLinkageOptions } from "../../../utilities/hooks/useLinkageOptions";
 import { InsetText, WarningCallout } from "nhsuk-react-components";
 import {
@@ -32,7 +34,8 @@ export function FormRBuilder({
   validationSchema,
   prefillResult
 }: Readonly<FormRBuilderProps>) {
-  const { formData, setFormData } = useFormContext();
+  const { formData, setFormData, jsonForm } = useFormContext();
+  const draft = useDraftForm(jsonForm as Form, formData);
   const programmesArr =
     useAppSelector(selectTraineeProfile).programmeMemberships;
 
@@ -97,7 +100,8 @@ export function FormRBuilder({
   );
 
   return (
-    <FormBuilder
+    <FormRunner
+      {...draft}
       options={{ ...options, arcpOptions, linkedProgrammeOptions }}
       validationSchema={validationSchema}
       pageNotices={{ [PROG_LINK_PAGE_NAME]: linkageNotice }}

@@ -58,7 +58,7 @@ export function mapItemToNewFormat(item: KeyValue): {
 // ----------------------------------------------------------
 // Note - Lots of these functions below repeat the same logic for formA and formB - look to combine the form slices into one slice?
 
-// This is used in FormBuilder to set the initial page value (needed because when reviewing/editing mutli-page form needs to take user to the correct page)
+// This is used in useDraftForm to set the initial page value (needed because when reviewing/editing mutli-page form needs to take user to the correct page)
 export function getEditPageNumber(formName: string) {
   if (formName === "formA") {
     return store.getState().formA.editPageNumber;

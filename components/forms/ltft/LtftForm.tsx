@@ -1,5 +1,10 @@
 import { Redirect } from "react-router-dom";
 import { LtftObjNew } from "../../../models/LtftTypes";
+import {
+  LTFT_PROGRAMME_PAGE_NAME,
+  LTFT_START_DATE_PAGE_NAME
+} from "../../../utilities/Constants";
+import { useDraftForm } from "../../../utilities/hooks/useDraftForm";
 import { useFormLoad } from "../../../utilities/hooks/useFormLoad";
 import { useSelectFormData } from "../../../utilities/hooks/useSelectFormData";
 import { isLtftEditable } from "../../../utilities/ltftUtilities";
@@ -7,8 +12,10 @@ import ErrorPage from "../../common/ErrorPage";
 import Loading from "../../common/Loading";
 import { Form, FormName } from "../../form-runner/FormTypes";
 import { FormProvider } from "../../form-runner/FormContext";
+import { FormRunner } from "../../form-runner/FormRunner";
 import ltftJson from "./ltft.json";
-import { LtftFormBuilder } from "./LtftFormBuilder";
+import { LtftKeptStartDateNotice } from "./LtftKeptStartDateNotice";
+import { LtftRotationWindowNotice } from "./LtftRotationWindowNotice";
 import { ltftValidationSchema } from "./ltftValidationSchema";
 
 type LtftFormProps = {
@@ -19,6 +26,7 @@ export function LtftForm({ pmOptions }: Readonly<LtftFormProps>) {
   const formData = useSelectFormData(ltftJson.name as FormName) as LtftObjNew;
   const loadStatus = useFormLoad("ltft", "create");
   const formJson = ltftJson as Form;
+  const draft = useDraftForm(formJson, formData);
   const initialPageFields = formJson.pages[0].sections.flatMap(
     section => section.fields
   );
@@ -83,9 +91,14 @@ export function LtftForm({ pmOptions }: Readonly<LtftFormProps>) {
         initialPageFields={initialPageFields}
         jsonForm={ltftJson as Form}
       >
-        <LtftFormBuilder
+        <FormRunner
+          {...draft}
           options={{ yesNo, ltftReasons, ltftRoles, pmOptions }}
           validationSchema={ltftValidationSchema}
+          pageNotices={{
+            [LTFT_PROGRAMME_PAGE_NAME]: <LtftRotationWindowNotice />,
+            [LTFT_START_DATE_PAGE_NAME]: <LtftKeptStartDateNotice />
+          }}
         />
       </FormProvider>
     </div>

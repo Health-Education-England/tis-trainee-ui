@@ -1,16 +1,23 @@
 import { ActionLink, WarningCallout } from "nhsuk-react-components";
+import { useFormContext } from "../../form-runner/FormContext";
+import { useAppSelector } from "../../../redux/hooks/hooks";
+import { selectPmsNotPast } from "../../../redux/slices/traineeProfileSlice";
+import { findLtftRotationWindowUrl } from "../../../utilities/ltftUtilities";
 import {
   ltftRotationWindowLinkText,
   ltftRotationWindowNoticeText
 } from "../../../utilities/Constants";
 
-type LtftRotationWindowNoticeProps = {
-  rotationWindowUrl: string;
-};
+export function LtftRotationWindowNotice() {
+  const { formData } = useFormContext();
+  const pmsNotPast = useAppSelector(selectPmsNotPast);
+  const rotationWindowUrl = findLtftRotationWindowUrl(
+    formData.pmId,
+    pmsNotPast
+  );
 
-export function LtftRotationWindowNotice({
-  rotationWindowUrl
-}: Readonly<LtftRotationWindowNoticeProps>) {
+  if (!rotationWindowUrl) return null;
+
   return (
     <WarningCallout data-cy="rotationWindowWarning">
       <WarningCallout.Heading

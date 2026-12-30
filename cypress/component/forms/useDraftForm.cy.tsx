@@ -1,4 +1,7 @@
-import FormBuilder from "../../../components/form-runner/FormBuilder";
+import { useFormContext } from "../../../components/form-runner/FormContext";
+import { FormRunner } from "../../../components/form-runner/FormRunner";
+import { FormData } from "../../../components/form-runner/FormTypes";
+import { useDraftForm } from "../../../utilities/hooks/useDraftForm";
 import store from "../../../redux/store/store";
 import { FormsService } from "../../../services/FormsService";
 import history from "../../../components/navigation/history";
@@ -7,146 +10,50 @@ import {
   updatedNewFormId
 } from "../../../redux/slices/formASlice";
 import { LifeCycleState } from "../../../models/LifeCycleState";
-import { FormData } from "../../../components/form-runner/FormTypes";
 import {
-  FormDataProbe,
   mountInRunner,
   resetRunnerTestState,
+  runnerTestForm,
   runnerTestOptions,
   runnerTestSchema,
   validRunnerData
-} from "./runnerTestForm";
+} from "../form-runner/runnerTestForm";
 
-const mountBuilder = (initialData: FormData, pageIndex = 0) =>
-  mountInRunner(
-    <>
-      <FormDataProbe
-        names={["likesTea", "teaType", "hasPet", "petName", "fullName"]}
-      />
-      <FormBuilder
-        options={runnerTestOptions}
-        validationSchema={runnerTestSchema}
-        pageNotices={{
-          "Your details": <p data-cy="detailsNotice">A page notice</p>
-        }}
-      />
-    </>,
-    initialData,
-    pageIndex
+function TestDraftForm() {
+  const { formData } = useFormContext();
+  const draft = useDraftForm(runnerTestForm, formData);
+  return (
+    <FormRunner
+      {...draft}
+      options={runnerTestOptions}
+      validationSchema={runnerTestSchema}
+      pageNotices={{
+        "Your details": <p data-cy="detailsNotice">A page notice</p>
+      }}
+    />
   );
+}
+
+const mountForm = (initialData: FormData, pageIndex = 0) =>
+  mountInRunner(<TestDraftForm />, initialData, pageIndex);
 
 const header = "[data-cy=progress-header] h3";
 const errorSummary = "[data-cy=errorSummary]";
 
-describe("FormBuilder - page layout", () => {
+describe("useDraftForm - moving between pages", () => {
   beforeEach(resetRunnerTestState);
-
-  it("should show the first page with only the visible fields", () => {
-    mountBuilder({ address: {} });
-
-    cy.get(header).should("have.text", "Part 1 of 2 - Your details");
-    cy.get(".nhsuk-card__heading").should("contain.text", "About you");
-    cy.get("[data-cy=detailsNotice]").should("exist");
-    cy.get("[data-cy=fullName-input]").should("exist");
-    cy.get("[data-cy=startDate-input]").should("exist");
-    cy.get("[data-cy=notes-text-area-input]").should("exist");
-    cy.get("[data-cy=helpNote-info]").should("contain.text", "Some help text");
-    cy.get("[data-cy=teaType]").should("not.exist");
-    cy.get("[data-cy=petName-input]").should("not.exist");
-    cy.get("[data-cy=reference-input]").should("not.exist");
-    cy.get("[data-cy=navPrevious]").should("not.exist");
-    cy.get("[data-cy=navNext]").should("have.text", "Save and continue");
-  });
-
-  it("should show a read-only field once it has a value", () => {
-    mountBuilder({ address: {}, reference: "REF-1" });
-
-    cy.get("[data-cy=reference-input]")
-      .should("have.value", "REF-1")
-      .and("have.attr", "readonly");
-  });
 
   it("should open on the page held in the store's edit page number", () => {
     store.dispatch(updatedEditPageNumber(1));
-    mountBuilder(validRunnerData, 1);
+    mountForm(validRunnerData, 1);
 
     cy.get(header).should("have.text", "Part 2 of 2 - Your history");
     cy.get("[data-cy=detailsNotice]").should("not.exist");
     cy.get("[data-cy=navNext]").should("have.text", "Save and continue");
   });
-});
-
-describe("FormBuilder - conditional fields", () => {
-  beforeEach(resetRunnerTestState);
-
-  it("should show a visibleIf field only while its condition holds, and clear it when hidden", () => {
-    mountBuilder({ address: {} });
-
-    cy.get('[data-cy="likesTea-Yes-input"]').click();
-    cy.get("[data-cy=probe-likesTea]").should("have.text", "true");
-    cy.clickSelect('[data-cy="teaType"]');
-    cy.get("[data-cy=probe-teaType]").should("have.text", '"green"');
-
-    cy.get('[data-cy="likesTea-No-input"]').click();
-    cy.get("[data-cy=probe-likesTea]").should("have.text", "false");
-    cy.get("[data-cy=teaType]").should("not.exist");
-    cy.get("[data-cy=probe-teaType]").should("have.text", "null");
-  });
-
-  it("should render a checkbox's conditional field once, inside the checkbox", () => {
-    mountBuilder({ address: {} });
-
-    cy.get("[data-cy=petName-input]").should("not.exist");
-    cy.get("[data-cy=hasPet-checkbox]").click();
-    cy.get("[data-cy=petName-input]").should("have.length", 1);
-    cy.get(".nhsuk-checkboxes__conditional [data-cy=petName-input]").type(
-      "Rex"
-    );
-    cy.get("[data-cy=probe-petName]").should("have.text", '"Rex"');
-
-    cy.get("[data-cy=hasPet-checkbox]").click();
-    cy.get("[data-cy=petName-input]").should("not.exist");
-    cy.get("[data-cy=probe-petName]").should("have.text", "null");
-  });
-});
-
-describe("FormBuilder - validation and page navigation", () => {
-  beforeEach(resetRunnerTestState);
-
-  it("should stay on the page and list the errors when Save and continue finds a problem", () => {
-    mountBuilder({ address: {} });
-
-    cy.get("[data-cy=navNext]").click();
-    cy.get(header).should("contain.text", "Part 1 of 2");
-    cy.get(errorSummary).should("contain.text", "There is a problem");
-    cy.get('[data-cy="error-txt-Full name is required"]').should("exist");
-    cy.get("#fullName-error").should("contain.text", "Full name is required");
-  });
-
-  it("should clear an error as soon as the field is fixed", () => {
-    mountBuilder({ address: {} });
-
-    cy.get("[data-cy=navNext]").click();
-    cy.get(errorSummary).should("exist");
-    cy.get("[data-cy=fullName-input]").type("Ann");
-    cy.get(errorSummary).should("not.exist");
-    cy.get("#fullName-error").should("not.exist");
-  });
-
-  it("should validate a visibleIf field only while it is shown", () => {
-    mountBuilder(validRunnerData);
-
-    cy.get('[data-cy="likesTea-Yes-input"]').click();
-    cy.get('[data-cy="error-txt-Tea type is required"]').should("exist");
-
-    cy.get('[data-cy="likesTea-No-input"]').click();
-    cy.get(errorSummary).should("not.exist");
-    cy.get("[data-cy=navNext]").click();
-    cy.get(header).should("have.text", "Part 2 of 2 - Your history");
-  });
 
   it("should move between pages with Save and continue and Back, and Back clears the errors", () => {
-    mountBuilder({ ...validRunnerData, address: { street: "" } });
+    mountForm({ ...validRunnerData, address: { street: "" } });
 
     cy.get("[data-cy=navNext]").click();
     cy.get(header).should("have.text", "Part 2 of 2 - Your history");
@@ -160,34 +67,14 @@ describe("FormBuilder - validation and page navigation", () => {
     cy.get(header).should("have.text", "Part 1 of 2 - Your details");
     cy.get(errorSummary).should("not.exist");
   });
-
-  it("should list array item errors under a numbered heading", () => {
-    store.dispatch(updatedEditPageNumber(1));
-    mountBuilder(
-      {
-        ...validRunnerData,
-        previousRoles: [
-          { roleTitle: "Registrar", roleStart: "" },
-          { roleTitle: "", roleStart: "" }
-        ]
-      },
-      1
-    );
-
-    cy.get("[data-cy=navNext]").click();
-    cy.get(errorSummary).should("contain.text", "Previous Roles 2");
-    cy.get('[data-cy="error-txt-Role title is required"]')
-      .should("have.length", 1)
-      .and("have.attr", "href", "#previousRoles-1-roleTitle-error");
-  });
 });
 
-describe("FormBuilder - app seams (replaced by callbacks in 1.4-1.6)", () => {
+describe("useDraftForm - buttons", () => {
   beforeEach(resetRunnerTestState);
 
   it("should save the draft and go to the review page from the last page", () => {
     store.dispatch(updatedEditPageNumber(1));
-    mountBuilder(validRunnerData, 1);
+    mountForm(validRunnerData, 1);
 
     cy.get("[data-cy=navNext]").click();
     cy.get("@updateFormA").should("have.been.calledWithMatch", {
@@ -201,7 +88,7 @@ describe("FormBuilder - app seams (replaced by callbacks in 1.4-1.6)", () => {
 
   it("should not save or leave the last page when it has errors", () => {
     store.dispatch(updatedEditPageNumber(1));
-    mountBuilder({ ...validRunnerData, address: { street: "" } }, 1);
+    mountForm({ ...validRunnerData, address: { street: "" } }, 1);
 
     cy.get("[data-cy=navNext]").click();
     cy.get(errorSummary).should("exist");
@@ -210,23 +97,23 @@ describe("FormBuilder - app seams (replaced by callbacks in 1.4-1.6)", () => {
   });
 
   it("should hide Return to Review & submit on a draft", () => {
-    mountBuilder(validRunnerData);
+    mountForm(validRunnerData);
 
     cy.get("[data-cy=BtnShortcutToConfirm]").should("not.exist");
   });
 
   it("should offer Start over only once the store holds a draft id", () => {
-    mountBuilder(validRunnerData);
+    mountForm(validRunnerData);
     cy.get("[data-cy=startOverButton]").should("not.exist");
 
     cy.then(() => store.dispatch(updatedNewFormId("new-form-1")));
-    mountBuilder(validRunnerData);
+    mountForm(validRunnerData);
     cy.get("[data-cy=startOverButton]").should("exist");
   });
 
   it("should let an unsubmitted form return to Review & submit from any page", () => {
     store.dispatch(updatedNewFormId("new-form-1"));
-    mountBuilder({
+    mountForm({
       ...validRunnerData,
       lifecycleState: LifeCycleState.Unsubmitted,
       status: { current: { state: "UNSUBMITTED" } }
@@ -242,8 +129,22 @@ describe("FormBuilder - app seams (replaced by callbacks in 1.4-1.6)", () => {
       .should("eq", "/formr-a/test-form-1/view");
   });
 
+  it("should show the errors, and not save, when Return to Review & submit finds a problem", () => {
+    mountForm({
+      ...validRunnerData,
+      fullName: "",
+      lifecycleState: LifeCycleState.Unsubmitted
+    });
+
+    cy.get("[data-cy=BtnShortcutToConfirm]").click();
+    cy.get(errorSummary).should("contain.text", "Full name is required");
+    cy.get("[data-cy=BtnShortcutToConfirm]").should("not.be.disabled");
+    cy.get("@updateFormA").should("not.have.been.called");
+    cy.wrap(history).its("location.pathname").should("eq", "/");
+  });
+
   it("should save and go to the form's home page on Save & exit", () => {
-    mountBuilder(validRunnerData);
+    mountForm(validRunnerData);
 
     cy.get("[data-cy=BtnSaveExit-formA]").click();
     cy.get("@updateFormA").should("have.been.calledWithMatch", {
@@ -254,7 +155,7 @@ describe("FormBuilder - app seams (replaced by callbacks in 1.4-1.6)", () => {
   });
 });
 
-describe("FormBuilder - saving", () => {
+describe("useDraftForm - saving", () => {
   beforeEach(resetRunnerTestState);
 
   const saveError = "[data-cy=form-save-error]";
@@ -276,7 +177,7 @@ describe("FormBuilder - saving", () => {
     );
 
   it("should save the edited answers before moving to the next page", () => {
-    mountBuilder(validRunnerData);
+    mountForm(validRunnerData);
     cy.then(() => {
       const pending = holdSaves();
 
@@ -301,7 +202,7 @@ describe("FormBuilder - saving", () => {
   });
 
   it("should save once when Save and continue is clicked twice", () => {
-    mountBuilder(validRunnerData);
+    mountForm(validRunnerData);
 
     cy.get("[data-cy=navNext]").then($button => {
       $button[0].click();
@@ -312,7 +213,7 @@ describe("FormBuilder - saving", () => {
   });
 
   it("should not save an edit until a button is clicked", () => {
-    mountBuilder(validRunnerData);
+    mountForm(validRunnerData);
 
     cy.get("[data-cy=fullName-input]").type("!");
     cy.wait(2500);
@@ -320,7 +221,7 @@ describe("FormBuilder - saving", () => {
   });
 
   it("should stay on the page with the answers and an error when a save fails, then recover", () => {
-    mountBuilder(validRunnerData);
+    mountForm(validRunnerData);
     cy.then(failSaves);
 
     cy.get("[data-cy=fullName-input]").type("!");
@@ -340,7 +241,7 @@ describe("FormBuilder - saving", () => {
   });
 
   it("should stay on the page when an answer is edited during the save, then save the edit", () => {
-    mountBuilder(validRunnerData);
+    mountForm(validRunnerData);
     cy.then(() => {
       const pending = holdSaves();
 
@@ -368,7 +269,7 @@ describe("FormBuilder - saving", () => {
   });
 
   it("should show an error and allow a retry when the save throws", () => {
-    mountBuilder(validRunnerData);
+    mountForm(validRunnerData);
     cy.then(() =>
       (FormsService.prototype.updateTraineeFormRPartA as any).resolves({
         data: null
@@ -384,7 +285,7 @@ describe("FormBuilder - saving", () => {
 
   it("should not open the review page or leave when the save fails", () => {
     store.dispatch(updatedEditPageNumber(1));
-    mountBuilder(validRunnerData, 1);
+    mountForm(validRunnerData, 1);
     cy.then(failSaves);
 
     cy.get("[data-cy=navNext]").click();
@@ -395,7 +296,7 @@ describe("FormBuilder - saving", () => {
   });
 
   it("should save a page with errors on Save & exit", () => {
-    mountBuilder({ ...validRunnerData, fullName: "" });
+    mountForm({ ...validRunnerData, fullName: "" });
 
     cy.get("[data-cy=navNext]").click();
     cy.get(errorSummary).should("exist");
@@ -406,7 +307,7 @@ describe("FormBuilder - saving", () => {
 
   it("should keep the answers but not save them on Back", () => {
     store.dispatch(updatedEditPageNumber(1));
-    mountBuilder(validRunnerData, 1);
+    mountForm(validRunnerData, 1);
 
     cy.get("[data-cy=street-input]").type("!");
     cy.get("[data-cy=navPrevious]").click();
@@ -418,7 +319,7 @@ describe("FormBuilder - saving", () => {
 
   it("should not let the trainee leave until a running save has finished", () => {
     history.push("/start");
-    mountBuilder(validRunnerData);
+    mountForm(validRunnerData);
     cy.then(() => {
       const pending = holdSaves();
 
@@ -439,7 +340,7 @@ describe("FormBuilder - saving", () => {
   });
 
   it("should warn again before leaving once a save has failed", () => {
-    mountBuilder(validRunnerData);
+    mountForm(validRunnerData);
     cy.then(failSaves);
 
     cy.get("[data-cy=fullName-input]").type("!");
@@ -451,7 +352,7 @@ describe("FormBuilder - saving", () => {
   });
 
   it("should warn before leaving with unsaved answers", () => {
-    mountBuilder(validRunnerData);
+    mountForm(validRunnerData);
 
     cy.get("[data-cy=fullName-input]").type("!");
     cy.then(() => history.push("/profile"));
@@ -462,7 +363,7 @@ describe("FormBuilder - saving", () => {
   });
 
   it("should not warn when fields were only visited, or once the answers are saved", () => {
-    mountBuilder({ ...validRunnerData, notes: null, startDate: null });
+    mountForm({ ...validRunnerData, notes: null, startDate: null });
 
     cy.get("[data-cy=notes-text-area-input]").focus().blur();
     cy.get("[data-cy=startDate-input]").focus().blur();
@@ -479,7 +380,7 @@ describe("FormBuilder - saving", () => {
   it("should not warn when Start over deletes a form with unsaved answers", () => {
     cy.stub(FormsService.prototype, "deleteTraineeFormRPartA").resolves({});
     store.dispatch(updatedNewFormId("test-form-1"));
-    mountBuilder(validRunnerData);
+    mountForm(validRunnerData);
 
     cy.get("[data-cy=fullName-input]").type("!");
     cy.get("[data-cy=startOverButton]").click();

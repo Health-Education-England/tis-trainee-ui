@@ -60,7 +60,7 @@ export const useFormContext = () => {
 type FormProviderProps = {
   initialData: FormData;
   initialPageFields: Field[];
-  // Note: a form with no draft-save endpoint (e.g. CCT) does not provide this, and uses the fields without the FormBuilder engine.
+  // Note: a form with no draft-save endpoint (e.g. CCT) does not provide this, and uses the fields without the FormRunner.
   jsonForm?: Form;
   children: React.ReactNode;
 };

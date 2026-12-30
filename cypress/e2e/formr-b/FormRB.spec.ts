@@ -107,7 +107,12 @@ describe("Form R (Part B) - Submit a new form pt2", () => {
       "Personal Details"
     );
     cy.get('[data-cy="forename-input"]').clear();
-    cy.get('[data-cy="BtnShortcutToConfirm"]').should("be.disabled");
+    cy.get(".error-summary").should("exist");
+    cy.get('[data-cy="BtnShortcutToConfirm"]').click();
+    cy.get('[data-cy="progress-header"] > h3').should(
+      "include.text",
+      "Personal Details"
+    );
     cy.get(".error-summary").should("exist");
     cy.clearAndType('[data-cy="forename-input"]', "Bob-edited");
     cy.get(".error-summary").should("not.exist");
