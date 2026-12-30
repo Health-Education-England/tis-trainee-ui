@@ -4,12 +4,11 @@ import {
   mapLtftObjToDto
 } from "../../utilities/ltftUtilities";
 import { FormsService } from "../../services/FormsService";
-import { SaveStatusProps } from "../../components/forms/AutosaveMessage";
-import { DateUtilities } from "../../utilities/DateUtilities";
 import { toastErrText, toastSuccessText } from "../../utilities/Constants";
 import { showToast, ToastType } from "../../components/common/ToastMessage";
 import { ReasonMsgObj } from "../../components/common/ActionModal";
 import { LtftObjNew, LtftState } from "../../models/LtftTypes";
+import { SaveStatusProps } from "../../models/SaveStatus";
 import { settleSaveRequest } from "../../utilities/SliceUtilities";
 
 export const initialState: LtftState = {
@@ -19,7 +18,6 @@ export const initialState: LtftState = {
   editPageNumber: 0,
   saveStatus: "idle",
   newFormId: undefined,
-  saveLatestTimeStamp: "none this session",
   saveRequestIds: []
 };
 
@@ -28,12 +26,12 @@ export const saveLtft = createAsyncThunk(
   async (
     {
       formData,
-      isAutoSave,
+      isQuiet,
       isSubmit,
       showFailToastOnly
     }: {
       formData: LtftObjNew;
-      isAutoSave: boolean;
+      isQuiet: boolean;
       isSubmit: boolean;
       showFailToastOnly: boolean;
     },
@@ -48,12 +46,12 @@ export const saveLtft = createAsyncThunk(
       const mappedResLtftObj = mapLtftDtoToObj(response.data);
       return {
         data: mappedResLtftObj,
-        isAutoSave,
+        isQuiet,
         isSubmit,
         showFailToastOnly
       };
     } catch (error) {
-      return rejectWithValue({ error, isAutoSave, isSubmit });
+      return rejectWithValue({ error, isQuiet, isSubmit });
     }
   }
 );
@@ -63,12 +61,12 @@ export const updateLtft = createAsyncThunk(
   async (
     {
       formData,
-      isAutoSave,
+      isQuiet,
       isSubmit,
       showFailToastOnly
     }: {
       formData: LtftObjNew;
-      isAutoSave: boolean;
+      isQuiet: boolean;
       isSubmit: boolean;
       showFailToastOnly: boolean;
     },
@@ -83,12 +81,12 @@ export const updateLtft = createAsyncThunk(
       const mappedResLtftObj = mapLtftDtoToObj(response.data);
       return {
         data: mappedResLtftObj,
-        isAutoSave,
+        isQuiet,
         isSubmit,
         showFailToastOnly
       };
     } catch (error) {
-      return rejectWithValue({ error, isAutoSave, isSubmit });
+      return rejectWithValue({ error, isQuiet, isSubmit });
     }
   }
 );
@@ -150,36 +148,30 @@ const ltftSlice = createSlice({
     builder
       .addCase(saveLtft.pending, (state, { meta }) => {
         state.saveRequestIds.push(meta.requestId);
-        if (meta.arg.isAutoSave) state.saveStatus = "saving";
       })
       .addCase(
         saveLtft.fulfilled,
         (
           state,
-          { payload: { data, isAutoSave, isSubmit, showFailToastOnly }, meta }
+          { payload: { data, isQuiet, isSubmit, showFailToastOnly }, meta }
         ) => {
           if (!settleSaveRequest(state, meta.requestId)) return;
           state.saveStatus = "succeeded";
           state.formData = data;
           state.newFormId = data.id;
-          if (isAutoSave)
-            state.saveLatestTimeStamp = DateUtilities.ConvertToLondonTime(
-              data.lastModified,
-              true
-            );
           if (isSubmit) {
             showToast(toastSuccessText.submitLtft, ToastType.SUCCESS);
           }
-          if (!isAutoSave && !isSubmit && !showFailToastOnly) {
+          if (!isQuiet && !isSubmit && !showFailToastOnly) {
             showToast(toastSuccessText.saveLtft, ToastType.SUCCESS);
           }
         }
       )
       .addCase(saveLtft.rejected, (state, action) => {
         if (!settleSaveRequest(state, action.meta.requestId)) return;
-        const { error, isAutoSave, isSubmit } = action.payload as {
+        const { error, isQuiet, isSubmit } = action.payload as {
           error: any;
-          isAutoSave: boolean;
+          isQuiet: boolean;
           isSubmit: boolean;
         };
         state.saveStatus = "failed";
@@ -191,7 +183,7 @@ const ltftSlice = createSlice({
             `${error.code}-${error.message}`
           );
         }
-        if (!isAutoSave && !isSubmit) {
+        if (!isQuiet && !isSubmit) {
           showToast(
             toastErrText.saveLtft,
             ToastType.ERROR,
@@ -201,36 +193,30 @@ const ltftSlice = createSlice({
       })
       .addCase(updateLtft.pending, (state, { meta }) => {
         state.saveRequestIds.push(meta.requestId);
-        if (meta.arg.isAutoSave) state.saveStatus = "saving";
       })
       .addCase(
         updateLtft.fulfilled,
         (
           state,
-          { payload: { data, isAutoSave, isSubmit, showFailToastOnly }, meta }
+          { payload: { data, isQuiet, isSubmit, showFailToastOnly }, meta }
         ) => {
           if (!settleSaveRequest(state, meta.requestId)) return;
           state.saveStatus = "succeeded";
           state.formData = data;
           state.newFormId = data.id;
-          if (isAutoSave)
-            state.saveLatestTimeStamp = DateUtilities.ConvertToLondonTime(
-              data.lastModified,
-              true
-            );
           if (isSubmit) {
             showToast(toastSuccessText.submitLtft, ToastType.SUCCESS);
           }
-          if (!isAutoSave && !isSubmit && !showFailToastOnly) {
+          if (!isQuiet && !isSubmit && !showFailToastOnly) {
             showToast(toastSuccessText.updateLtft, ToastType.SUCCESS);
           }
         }
       )
       .addCase(updateLtft.rejected, (state, action) => {
         if (!settleSaveRequest(state, action.meta.requestId)) return;
-        const { error, isAutoSave, isSubmit } = action.payload as {
+        const { error, isQuiet, isSubmit } = action.payload as {
           error: any;
-          isAutoSave: boolean;
+          isQuiet: boolean;
           isSubmit: boolean;
         };
         state.saveStatus = "failed";
@@ -242,7 +228,7 @@ const ltftSlice = createSlice({
             `${error.code}-${error.message}`
           );
         }
-        if (!isAutoSave && !isSubmit) {
+        if (!isQuiet && !isSubmit) {
           showToast(
             toastErrText.updateLtft,
             ToastType.ERROR,

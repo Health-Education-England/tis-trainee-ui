@@ -918,6 +918,8 @@ export const PROG_LINK_PAGE_NAME = "Programme Linkage";
 
 export const LTFT_PROGRAMME_PAGE_NAME = "Your Programme";
 
+export const LTFT_START_DATE_PAGE_NAME = "Start date";
+
 export const LTFT_ROTATION_WINDOW_URLS: Record<string, string> = {
   London:
     "https://lasepgmdesupport.hee.nhs.uk/support/solutions/articles/7000018502",

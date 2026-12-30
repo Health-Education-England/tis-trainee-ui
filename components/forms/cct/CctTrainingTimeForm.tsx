@@ -38,7 +38,6 @@ export function CctTrainingTimeForm({
     <FormProvider
       initialData={initialData}
       initialPageFields={buildCctTrainingTimeFields(props.kind)}
-      autosave={false}
     >
       <CctTrainingTimeFormBody {...props} />
     </FormProvider>

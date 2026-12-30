@@ -5,18 +5,17 @@ import { FormName } from "./form-builder/FormBuilder";
 type SaveAndExitButtonProps = {
   onClick: (e: { preventDefault: () => void }) => void;
   isSubmitting: boolean;
-  isAutosaving: boolean;
+  disabled: boolean;
   formName: FormName;
 };
 
 export const SaveAndExitButton = ({
   onClick,
   isSubmitting,
-  isAutosaving,
+  disabled,
   formName
 }: Readonly<SaveAndExitButtonProps>) => {
-  const isDisabled = isSubmitting || isAutosaving;
-  const buttonText = isDisabled ? "Saving..." : "Save & exit";
+  const buttonText = isSubmitting ? "Saving..." : "Save & exit";
 
   return (
     <Button
@@ -25,7 +24,7 @@ export const SaveAndExitButton = ({
         e.preventDefault();
         onClick(e);
       }}
-      disabled={isDisabled}
+      disabled={disabled}
       data-cy={`BtnSaveExit-${formName}`}
     >
       {buttonText}

@@ -12,8 +12,7 @@
               "label": "Why are you submitting your Form R?",
               "type": "radio",
               "optionsKey": "arcpOptions",
-              "visible": true,
-              "dependencies": ["programmeMembershipId"]
+              "visible": true
             },
             {
               "name": "programmeMembershipId",
@@ -124,8 +123,7 @@
               "label": "Immigration Status",
               "type": "select",
               "visible": true,
-              "optionsKey": "immigrationStatus",
-              "dependencies": ["otherImmigrationStatus"]
+              "optionsKey": "immigrationStatus"
             },
             {
               "name": "otherImmigrationStatus",
@@ -233,7 +231,6 @@
               "label": "I confirm that",
               "type": "radio",
               "optionsKey": "programmeDeclarationOptions",
-              "dependencies": ["cctSpecialty1", "cctSpecialty2"],
               "visible": true
             },
             {

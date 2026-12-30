@@ -40,7 +40,6 @@ export function CctProgrammeDetailsForm({
     <FormProvider
       initialData={initialData}
       initialPageFields={cctProgrammeDetailsFields}
-      autosave={false}
     >
       <CctProgrammeDetailsFormBody
         specialties={specialties}

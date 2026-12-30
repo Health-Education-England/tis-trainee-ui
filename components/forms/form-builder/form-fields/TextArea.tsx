@@ -63,7 +63,16 @@ export const TextArea: React.FC<TextAreaProps> = ({
                 dtoName
               )
             }
-            onBlur={handleBlur as any}
+            onBlur={event =>
+              handleBlur(
+                event as any,
+                undefined,
+                undefined,
+                arrayIndex,
+                arrayName,
+                dtoName
+              )
+            }
             placeholder={placeholder}
             rows={rows ?? 10}
             spellCheck

@@ -329,13 +329,13 @@ describe("LTFT form ids", () => {
     pmId: mockTraineeProfile.programmeMemberships[0].tisId as string
   };
   const recordFirstSave = () => {
-    const meta = { requestId: "first-save", arg: { isAutoSave: true } };
+    const meta = { requestId: "first-save", arg: { isQuiet: true } };
     store.dispatch({ type: saveLtft.pending.type, meta });
     store.dispatch({
       type: saveLtft.fulfilled.type,
       payload: {
         data: { ...unsavedCopy, id: savedId, lastModified: new Date() },
-        isAutoSave: true,
+        isQuiet: true,
         isSubmit: false,
         showFailToastOnly: false
       },
@@ -364,15 +364,19 @@ describe("LTFT form ids", () => {
   it("should keep the saved id when the form data being prepped has none", () => {
     recordFirstSave();
 
-    prepLtftFormData(unsavedCopy);
-
-    expect(store.getState().ltft.formData.id).toBe(savedId);
+    expect(prepLtftFormData(unsavedCopy)?.id).toBe(savedId);
   });
 
-  it("should review and edit an unsaved form on the new routes", () => {
-    continueToConfirm("ltft", unsavedCopy);
+  it("should not put the form data being prepped in the store", () => {
+    recordFirstSave();
+    const savedFormData = store.getState().ltft.formData;
 
-    expect(history.push).toHaveBeenCalledWith("/ltft/new/view");
+    prepLtftFormData({ ...unsavedCopy, wte: 55 });
+
+    expect(store.getState().ltft.formData).toEqual(savedFormData);
+  });
+
+  it("should edit an unsaved form on the new route", () => {
     expect(getEditPageLocation("ltft", "wte")).toEqual({
       pathname: "/ltft/new/create",
       state: { fieldName: "wte" }
@@ -382,7 +386,7 @@ describe("LTFT form ids", () => {
   it("should review and edit a saved form on its id routes", () => {
     recordFirstSave();
 
-    continueToConfirm("ltft", unsavedCopy);
+    continueToConfirm("ltft");
 
     expect(history.push).toHaveBeenCalledWith(`/ltft/${savedId}/view`);
     expect(getEditPageLocation("ltft", "wte").pathname).toBe(
@@ -404,34 +408,17 @@ describe("Form R form ids", () => {
   it.each([
     ["formA" as const, "/formr-a", saveFormA],
     ["formB" as const, "/formr-b", saveFormB]
-  ])(
-    "should keep the saved id in the store when %s goes to review",
-    (formName, url, save) => {
-      const unsavedCopy = { forename: "edited" };
-      const meta = { requestId: "first-save", arg: { isAutoSave: false } };
-      store.dispatch({ type: save.pending.type, meta });
-      store.dispatch({
-        type: save.fulfilled.type,
-        payload: { data: { id: savedId }, isAutoSave: false, isSubmit: false },
-        meta
-      });
+  ])("should review a saved %s on its id route", (formName, url, save) => {
+    const meta = { requestId: "first-save", arg: { isQuiet: false } };
+    store.dispatch({ type: save.pending.type, meta });
+    store.dispatch({
+      type: save.fulfilled.type,
+      payload: { data: { id: savedId }, isQuiet: false, isSubmit: false },
+      meta
+    });
 
-      continueToConfirm(formName, unsavedCopy);
+    continueToConfirm(formName);
 
-      expect(store.getState()[formName].formData).toEqual({
-        forename: "edited",
-        id: savedId
-      });
-      expect(history.push).toHaveBeenCalledWith(`${url}/${savedId}/view`);
-    }
-  );
-
-  it.each([
-    ["formA" as const, "/formr-a"],
-    ["formB" as const, "/formr-b"]
-  ])("should review an unsaved %s on the new route", (formName, url) => {
-    continueToConfirm(formName, {});
-
-    expect(history.push).toHaveBeenCalledWith(`${url}/new/view`);
+    expect(history.push).toHaveBeenCalledWith(`${url}/${savedId}/view`);
   });
 });

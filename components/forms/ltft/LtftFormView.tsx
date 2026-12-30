@@ -44,10 +44,7 @@ import dayjs from "dayjs";
 import { LtftCctSnapshotCard } from "./LtftCctSnapshotCard";
 import { LtftStatusDetails } from "./LtftStatusDetails";
 import store from "../../../redux/store/store";
-import {
-  isLtftEditable,
-  stampLtftStartDateOnSubmit
-} from "../../../utilities/ltftUtilities";
+import { isLtftEditable } from "../../../utilities/ltftUtilities";
 import { ltftValidationSchema } from "./ltftValidationSchema";
 
 export const LtftFormView = () => {
@@ -107,12 +104,7 @@ export const LtftFormView = () => {
 
   const handleModalFormSubmit = async () => {
     startSubmitting();
-    await saveDraftForm(
-      formJson,
-      stampLtftStartDateOnSubmit(formData),
-      false,
-      true
-    );
+    await saveDraftForm(formJson, formData, false, true);
     stopSubmitting();
     setShowModal(false);
     resetAction();

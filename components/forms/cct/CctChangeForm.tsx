@@ -32,11 +32,7 @@ export function CctChangeForm({
   onDirtyChange
 }: Readonly<CctChangeFormProps>) {
   return (
-    <FormProvider
-      initialData={initialData}
-      initialPageFields={cctChangeFields}
-      autosave={false}
-    >
+    <FormProvider initialData={initialData} initialPageFields={cctChangeFields}>
       <CctChangeFormBody
         heading={heading}
         submitLabel={submitLabel}

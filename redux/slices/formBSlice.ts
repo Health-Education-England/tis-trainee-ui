@@ -8,7 +8,7 @@ import { ApiResponse } from "../../services/apiService";
 import { FormsService } from "../../services/FormsService";
 import { toastErrText, toastSuccessText } from "../../utilities/Constants";
 import { ToastType, showToast } from "../../components/common/ToastMessage";
-import { SaveStatusProps } from "../../components/forms/AutosaveMessage";
+import { SaveStatusProps } from "../../models/SaveStatus";
 import { DateUtilities } from "../../utilities/DateUtilities";
 import { RootState } from "../store/store";
 import { LifeCycleState } from "../../models/LifeCycleState";
@@ -23,7 +23,6 @@ interface IFormB {
   saveBtnActive: boolean;
   editPageNumber: number;
   saveStatus: SaveStatusProps;
-  saveLatestTimeStamp: string;
   isDirty: boolean;
   displayCovid: boolean;
   newFormId: string | undefined;
@@ -55,7 +54,6 @@ export const initialState: IFormB = {
   saveBtnActive: false,
   editPageNumber: 0,
   saveStatus: "idle",
-  saveLatestTimeStamp: "none this session",
   isDirty: false,
   displayCovid: false,
   newFormId: undefined,
@@ -106,17 +104,17 @@ export const saveFormB = createAsyncThunk(
   async (
     {
       formData,
-      isAutoSave,
+      isQuiet,
       isSubmit
-    }: { formData: FormRPartB; isAutoSave: boolean; isSubmit: boolean },
+    }: { formData: FormRPartB; isQuiet: boolean; isSubmit: boolean },
     { rejectWithValue }
   ) => {
     const formsService = new FormsService();
     try {
       const response = await formsService.saveTraineeFormRPartB(formData);
-      return { data: response.data, isAutoSave, isSubmit };
+      return { data: response.data, isQuiet, isSubmit };
     } catch (error) {
-      return rejectWithValue({ error, isAutoSave, isSubmit });
+      return rejectWithValue({ error, isQuiet, isSubmit });
     }
   }
 );
@@ -126,17 +124,17 @@ export const updateFormB = createAsyncThunk(
   async (
     {
       formData,
-      isAutoSave,
+      isQuiet,
       isSubmit
-    }: { formData: FormRPartB; isAutoSave: boolean; isSubmit: boolean },
+    }: { formData: FormRPartB; isQuiet: boolean; isSubmit: boolean },
     { rejectWithValue }
   ) => {
     const formsService = new FormsService();
     try {
       const response = await formsService.updateTraineeFormRPartB(formData);
-      return { data: response.data, isAutoSave, isSubmit };
+      return { data: response.data, isQuiet, isSubmit };
     } catch (error) {
-      return rejectWithValue({ error, isAutoSave, isSubmit });
+      return rejectWithValue({ error, isQuiet, isSubmit });
     }
   }
 );
@@ -176,12 +174,6 @@ const formBSlice = createSlice({
     },
     updatedEditPageNumberB(state, action: PayloadAction<number>) {
       return { ...state, editPageNumber: action.payload };
-    },
-    updatedSaveStatusB(state, action: PayloadAction<SaveStatusProps>) {
-      return { ...state, saveStatus: action.payload };
-    },
-    updatedSaveLatestTimeStamp(state, action: PayloadAction<string>) {
-      return { ...state, saveLatestTimeStamp: action.payload };
     },
     updatedIsDirty(state, action: PayloadAction<boolean>) {
       return { ...state, isDirty: action.payload };
@@ -257,11 +249,10 @@ const formBSlice = createSlice({
       })
       .addCase(saveFormB.pending, (state, { meta }) => {
         state.saveRequestIds.push(meta.requestId);
-        if (meta.arg.isAutoSave) state.saveStatus = "saving";
       })
       .addCase(
         saveFormB.fulfilled,
-        (state, { payload: { data, isAutoSave, isSubmit }, meta }) => {
+        (state, { payload: { data, isQuiet, isSubmit }, meta }) => {
           if (!settleSaveRequest(state, meta.requestId)) return;
           state.saveStatus = "succeeded";
           state.formData = {
@@ -270,24 +261,19 @@ const formBSlice = createSlice({
             hasGdcNumber: !!data.gdcNumber
           };
           state.newFormId = data.id;
-          if (isAutoSave)
-            state.saveLatestTimeStamp = DateUtilities.ConvertToLondonTime(
-              data.lastModifiedDate,
-              true
-            );
           if (isSubmit) {
             showToast(toastSuccessText.submitFormB, ToastType.SUCCESS);
           }
-          if (!isAutoSave && !isSubmit) {
+          if (!isQuiet && !isSubmit) {
             showToast(toastSuccessText.saveFormB, ToastType.SUCCESS);
           }
         }
       )
       .addCase(saveFormB.rejected, (state, action) => {
         if (!settleSaveRequest(state, action.meta.requestId)) return;
-        const { error, isAutoSave, isSubmit } = action.payload as {
+        const { error, isQuiet, isSubmit } = action.payload as {
           error: any;
-          isAutoSave: boolean;
+          isQuiet: boolean;
           isSubmit: boolean;
         };
         state.saveStatus = "failed";
@@ -299,7 +285,7 @@ const formBSlice = createSlice({
             `${error.code}-${error.message}`
           );
         }
-        if (!isAutoSave && !isSubmit) {
+        if (!isQuiet && !isSubmit) {
           showToast(
             toastErrText.saveFormB,
             ToastType.ERROR,
@@ -309,11 +295,10 @@ const formBSlice = createSlice({
       })
       .addCase(updateFormB.pending, (state, { meta }) => {
         state.saveRequestIds.push(meta.requestId);
-        if (meta.arg.isAutoSave) state.saveStatus = "saving";
       })
       .addCase(
         updateFormB.fulfilled,
-        (state, { payload: { data, isAutoSave, isSubmit }, meta }) => {
+        (state, { payload: { data, isQuiet, isSubmit }, meta }) => {
           if (!settleSaveRequest(state, meta.requestId)) return;
           state.saveStatus = "succeeded";
           state.formData = {
@@ -321,24 +306,19 @@ const formBSlice = createSlice({
             hasGmcNumber: !!data.gmcNumber,
             hasGdcNumber: !!data.gdcNumber
           };
-          if (isAutoSave)
-            state.saveLatestTimeStamp = DateUtilities.ConvertToLondonTime(
-              data.lastModifiedDate,
-              true
-            );
           if (isSubmit) {
             showToast(toastSuccessText.submitFormB, ToastType.SUCCESS);
           }
-          if (!isAutoSave && !isSubmit) {
+          if (!isQuiet && !isSubmit) {
             showToast(toastSuccessText.updateFormB, ToastType.SUCCESS);
           }
         }
       )
       .addCase(updateFormB.rejected, (state, action) => {
         if (!settleSaveRequest(state, action.meta.requestId)) return;
-        const { error, isAutoSave, isSubmit } = action.payload as {
+        const { error, isQuiet, isSubmit } = action.payload as {
           error: any;
-          isAutoSave: boolean;
+          isQuiet: boolean;
           isSubmit: boolean;
         };
         state.saveStatus = "failed";
@@ -350,7 +330,7 @@ const formBSlice = createSlice({
             `${error.code}-${error.message}`
           );
         }
-        if (!isAutoSave && !isSubmit) {
+        if (!isQuiet && !isSubmit) {
           showToast(
             toastErrText.updateFormB,
             ToastType.ERROR,
@@ -388,8 +368,6 @@ export const {
   updateFormBPreviousSection,
   updatesaveBtnActive,
   updatedEditPageNumberB,
-  updatedSaveStatusB,
-  updatedSaveLatestTimeStamp,
   updatedIsDirty,
   updatedFormBStatus,
   updatedFormBList,

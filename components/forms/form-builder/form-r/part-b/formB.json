@@ -12,8 +12,7 @@
               "label": "Why are you submitting your Form R?",
               "type": "radio",
               "optionsKey": "arcpOptions",
-              "visible": true,
-              "dependencies": ["programmeMembershipId"]
+              "visible": true
             },
             {
               "name": "programmeMembershipId",
@@ -80,7 +79,6 @@
               "label": "Previous Designated Body for Revalidation (if applicable)",
               "type": "select",
               "optionsKey": "dbcInternal",
-              "dependencies": ["prevRevalBodyOther"],
               "visible": true
             },
             {
@@ -303,8 +301,7 @@
               "label": "Do you have any GMC conditions, warnings or undertakings placed on you by the GMC, employing organisation or other organisations?",
               "type": "radio",
               "optionsKey": "yesNo",
-              "visible": true,
-              "dependencies": ["isComplying"]
+              "visible": true
             },
             {
               "name": "isComplying",
@@ -351,8 +348,7 @@
               "label": "Did you declare any Significant Events, Complaints, Other investigations on your PREVIOUS Form R that have since been RESOLVED?",
               "type": "radio",
               "optionsKey": "yesNo",
-              "visible": true,
-              "dependencies": ["previousDeclarations"]
+              "visible": true
             },
             {
               "name": "previousDeclarations",
@@ -409,8 +405,7 @@
               "label": "Do you have any Significant Events, Complaints, or other investigations detailed on your PREVIOUS Form R still UNRESOLVED?",
               "type": "radio",
               "optionsKey": "yesNo",
-              "visible": true,
-              "dependencies": ["previousDeclarationSummary"]
+              "visible": true
             },
             {
               "name": "previousDeclarationSummary",
@@ -441,8 +436,7 @@
               "label": "Do you have any NEW Significant Events, Complaints, Other investigations to declare since your previous ARCP/Appraisal that have since been RESOLVED?",
               "type": "radio",
               "optionsKey": "yesNo",
-              "visible": true,
-              "dependencies": ["currentDeclarations"]
+              "visible": true
             },
             {
               "name": "currentDeclarations",
@@ -499,8 +493,7 @@
               "label": "Do you have any NEW DECLARED Significant Events, Complaints, or other investigations still UNRESOLVED?",
               "type": "radio",
               "optionsKey": "yesNo",
-              "visible": true,
-              "dependencies": ["currentDeclarationSummary"]
+              "visible": true
             },
             {
               "name": "currentDeclarationSummary",
@@ -530,8 +523,7 @@
               "label": "I want to complete the Covid-19 self-declaration",
               "type": "radio",
               "optionsKey": "yesNo",
-              "visible": true,
-              "dependencies": ["covidDeclarationDto"]
+              "visible": true
             },
             {
               "name": "covidDeclarationDto",

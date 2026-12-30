@@ -5,7 +5,7 @@ import dayjs from "dayjs";
 const today = dayjs();
 
 // Things that can be tested here and not in the component tests are:
-// - autosave
+// - saving a draft
 // - start over/ delete draft form
 // - form editing and navigation
 // - form submission
@@ -14,24 +14,19 @@ const today = dayjs();
 // - saving/checking linkage data
 // But Note: currently only the unit and component tests are included in the code coverage report
 
-describe("Form R (Part B) - Draft form deletion, autosave, start over", () => {
+describe("Form R (Part B) - Draft form deletion, saving, start over", () => {
   it("Should save a new draft form then delete it", () => {
     cy.signInToTss("/formr-b", "iphone-6");
     cy.get("#btnOpenForm").should("exist").click();
     cy.confirmNewFormIfWarned();
 
-    cy.log("No autosave if no changes made");
+    cy.log("No draft saved or leave warning if no changes made");
     cy.get('[data-cy="homeLink"]').should("exist").click();
     cy.get(".nhsuk-header__menu-toggle").click();
     cy.get('[data-cy="Form R (B)"]').click();
     cy.get('[data-cy="Submit new form"]').scrollIntoView().click();
     cy.confirmNewFormIfWarned();
 
-    cy.log("Autosave if navigate away after editing");
-    cy.get('[data-cy="autosaveNote"]').should("exist");
-    cy.get('[data-cy="autosaveStatusMsg"]')
-      .should("exist")
-      .should("contain.text", "Autosave status: Waiting for new changes...");
     cy.get('[data-cy="startOverButton"]').should("not.exist");
     cy.completeProgrammeLinkage();
     cy.navNext();
@@ -39,12 +34,7 @@ describe("Form R (Part B) - Draft form deletion, autosave, start over", () => {
     cy.get("#forename-error").should("exist");
     cy.clearAndType('[data-cy="email-input"]', "test.reset@hee.nhs.uk");
     cy.log("save still works with errors");
-    cy.get('[data-cy="autosaveStatusMsg"]').should(
-      "include.text",
-      "Autosave status: Success"
-    );
-    cy.get(".nhsuk-header__menu-toggle").click();
-    cy.get('[data-cy="Form R (B)"]').should("exist").click();
+    cy.get('[data-cy="BtnSaveExit-formB"]').click();
     cy.checkElement("btn-Edit saved draft form").click();
     cy.navNext();
     cy.log(

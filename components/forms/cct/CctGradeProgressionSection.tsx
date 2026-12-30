@@ -112,7 +112,6 @@ export function CctGradeProgressionSection({
               specialties
             )}
             initialPageFields={cctGradeProgressionFields}
-            autosave={false}
           >
             <CctGradeProgressionFormBody
               skippableGrades={skippableGrades}
