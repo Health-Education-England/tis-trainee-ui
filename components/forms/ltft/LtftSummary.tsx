@@ -9,7 +9,6 @@ import {
   createColumnHelper,
   HeaderContext
 } from "@tanstack/react-table";
-import store from "../../../redux/store/store";
 import { ReactNode, useMemo, useState } from "react";
 import { Button, CheckboxField } from "@aws-amplify/ui-react";
 import { TableColumnHeader } from "../../notifications/TableColumnHeader";

@@ -31,7 +31,7 @@ export function FormRHome() {
 
   useEffect(() => {
     resetForm(formName);
-    dispatch(fetchForms(pathname));
+    void dispatch(fetchForms(pathname));
   }, [dispatch, pathname, formName]);
 
   if (formRListStatus === "loading") return <Loading />;

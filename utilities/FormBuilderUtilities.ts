@@ -157,9 +157,11 @@ export function checkPush(formName: FormName, btnLocation: BtnLocation) {
   resetForm(formName);
   const homeUrl = `/${mapFormNameToUrl(formName)}`;
   if (btnLocation === "formsList") {
-    if (formName !== "ltft") {
+    if (formName === "ltft") {
+      void store.dispatch(fetchLtftSummaryList());
+    } else if (history.location.pathname === homeUrl) {
       void store.dispatch(fetchForms(homeUrl));
-    } else void store.dispatch(fetchLtftSummaryList());
+    }
   } else {
     history.push(homeUrl);
   }

@@ -10,7 +10,7 @@ export const useLtftHomeStartover = () => {
 
   useEffect(() => {
     if (isLtftPilot) {
-      dispatch(fetchLtftSummaryList());
+      void dispatch(fetchLtftSummaryList());
       resetForm("ltft");
     }
   }, [dispatch, isLtftPilot]);
