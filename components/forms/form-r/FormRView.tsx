@@ -23,6 +23,7 @@ import {
 import { saveDraftForm } from "../../../utilities/FormBuilderUtilities";
 import { ActionModal } from "../../common/ActionModal";
 import { StartOverButton } from "../StartOverButton";
+import { EditFieldLink } from "../EditFieldLink";
 import { FormErrors } from "../../form-runner/FormErrors";
 import { Form, FormData } from "../../form-runner/FormTypes";
 import Declarations from "../Declarations";
@@ -162,7 +163,11 @@ const FormRReviewView = ({
       <FormReview
         jsonForm={formJson}
         formData={formData}
-        canEdit={canEdit}
+        renderChangeLink={
+          canEdit
+            ? props => <EditFieldLink formName={formJson.name} {...props} />
+            : undefined
+        }
         formErrors={errors}
         options={formOptions}
         pageNotices={linkagePageNotice}

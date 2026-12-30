@@ -1,9 +1,7 @@
 import { mount } from "cypress/react";
-import { Provider } from "react-redux";
-import { Router } from "react-router-dom";
-import store from "../../../redux/store/store";
-import history from "../../../components/navigation/history";
-import FormReview from "../../../components/form-runner/FormReview";
+import FormReview, {
+  ChangeLinkProps
+} from "../../../components/form-runner/FormReview";
 import {
   Field,
   Form,
@@ -11,11 +9,7 @@ import {
   FormErrorsType
 } from "../../../components/form-runner/FormTypes";
 import { DateUtilities } from "../../../utilities/DateUtilities";
-import {
-  resetRunnerTestState,
-  runnerTestForm,
-  runnerTestOptions
-} from "./runnerTestForm";
+import { runnerTestForm, runnerTestOptions } from "./runnerTestForm";
 
 const viewData: FormData = {
   id: "test-form-1",
@@ -51,36 +45,43 @@ type ViewProps = {
   hiddenFields?: Set<string>;
 };
 
+// Note: no Redux store or router here, so these tests fail if the runner starts to need either.
 const mountView = ({
   formData = viewData,
   jsonForm = runnerTestForm,
   canEdit = true,
   formErrors = {},
   hiddenFields
-}: ViewProps = {}) =>
-  mount(
-    <Provider store={store}>
-      <Router history={history}>
-        <FormReview
-          jsonForm={jsonForm}
-          formData={formData}
-          canEdit={canEdit}
-          formErrors={formErrors}
-          options={runnerTestOptions}
-          pageNotices={{
-            "Your history": <p data-cy="historyNotice">A page notice</p>
-          }}
-          hiddenFields={hiddenFields}
-        />
-      </Router>
-    </Provider>
+}: ViewProps = {}) => {
+  const onChangeClick = cy.stub().as("onChangeClick");
+  const renderChangeLink = ({
+    fieldName,
+    pageIndex,
+    ...linkProps
+  }: ChangeLinkProps) => (
+    <button
+      {...linkProps}
+      onClick={() => onChangeClick(fieldName, pageIndex)}
+    />
   );
+  return mount(
+    <FormReview
+      jsonForm={jsonForm}
+      formData={formData}
+      renderChangeLink={canEdit ? renderChangeLink : undefined}
+      formErrors={formErrors}
+      options={runnerTestOptions}
+      pageNotices={{
+        "Your history": <p data-cy="historyNotice">A page notice</p>
+      }}
+      hiddenFields={hiddenFields}
+    />
+  );
+};
 
 const value = (name: string) => cy.get(`[data-cy=${name}-value]`);
 
 describe("FormReview - values", () => {
-  beforeEach(resetRunnerTestState);
-
   it("should show each page with its fields' labels and display values", () => {
     mountView();
 
@@ -186,8 +187,6 @@ describe("FormReview - values", () => {
 });
 
 describe("FormReview - arrays", () => {
-  beforeEach(resetRunnerTestState);
-
   it("should show each array item as a numbered panel", () => {
     mountView();
 
@@ -231,34 +230,33 @@ describe("FormReview - arrays", () => {
   });
 });
 
-describe("FormReview - Change links (app seam, replaced in 1.5)", () => {
-  beforeEach(resetRunnerTestState);
-
+describe("FormReview - Change links", () => {
   it("should offer Change only on editable fields", () => {
     mountView();
 
-    cy.get("[data-cy=edit-fullName]").should("exist");
+    cy.get("[data-cy=edit-fullName]").should("have.text", "Change");
     cy.get("[data-cy=edit-reference]").should("not.exist");
   });
 
-  it("should offer no Change links when the form can't be edited", () => {
+  it("should offer no Change links when the app doesn't provide one", () => {
     mountView({ canEdit: false });
 
-    cy.get("a[data-cy^=edit-]").should("not.exist");
+    cy.get("[data-cy=fullName-value]").should("exist");
+    cy.get("[data-cy^=edit-]").should("not.exist");
   });
 
-  it("should go to the field's page in the form when Change is clicked", () => {
+  it("should tell the app which field to change, and the page it's on", () => {
     mountView();
 
-    cy.get("[data-cy=edit-street]")
-      .should("have.attr", "href", "/formr-a/new/create")
-      .click();
-    cy.wrap(history)
-      .its("location.pathname")
-      .should("eq", "/formr-a/new/create");
-    cy.wrap(store)
-      .invoke("getState")
-      .its("formA.editPageNumber")
-      .should("eq", 1);
+    cy.get("[data-cy=edit-fullName]").click();
+    cy.get("@onChangeClick").should("have.been.calledWith", "fullName", 0);
+    cy.get("[data-cy=edit-street]").click();
+    cy.get("@onChangeClick").should("have.been.calledWith", "street", 1);
+    cy.get("[data-cy=edit-previousRoles-0]").click();
+    cy.get("@onChangeClick").should(
+      "have.been.calledWith",
+      "previousRoles-0",
+      1
+    );
   });
 });

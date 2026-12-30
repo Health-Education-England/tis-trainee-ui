@@ -22,6 +22,7 @@ import {
 } from "nhsuk-react-components";
 import Declarations from "../Declarations";
 import { StartOverButton } from "../StartOverButton";
+import { EditFieldLink } from "../EditFieldLink";
 import { saveDraftForm } from "../../../utilities/FormBuilderUtilities";
 import { computedValueGenerators } from "../../form-runner/FormRunnerUtilities";
 import { useFormReviewErrors } from "../../../utilities/hooks/useFormReviewErrors";
@@ -150,7 +151,11 @@ export const LtftFormView = () => {
       <FormReview
         jsonForm={formJson}
         formData={formData}
-        canEdit={canEditStatus}
+        renderChangeLink={
+          canEditStatus
+            ? props => <EditFieldLink formName={formJson.name} {...props} />
+            : undefined
+        }
         formErrors={errors}
       />
       <LtftChangeSummaryCard formData={formData} />
