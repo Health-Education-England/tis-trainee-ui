@@ -7,7 +7,8 @@ import {
   SummaryList,
   Table
 } from "nhsuk-react-components";
-import { FormData, FormErrors } from "../../form-runner/FormBuilder";
+import { FormErrors } from "../../form-runner/FormErrors";
+import { FormData } from "../../form-runner/FormTypes";
 import { FormProvider, useFormContext } from "../../form-runner/FormContext";
 import {
   CctGradeYear,

@@ -1,5 +1,5 @@
 import React, { Suspense } from "react";
-import { Field, FormErrorsType } from "./FormBuilder";
+import { Field, FormErrorsType } from "./FormTypes";
 import { FormDtoBuilder } from "./FormDtoBuilder";
 import { Text } from "./form-fields/Text";
 import { TextArea } from "./form-fields/TextArea";

@@ -13,7 +13,6 @@ import {
   createErrorObject,
   hasSameAnswers,
   validateFields,
-  formatFieldName,
   showFormField
 } from "./FormRunnerUtilities";
 import { useLocation } from "react-router-dom";
@@ -26,106 +25,14 @@ import { FormFieldBuilder } from "./FormFieldBuilder";
 import { useFormContext } from "./FormContext";
 import { SaveAndExitButton } from "../forms/SaveAndExitButton";
 import { LifeCycleState } from "../../models/LifeCycleState";
+import { FormErrors } from "./FormErrors";
+import { Field, Form, Section } from "./FormTypes";
 
-export type FieldType =
-  | "text"
-  | "textArea"
-  | "radio"
-  | "select"
-  | "date"
-  | "phone"
-  | "checkbox"
-  | "array"
-  | "dto"
-  | "info";
-
-export type VisibilityMatcherName = "valueInList" | "lessThan16WeeksTest";
-
-export type VisibilityCondition = {
-  field: string;
-  matcher: VisibilityMatcherName;
-  values?: unknown[];
-};
-
-export type ComputedValueName = "ltft16WeeksNoticeDate";
-
-export type Field = {
-  name: string;
-  label?: string;
-  type: FieldType;
-  visible: boolean;
-  optionsKey?: string;
-  visibleIf?: VisibilityCondition | VisibilityCondition[];
-  clearsFields?: string[];
-  placeholder?: string;
-  warnings?: Warning[];
-  canGrow?: boolean;
-  hideInViewWhenEmpty?: boolean; // Note: stops the "not provided" showing in view if the field is empty.
-  showInViewWhenPopulated?: boolean; // Note: overrides the input-form visibleIf to show the field in the read-only view if it has a value.
-  objectFields?: Field[];
-  width?: number;
-  isNumberField?: boolean;
-  contributesToTotal?: string;
-  readOnly?: boolean;
-  computedValue?: ComputedValueName; // Note: e.g. derived LTFT 16-week start date
-  rows?: number;
-  isMultiSelect?: boolean;
-  hint?: string;
-  altDisplayVal?: string;
-  maxDigits?: number;
-  maxLength?: number;
-  conditionalField?: string;
-};
-export type FormData = {
-  [key: string]: any;
-};
-type Page = {
-  pageName: string;
-  importantTxtName?: string;
-  expanderLinkName?: string;
-  sections: Section[];
-};
-type Section = {
-  sectionHeader: string;
-  fields: Field[];
-  objectFields?: Field[];
-};
-export type FormName = "formA" | "formB" | "ltft";
-export type FormDeclaration = {
-  name: string;
-  label: string;
-};
-export type Form = {
-  name: FormName;
-  pages: Page[];
-  declarations: FormDeclaration[];
-};
 type FormBuilderProps = {
   options: any;
   validationSchema: any;
   pageNotices?: Record<string, React.ReactNode>;
 };
-export type MatcherName =
-  | "prevDateTest"
-  | "postcodeTest"
-  | "ltft16WeeksTest"
-  | "ltftStandardWteTest";
-
-export type Warning = {
-  matcher: MatcherName;
-  msgText: string;
-  conditionalField?: string;
-};
-
-export type ReturnedWidthData = {
-  fieldName: string;
-  width: number;
-};
-export type FieldErrorType =
-  | string
-  | { [key: string]: FieldErrorType }
-  | FieldErrorType[];
-export type FormErrorsType = { [key: string]: FieldErrorType };
 
 type LocationState = {
   fieldName?: string;
@@ -378,84 +285,5 @@ export default function FormBuilder({
         isSaving={isSaving}
       />
     </form>
-  );
-}
-
-export function FormErrors({
-  formErrors
-}: Readonly<{ formErrors: FormErrorsType }>) {
-  return (
-    <ErrorSummary
-      aria-labelledby="errorSummaryTitle"
-      role="alert"
-      tabIndex={-1}
-      disableAutoFocus
-    >
-      <div className="error-summary" data-cy="errorSummary">
-        <h2 id="errorSummaryTitle" className="nhsuk-error-summary__title">
-          There is a problem
-        </h2>
-        <FormErrorsList formErrors={formErrors} />
-      </div>
-    </ErrorSummary>
-  );
-}
-
-type FormErrorsListProps = {
-  formErrors: FormErrorsType;
-};
-
-function FormErrorsList({ formErrors }: Readonly<FormErrorsListProps>) {
-  const scrollToField = (e: React.MouseEvent, id: string) => {
-    e.preventDefault();
-    const element =
-      document.getElementById(id) || document.getElementById(`${id}--input`);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "center" });
-      element.focus({ preventScroll: true });
-    }
-  };
-  const renderErrors = (
-    errors: FormErrorsType,
-    parentKey: string = "",
-    itemLabel: string = ""
-  ): React.ReactNode[] =>
-    Object.keys(errors).flatMap(key => {
-      const error = errors[key];
-      const uniqueId = parentKey ? `${parentKey}-${key}` : key;
-      if (typeof error === "string") {
-        return (
-          <li key={uniqueId}>
-            <a
-              href={`#${uniqueId}-error`}
-              data-cy={`error-txt-${error}`}
-              onClick={e => {
-                e.preventDefault();
-                scrollToField(e, uniqueId);
-              }}
-            >
-              {itemLabel ? `${itemLabel}: ${error}` : error}
-            </a>
-          </li>
-        );
-      }
-      if (Array.isArray(error)) {
-        return error.flatMap((itemError: any, index: number) =>
-          itemError
-            ? renderErrors(
-                itemError,
-                `${uniqueId}-${index}`,
-                `${formatFieldName(key)} ${index + 1}`
-              )
-            : []
-        );
-      }
-      return renderErrors(error, uniqueId, itemLabel);
-    });
-
-  return (
-    <ul className="nhsuk-list nhsuk-error-summary__list">
-      {renderErrors(formErrors)}
-    </ul>
   );
 }

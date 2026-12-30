@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ActionType } from "../../components/common/ActionModal";
 import { ACTION_CONFIG } from "../Constants";
-import { FormName } from "../../components/form-runner/FormBuilder";
+import { FormName } from "../../components/form-runner/FormTypes";
 
 export type ActionState = {
   type: ActionType | null;

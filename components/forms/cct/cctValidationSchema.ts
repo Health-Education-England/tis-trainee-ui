@@ -1,6 +1,6 @@
 import * as yup from "yup";
 import day from "dayjs";
-import { Field, FormData } from "../../form-runner/FormBuilder";
+import { Field, FormData } from "../../form-runner/FormTypes";
 import {
   createErrorObject,
   showFormField

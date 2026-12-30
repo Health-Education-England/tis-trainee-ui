@@ -11,7 +11,7 @@ import { useLocation } from "react-router-dom";
 import SubmittedFormRList from "./SubmittedFormRList";
 import { Col, Container, Row } from "nhsuk-react-components";
 import { StartOverButton } from "../StartOverButton";
-import { FormName } from "../../form-runner/FormBuilder";
+import { FormName } from "../../form-runner/FormTypes";
 import ErrorPage from "../../common/ErrorPage";
 import { resetForm } from "../../../utilities/FormBuilderUtilities";
 

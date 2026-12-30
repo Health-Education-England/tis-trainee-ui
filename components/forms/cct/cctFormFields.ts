@@ -1,4 +1,4 @@
-import { Field } from "../../form-runner/FormBuilder";
+import { Field } from "../../form-runner/FormTypes";
 import {
   CCT_CHANGE_TYPE_LABELS,
   CCT_NOTES_MAX_LENGTH,

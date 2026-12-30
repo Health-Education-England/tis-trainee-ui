@@ -1,6 +1,6 @@
 import { InsetText } from "nhsuk-react-components";
 import { computedValueGenerators } from "../FormRunnerUtilities";
-import { ComputedValueName } from "../FormBuilder";
+import { ComputedValueName } from "../FormTypes";
 import { DateUtilities } from "../../../utilities/DateUtilities";
 
 type InfoTextProps = {

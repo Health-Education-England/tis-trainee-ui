@@ -1,5 +1,5 @@
 import React from "react";
-import { Field } from "./FormBuilder";
+import { Field } from "./FormTypes";
 import { Button, Card } from "nhsuk-react-components";
 import { formatFieldName, showFormField } from "./FormRunnerUtilities";
 import { FormFieldBuilder } from "./FormFieldBuilder";

@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import ltftJson from "../../forms/ltft/ltft.json";
-import { Field, Form } from "../FormBuilder";
+import { Field, Form } from "../FormTypes";
 import {
   clearHiddenFieldValues,
   hasSameAnswers,

@@ -3,7 +3,7 @@ import store from "../../redux/store/store";
 import history from "../../components/navigation/history";
 import { FormRPartA } from "../../models/FormRPartA";
 import { FormRPartB } from "../../models/FormRPartB";
-import { Form } from "../../components/form-runner/FormBuilder";
+import { Form } from "../../components/form-runner/FormTypes";
 import { LifeCycleState } from "../../models/LifeCycleState";
 
 jest.mock("../../redux/store/store", () => ({

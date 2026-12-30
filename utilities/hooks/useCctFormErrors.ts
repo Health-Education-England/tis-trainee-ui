@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AnyObjectSchema } from "yup";
-import { Field } from "../../components/form-runner/FormBuilder";
+import { Field } from "../../components/form-runner/FormTypes";
 import { useFormContext } from "../../components/form-runner/FormContext";
 import { validateCctFields } from "../../components/forms/cct/cctValidationSchema";
 

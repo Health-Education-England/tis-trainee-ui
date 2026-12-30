@@ -9,7 +9,7 @@ import {
   Form,
   FormData,
   FormErrorsType
-} from "../../../components/form-runner/FormBuilder";
+} from "../../../components/form-runner/FormTypes";
 import { DateUtilities } from "../../../utilities/DateUtilities";
 import {
   resetRunnerTestState,

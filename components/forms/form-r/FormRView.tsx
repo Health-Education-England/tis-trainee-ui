@@ -23,7 +23,8 @@ import {
 import { saveDraftForm } from "../../../utilities/FormBuilderUtilities";
 import { ActionModal } from "../../common/ActionModal";
 import { StartOverButton } from "../StartOverButton";
-import { Form, FormData, FormErrors } from "../../form-runner/FormBuilder";
+import { FormErrors } from "../../form-runner/FormErrors";
+import { Form, FormData } from "../../form-runner/FormTypes";
 import Declarations from "../Declarations";
 import { FormRPartA } from "../../../models/FormRPartA";
 import { FormRPartB } from "../../../models/FormRPartB";

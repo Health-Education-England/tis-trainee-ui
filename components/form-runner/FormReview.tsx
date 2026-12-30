@@ -1,4 +1,4 @@
-import { Field, Form, FormData, FormErrorsType, FormName } from "./FormBuilder";
+import { Field, Form, FormData, FormErrorsType, FormName } from "./FormTypes";
 import { Card, SummaryList } from "nhsuk-react-components";
 import {
   getEditPageLocation,

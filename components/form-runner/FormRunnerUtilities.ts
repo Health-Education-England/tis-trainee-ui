@@ -8,7 +8,7 @@ import type {
   VisibilityCondition,
   VisibilityMatcherName,
   Warning
-} from "./FormBuilder";
+} from "./FormTypes";
 
 export function isDateWithin16WeeksOfFirstDate(
   dateVal: Date | string,

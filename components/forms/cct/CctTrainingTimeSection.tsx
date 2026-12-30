@@ -8,7 +8,7 @@ import {
   SummaryList,
   Table
 } from "nhsuk-react-components";
-import { FormData } from "../../form-runner/FormBuilder";
+import { FormData } from "../../form-runner/FormTypes";
 import {
   CctProgrammeDetails,
   CctResult,

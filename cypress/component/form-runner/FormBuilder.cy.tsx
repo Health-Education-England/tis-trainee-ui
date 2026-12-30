@@ -7,7 +7,7 @@ import {
   updatedNewFormId
 } from "../../../redux/slices/formASlice";
 import { LifeCycleState } from "../../../models/LifeCycleState";
-import { FormData } from "../../../components/form-runner/FormBuilder";
+import { FormData } from "../../../components/form-runner/FormTypes";
 import {
   FormDataProbe,
   mountInRunner,

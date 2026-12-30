@@ -1,4 +1,4 @@
-import { Form } from "../../components/form-runner/FormBuilder";
+import { Form } from "../../components/form-runner/FormTypes";
 import { FormRPartA } from "../../models/FormRPartA";
 import { FormRPartB } from "../../models/FormRPartB";
 import { useAppSelector } from "../../redux/hooks/hooks";

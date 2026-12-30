@@ -5,7 +5,7 @@ import { useSelectFormData } from "../../../utilities/hooks/useSelectFormData";
 import { isLtftEditable } from "../../../utilities/ltftUtilities";
 import ErrorPage from "../../common/ErrorPage";
 import Loading from "../../common/Loading";
-import { Form, FormName } from "../../form-runner/FormBuilder";
+import { Form, FormName } from "../../form-runner/FormTypes";
 import { FormProvider } from "../../form-runner/FormContext";
 import ltftJson from "./ltft.json";
 import { LtftFormBuilder } from "./LtftFormBuilder";

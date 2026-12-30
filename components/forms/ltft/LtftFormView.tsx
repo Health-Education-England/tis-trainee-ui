@@ -6,11 +6,8 @@ import {
 } from "../../../redux/slices/ltftSlice";
 import { useFormLoad } from "../../../utilities/hooks/useFormLoad";
 import { useSelectFormData } from "../../../utilities/hooks/useSelectFormData";
-import {
-  Form as FormType,
-  FormErrors,
-  FormName
-} from "../../form-runner/FormBuilder";
+import { FormErrors } from "../../form-runner/FormErrors";
+import { Form as FormType, FormName } from "../../form-runner/FormTypes";
 import ltftJson from "./ltft.json";
 import FormReview from "../../form-runner/FormReview";
 import { useState } from "react";

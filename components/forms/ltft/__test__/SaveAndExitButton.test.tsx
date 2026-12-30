@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { SaveAndExitButton } from "../../SaveAndExitButton";
-import { FormName } from "../../../form-runner/FormBuilder";
+import { FormName } from "../../../form-runner/FormTypes";
 
 describe("SaveAndExitButton", () => {
   const mockOnClick = jest.fn();
