@@ -3,12 +3,11 @@ import "react-datepicker/dist/react-datepicker.css";
 import { Card } from "nhsuk-react-components";
 import {
   createErrorObject,
+  findByName,
   validateFields,
   showFormField
 } from "./FormRunnerUtilities";
-import { ImportantText } from "./form-sections/ImportantText";
 import ScrollToTop from "../common/ScrollToTop";
-import { ExpanderMsg, ExpanderNameType } from "../common/ExpanderMsg";
 import { FormFieldBuilder } from "./FormFieldBuilder";
 import { useFormContext } from "./FormContext";
 import { FormErrors } from "./FormErrors";
@@ -17,6 +16,7 @@ import { Field, Form, Section } from "./FormTypes";
 type FormPageProps = {
   options: any;
   validationSchema: any;
+  contentBlocks?: Record<string, React.ReactNode>;
   pageNotices?: Record<string, React.ReactNode>;
   currentPage: number;
   initialField?: string;
@@ -27,6 +27,7 @@ type FormPageProps = {
 export function FormPage({
   options,
   validationSchema,
+  contentBlocks = {},
   pageNotices,
   currentPage,
   initialField,
@@ -115,18 +116,15 @@ export function FormPage({
               pages[currentPage].pageName
             }`}</h3>
           )}
-          {pages[currentPage].importantTxtName && (
-            <ImportantText
-              txtName={pages[currentPage].importantTxtName ?? ""}
-            />
-          )}
-          {pages[currentPage].expanderLinkName && (
-            <ExpanderMsg
-              expanderName={
-                pages[currentPage].expanderLinkName as ExpanderNameType
-              }
-            />
-          )}
+          {pages[currentPage].content?.map(name => (
+            <React.Fragment key={name}>
+              {findByName(
+                contentBlocks,
+                name,
+                "in the contentBlocks passed to FormRunner"
+              )}
+            </React.Fragment>
+          ))}
           {pageNotices?.[pages[currentPage].pageName]}
           {pages[currentPage]?.sections.map((section: Section) => (
             <React.Fragment key={section.sectionHeader}>

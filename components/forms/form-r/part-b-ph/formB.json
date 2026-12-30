@@ -37,8 +37,7 @@
     },
     {
       "pageName": "Personal Details",
-      "importantTxtName": "formBImportantNotice",
-      "expanderLinkName": "dataSource",
+      "content": ["formBImportantNotice", "dataSource"],
       "sections": [
         {
           "sectionHeader": "Personal Details",
@@ -170,7 +169,7 @@
     },
     {
       "pageName": "Whole Scope of Practice: Work",
-      "importantTxtName": "workInstructions",
+      "content": ["workInstructions"],
       "sections": [
         {
           "sectionHeader": "Type of Work",
@@ -237,7 +236,7 @@
     },
     {
       "pageName": "Whole Scope of Practice: Time Out Of Training (TOOT)",
-      "importantTxtName": "tootInstructions",
+      "content": ["tootInstructions"],
       "sections": [
         {
           "sectionHeader": "TOOT days (round up to the nearest whole day)",
@@ -317,7 +316,7 @@
     },
     {
       "pageName": "Good Medical Practice: Declarations",
-      "importantTxtName": "gmpDeclarationsInstructions",
+      "content": ["gmpDeclarationsInstructions"],
       "sections": [
         {
           "sectionHeader": "Declarations",
@@ -375,8 +374,10 @@
     },
     {
       "pageName": "Summary of previous resolved Form R Declarations",
-      "expanderLinkName": "formRDeclarationsExplained",
-      "importantTxtName": "previousResolvedDecsInstructions",
+      "content": [
+        "previousResolvedDecsInstructions",
+        "formRDeclarationsExplained"
+      ],
       "sections": [
         {
           "sectionHeader": "Resolved Declarations (declared on previous Form R)",
@@ -432,8 +433,10 @@
     },
     {
       "pageName": "Summary of previous unresolved Form R Declarations",
-      "importantTxtName": "previousUnresolvedDecsInstructions",
-      "expanderLinkName": "formRDeclarationsExplained",
+      "content": [
+        "previousUnresolvedDecsInstructions",
+        "formRDeclarationsExplained"
+      ],
       "sections": [
         {
           "sectionHeader": "Unresolved Declarations (declared on previous Form R)",
@@ -463,8 +466,7 @@
     },
     {
       "pageName": "Summary of new resolved Form R Declarations",
-      "importantTxtName": "newResolvedDecsInstructions",
-      "expanderLinkName": "formRDeclarationsExplained",
+      "content": ["newResolvedDecsInstructions", "formRDeclarationsExplained"],
       "sections": [
         {
           "sectionHeader": "Resolved Declarations (new)",
@@ -520,8 +522,10 @@
     },
     {
       "pageName": "Summary of new unresolved Form R Declarations",
-      "importantTxtName": "newUnresolvedDecsInstructions",
-      "expanderLinkName": "formRDeclarationsExplained",
+      "content": [
+        "newUnresolvedDecsInstructions",
+        "formRDeclarationsExplained"
+      ],
       "sections": [
         {
           "sectionHeader": "Unresolved Declarations (new)",
@@ -551,7 +555,7 @@
     },
     {
       "pageName": "COVID 19 self-assessment & declarations",
-      "importantTxtName": "covid19ImportantNotice",
+      "content": ["covid19ImportantNotice"],
       "sections": [
         {
           "sectionHeader": "COVID 19 self-assessment & declarations",

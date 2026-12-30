@@ -1,6 +1,6 @@
 import { WarningCallout } from "nhsuk-react-components";
 import { Link } from "react-router-dom";
-import { tier2SkilledWorkerVisaInfo } from "../../../utilities/Constants";
+import { tier2SkilledWorkerVisaInfo } from "../../utilities/Constants";
 
 type ImportantText = {
   txtName: string;
@@ -42,7 +42,7 @@ type DisplayText = {
   [key: string]: JSX.Element;
 };
 
-const displayText: DisplayText = {
+export const displayText: DisplayText = {
   formAImportantNotice: (
     <>
       <p>

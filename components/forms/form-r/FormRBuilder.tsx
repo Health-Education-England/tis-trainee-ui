@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { FormRunner } from "../../form-runner/FormRunner";
 import { useFormContext } from "../../form-runner/FormContext";
+import { formContentBlocks } from "../formContentBlocks";
 import { AppForm } from "../../../models/FormName";
 import { useAppSelector } from "../../../redux/hooks/hooks";
 import { selectTraineeProfile } from "../../../redux/slices/traineeProfileSlice";
@@ -104,6 +105,7 @@ export function FormRBuilder({
       {...draft}
       options={{ ...options, arcpOptions, linkedProgrammeOptions }}
       validationSchema={validationSchema}
+      contentBlocks={formContentBlocks}
       pageNotices={{ [PROG_LINK_PAGE_NAME]: linkageNotice }}
     />
   );

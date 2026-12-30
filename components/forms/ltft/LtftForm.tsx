@@ -13,6 +13,7 @@ import Loading from "../../common/Loading";
 import { AppForm, FormName } from "../../../models/FormName";
 import { FormProvider } from "../../form-runner/FormContext";
 import { FormRunner } from "../../form-runner/FormRunner";
+import { formContentBlocks } from "../formContentBlocks";
 import ltftJson from "./ltft.json";
 import { LtftKeptStartDateNotice } from "./LtftKeptStartDateNotice";
 import { LtftRotationWindowNotice } from "./LtftRotationWindowNotice";
@@ -95,6 +96,7 @@ export function LtftForm({ pmOptions }: Readonly<LtftFormProps>) {
           {...draft}
           options={{ yesNo, ltftReasons, ltftRoles, pmOptions }}
           validationSchema={ltftValidationSchema}
+          contentBlocks={formContentBlocks}
           pageNotices={{
             [LTFT_PROGRAMME_PAGE_NAME]: <LtftRotationWindowNotice />,
             [LTFT_START_DATE_PAGE_NAME]: <LtftKeptStartDateNotice />

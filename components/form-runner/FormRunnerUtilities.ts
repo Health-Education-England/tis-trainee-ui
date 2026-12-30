@@ -10,17 +10,23 @@ import type {
   Warning
 } from "./FormTypes";
 
-function findMatcher<T>(matchers: Record<string, T>, name: string): T {
-  const matcher = matchers[name];
-  if (!matcher) {
+export function findByName<T>(
+  items: Record<string, T>,
+  name: string,
+  description: string
+): T {
+  if (!(name in items)) {
     throw new Error(
-      `Note to dev: "${name}" is not a matcher in the form runner. Use one of: ${Object.keys(
-        matchers
+      `Note to dev: "${name}" is not ${description}. Use one of: ${Object.keys(
+        items
       ).join(", ")}`
     );
   }
-  return matcher;
+  return items[name];
 }
+
+const findMatcher = <T>(matchers: Record<string, T>, name: string) =>
+  findByName(matchers, name, "a matcher in the form runner");
 
 type WarningMatcher = (value: string, warning: Warning) => boolean;
 

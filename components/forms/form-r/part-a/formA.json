@@ -37,8 +37,7 @@
     },
     {
       "pageName": "Personal Details",
-      "importantTxtName": "formAImportantNotice",
-      "expanderLinkName": "dataSource",
+      "content": ["formAImportantNotice", "dataSource"],
       "sections": [
         {
           "sectionHeader": "Personal Details",
@@ -251,7 +250,7 @@
     },
     {
       "pageName": "Programme Details",
-      "expanderLinkName": "postTypes",
+      "content": ["postTypes"],
       "sections": [
         {
           "sectionHeader": "Programme",

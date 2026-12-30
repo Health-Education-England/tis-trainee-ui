@@ -22,6 +22,7 @@ export type FormRunnerFooterProps = {
 type FormRunnerProps = {
   options: any;
   validationSchema: any;
+  contentBlocks?: Record<string, React.ReactNode>;
   pageNotices?: Record<string, React.ReactNode>;
   initialPage?: number;
   initialField?: string;
@@ -36,6 +37,7 @@ const CONTINUE_BUTTON = "navNext";
 export function FormRunner({
   options,
   validationSchema,
+  contentBlocks,
   pageNotices,
   initialPage = 0,
   initialField,
@@ -120,6 +122,7 @@ export function FormRunner({
       <FormPage
         options={options}
         validationSchema={validationSchema}
+        contentBlocks={contentBlocks}
         pageNotices={pageNotices}
         currentPage={currentPage}
         initialField={initialField}

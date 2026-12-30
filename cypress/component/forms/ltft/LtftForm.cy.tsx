@@ -16,7 +16,7 @@ import {
   ltftDiscussionText2,
   ltftReasonsText1,
   ltftTier2VisaImportantText1
-} from "../../../../components/form-runner/form-sections/ImportantText";
+} from "../../../../components/common/ImportantText";
 import { LtftObjNew } from "../../../../models/LtftTypes";
 import { makeValidProgrammeOptions } from "../../../../utilities/ltftUtilities";
 import {

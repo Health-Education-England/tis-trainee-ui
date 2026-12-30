@@ -2,7 +2,7 @@ import { useState } from "react";
 import { mount } from "cypress/react";
 import { FormProvider } from "../../../components/form-runner/FormContext";
 import { FormPage } from "../../../components/form-runner/FormPage";
-import { FormData } from "../../../components/form-runner/FormTypes";
+import { Form, FormData } from "../../../components/form-runner/FormTypes";
 import {
   FormDataProbe,
   runnerTestForm,
@@ -10,6 +10,16 @@ import {
   runnerTestSchema,
   validRunnerData
 } from "./runnerTestForm";
+
+const testContentBlocks = {
+  teaAdvice: <p>Tea advice</p>,
+  petAdvice: <p>Pet advice</p>
+};
+
+const formWithContent = (content: string[]): Form => ({
+  ...runnerTestForm,
+  pages: [{ ...runnerTestForm.pages[0], content }, runnerTestForm.pages[1]]
+});
 
 type TestAppProps = {
   startPage?: number;
@@ -31,6 +41,7 @@ function TestApp({
       <FormPage
         options={runnerTestOptions}
         validationSchema={runnerTestSchema}
+        contentBlocks={testContentBlocks}
         pageNotices={{
           "Your details": <p data-cy="detailsNotice">A page notice</p>
         }}
@@ -55,13 +66,14 @@ function TestApp({
 // Note: no Redux store or router here, so these tests fail if FormPage starts to need either.
 const mountPage = (
   initialData: FormData,
-  props: Omit<TestAppProps, "onContinue"> = {}
+  props: Omit<TestAppProps, "onContinue"> = {},
+  jsonForm: Form = runnerTestForm
 ) =>
   mount(
     <FormProvider
       initialData={initialData}
       initialPageFields={[]}
-      jsonForm={runnerTestForm}
+      jsonForm={jsonForm}
     >
       <TestApp onContinue={cy.stub().as("onContinue")} {...props} />
     </FormProvider>
@@ -92,6 +104,39 @@ describe("FormPage - page layout", () => {
     cy.get("[data-cy=reference-input]")
       .should("have.value", "REF-1")
       .and("have.attr", "readonly");
+  });
+});
+
+describe("FormPage - content blocks", () => {
+  const pageParagraphs = "[data-cy=progress-header] > p";
+
+  it("should show a page's content in the order the form lists it, above the page notice", () => {
+    mountPage({ address: {} }, {}, formWithContent(["petAdvice", "teaAdvice"]));
+
+    cy.get(pageParagraphs).should($paragraphs => {
+      expect([...$paragraphs].map(p => p.textContent)).to.deep.equal([
+        "Pet advice",
+        "Tea advice",
+        "A page notice"
+      ]);
+    });
+  });
+
+  it("should show no content on a page that lists none", () => {
+    mountPage({ address: {} });
+
+    cy.get(pageParagraphs).should("have.text", "A page notice");
+  });
+
+  it("should throw an error naming the valid blocks when the form lists an unknown one", () => {
+    const onError = cy.stub().as("onError").returns(false);
+    cy.on("uncaught:exception", err => onError(err.message));
+    mountPage({ address: {} }, {}, formWithContent(["teaAdvise"]));
+
+    cy.get("@onError").should(
+      "have.been.calledWithMatch",
+      '"teaAdvise" is not in the contentBlocks passed to FormRunner. Use one of: teaAdvice, petAdvice'
+    );
   });
 });
 

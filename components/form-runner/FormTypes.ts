@@ -52,8 +52,7 @@ export type FormData = {
 };
 type Page = {
   pageName: string;
-  importantTxtName?: string;
-  expanderLinkName?: string;
+  content?: string[];
   sections: Section[];
 };
 export type Section = {
