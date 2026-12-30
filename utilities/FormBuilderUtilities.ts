@@ -10,11 +10,8 @@ import {
   updatedFormALifecycleState
 } from "../redux/slices/formASlice";
 import store from "../redux/store/store";
-import type {
-  Form,
-  FormData,
-  FormName
-} from "../components/form-runner/FormTypes";
+import type { FormData } from "../components/form-runner/FormTypes";
+import type { AppForm, FormName } from "../models/FormName";
 import { showFormField } from "../components/form-runner/FormRunnerUtilities";
 import {
   saveFormB,
@@ -255,7 +252,7 @@ export async function openPrefilledFormR(
 }
 // NOTE: This function sets the hidden form fields to null whilst retaining the precious formData for submission
 export function setFormRDataForSubmit(
-  jsonForm: Form,
+  jsonForm: AppForm,
   formData: FormRPartA | FormRPartB
 ): FormRPartA | FormRPartB {
   const { programmeMemberships } =
@@ -326,7 +323,7 @@ function setBlankWorkSitesToNull(formData: FormRPartB): FormRPartB {
 function prepFormRData(
   formData: Extract<FormDataType, FormRPartA | FormRPartB>,
   isSubmit: boolean,
-  jsonForm: Form
+  jsonForm: AppForm
 ) {
   if (isSubmit) {
     return setFormRDataForSubmit(jsonForm, formData);
@@ -435,7 +432,7 @@ const getSaveStatus = (formName: string) => {
 export type FormDataType = FormRPartA | FormRPartB | LtftObjNew;
 
 export async function saveDraftForm(
-  jsonForm: Form,
+  jsonForm: AppForm,
   formData: FormDataType,
   isQuiet: boolean = false,
   isSubmit: boolean = false,
@@ -474,7 +471,7 @@ export async function saveDraftForm(
 }
 
 export async function saveFormQuietly(
-  jsonForm: Form,
+  jsonForm: AppForm,
   formData: FormDataType
 ): Promise<boolean> {
   try {

@@ -3,9 +3,10 @@ import {
   FormRunnerFooterProps,
   SaveButton
 } from "../../components/form-runner/FormRunner";
-import { Form, FormData } from "../../components/form-runner/FormTypes";
+import { FormData } from "../../components/form-runner/FormTypes";
 import { StartOverButton } from "../../components/forms/StartOverButton";
 import { LeavePageGuard } from "../../components/common/LeavePageGuard";
+import { AppForm } from "../../models/FormName";
 import { LifeCycleState } from "../../models/LifeCycleState";
 import {
   continueToConfirm,
@@ -15,7 +16,7 @@ import {
   saveFormQuietly
 } from "../FormBuilderUtilities";
 
-export function useDraftForm(form: Form, formData?: FormData) {
+export function useDraftForm(form: AppForm, formData?: FormData) {
   const fieldName = useLocation<{ fieldName?: string }>().state?.fieldName;
   const isUnsubmittedLtft = formData?.status?.current?.state === "UNSUBMITTED";
   const isUnsubmitted =

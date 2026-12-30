@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { FormRunner } from "../../form-runner/FormRunner";
 import { useFormContext } from "../../form-runner/FormContext";
-import { Form } from "../../form-runner/FormTypes";
+import { AppForm } from "../../../models/FormName";
 import { useAppSelector } from "../../../redux/hooks/hooks";
 import { selectTraineeProfile } from "../../../redux/slices/traineeProfileSlice";
 import {
@@ -35,7 +35,7 @@ export function FormRBuilder({
   prefillResult
 }: Readonly<FormRBuilderProps>) {
   const { formData, setFormData, jsonForm } = useFormContext();
-  const draft = useDraftForm(jsonForm as Form, formData);
+  const draft = useDraftForm(jsonForm as AppForm, formData);
   const programmesArr =
     useAppSelector(selectTraineeProfile).programmeMemberships;
 

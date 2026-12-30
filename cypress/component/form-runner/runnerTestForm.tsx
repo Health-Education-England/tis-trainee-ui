@@ -8,12 +8,13 @@ import {
   FormProvider,
   useFormContext
 } from "../../../components/form-runner/FormContext";
-import { Form, FormData } from "../../../components/form-runner/FormTypes";
+import { FormData } from "../../../components/form-runner/FormTypes";
+import { AppForm } from "../../../models/FormName";
 import { stubFormSaves } from "../../support/stubFormSaves";
 import { resetToInitFormA } from "../../../redux/slices/formASlice";
 
 // Note: the runner doesn't use the form name, but the useDraftForm tests save this one as Form A.
-export const runnerTestForm: Form = {
+export const runnerTestForm: AppForm = {
   name: "formA",
   declarations: [],
   pages: [

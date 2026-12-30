@@ -1,8 +1,9 @@
 import dayjs from "dayjs";
-import ltftJson from "../../forms/ltft/ltft.json";
-import { Field, Form } from "../FormTypes";
+import { Field, Warning } from "../FormTypes";
 import {
   clearHiddenFieldValues,
+  getComputedValue,
+  getFieldWarningMsgs,
   hasSameAnswers,
   showFormField
 } from "../FormRunnerUtilities";
@@ -74,6 +75,62 @@ describe("showFormField", () => {
     expect(showFormField(field, { first: true, second: null })).toBe(false);
     expect(showFormField(field, { first: false, second: "a" })).toBe(false);
   });
+
+  it("names a matcher it does not know instead of hiding the field", () => {
+    const field = makeField({
+      visibleIf: { matcher: "valueInLost" as any, field: "first", values: [1] }
+    });
+    expect(() => showFormField(field, { first: 1 })).toThrow(
+      '"valueInLost" is not a matcher in the form runner. Use one of: valueInList'
+    );
+  });
+});
+
+describe("getFieldWarningMsgs", () => {
+  describe("valueNotInList matcher", () => {
+    const numberWarning: Warning = {
+      matcher: "valueNotInList",
+      values: [50, 100],
+      msgText: "not a listed number"
+    };
+    const textWarning: Warning = {
+      matcher: "valueNotInList",
+      values: ["green", "black"],
+      msgText: "not a listed tea"
+    };
+
+    it.each([75, "75", "0"])("warns when %p is not in the list", value => {
+      expect(getFieldWarningMsgs(value, [numberWarning])).toEqual([
+        "not a listed number"
+      ]);
+    });
+
+    it.each([50, "50", "050", ""])("does not warn for %p", value => {
+      expect(getFieldWarningMsgs(value, [numberWarning])).toEqual([]);
+    });
+
+    it("compares text values too", () => {
+      expect(getFieldWarningMsgs("red", [textWarning])).toEqual([
+        "not a listed tea"
+      ]);
+      expect(getFieldWarningMsgs("green", [textWarning])).toEqual([]);
+    });
+  });
+
+  it("names a matcher it does not know instead of skipping the warning", () => {
+    const warning: Warning = { matcher: "postcodeTset" as any, msgText: "" };
+    expect(() => getFieldWarningMsgs("M1 1AA", [warning])).toThrow(
+      '"postcodeTset" is not a matcher in the form runner. Use one of: prevDateTest, postcodeTest, valueNotInList'
+    );
+  });
+});
+
+describe("getComputedValue", () => {
+  it("gives the date a number of weeks from today", () => {
+    expect(getComputedValue({ weeksFromToday: 3 })).toBe(
+      dayjs().add(3, "week").format("YYYY-MM-DD")
+    );
+  });
 });
 
 describe("clearHiddenFieldValues", () => {
@@ -114,35 +171,6 @@ describe("clearHiddenFieldValues", () => {
   it("returns the same object reference when nothing needs clearing", () => {
     const formData = { reasonsSelected: "caring", reasonsOtherDetail: null };
     expect(clearHiddenFieldValues([otherDetailField], formData)).toBe(formData);
-  });
-
-  describe("LTFT No-path startDate", () => {
-    const startDatePage = (ltftJson as Form).pages.find(
-      page => page.pageName === "Start date"
-    );
-    const startDateFields = startDatePage
-      ? startDatePage.sections.flatMap(section => section.fields)
-      : [];
-
-    it("keeps a stamped startDate when a No-path form revisits the Start date page", () => {
-      const stamped = dayjs().add(16, "week").format("YYYY-MM-DD");
-      const result = clearHiddenFieldValues(startDateFields, {
-        canGiveCompliantStartDate: false,
-        startDate: stamped,
-        exceptionalReasonsDate: dayjs().add(8, "week").format("YYYY-MM-DD")
-      });
-      expect(result.startDate).toBe(stamped);
-      expect(result.exceptionalReasonsDate).not.toBeNull();
-    });
-
-    it("keeps startDate on the Yes path, where its visibleIf passes", () => {
-      const entered = dayjs().add(20, "week").format("YYYY-MM-DD");
-      const result = clearHiddenFieldValues(startDateFields, {
-        canGiveCompliantStartDate: true,
-        startDate: entered
-      });
-      expect(result.startDate).toBe(entered);
-    });
   });
 });
 

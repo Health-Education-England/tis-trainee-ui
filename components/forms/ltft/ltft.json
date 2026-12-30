@@ -63,7 +63,8 @@
               "maxDigits": 3,
               "warnings": [
                 {
-                  "matcher": "ltftStandardWteTest",
+                  "matcher": "valueNotInList",
+                  "values": [0, 50, 60, 70, 80, 100],
                   "msgText": "Warning: A bespoke working hours arrangement (i.e. other than 100%, 80%, 70%, 60% or 50%) will require Dean approval."
                 }
               ]
@@ -98,7 +99,7 @@
                 "field": "canGiveCompliantStartDate",
                 "values": [true]
               },
-              "computedValue": "ltft16WeeksNoticeDate"
+              "computedValue": { "weeksFromToday": 16 }
             },
             {
               "name": "startDate",
@@ -129,7 +130,7 @@
                   "values": [null, ""]
                 }
               ],
-              "computedValue": "ltft16WeeksNoticeDate"
+              "computedValue": { "weeksFromToday": 16 }
             },
             {
               "name": "exceptionalReasons",

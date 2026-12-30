@@ -1,4 +1,4 @@
-import { Form } from "../../components/form-runner/FormTypes";
+import { AppForm } from "../../models/FormName";
 import { FormRPartA } from "../../models/FormRPartA";
 import { FormRPartB } from "../../models/FormRPartB";
 import { useAppSelector } from "../../redux/hooks/hooks";
@@ -18,18 +18,18 @@ export const useFormRViewConfig = (formType: "A" | "B") => {
   const activeCovid = useAppSelector(state => state.formB.displayCovid);
   const isPHnonMed = useIsPhNonMedic();
 
-  let formJson: Form;
+  let formJson: AppForm;
   let validationSchemaForView: any;
 
   if (formType === "A") {
-    formJson = isPHnonMed ? (formAJsonPH as Form) : (formAJson as Form);
+    formJson = isPHnonMed ? (formAJsonPH as AppForm) : (formAJson as AppForm);
     validationSchemaForView = isPHnonMed
       ? formAValidationSchemaPH
       : formAValidationSchema;
   } else {
     const baseFormJson = isPHnonMed
-      ? (formBJsonPH as Form)
-      : (formBJson as Form);
+      ? (formBJsonPH as AppForm)
+      : (formBJson as AppForm);
     validationSchemaForView = isPHnonMed
       ? getFormBValidationSchemaPH(activeCovid)
       : getFormBValidationSchema(activeCovid);

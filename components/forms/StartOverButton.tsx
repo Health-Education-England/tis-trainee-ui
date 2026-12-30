@@ -7,7 +7,7 @@ import {
   isFormDeleted
 } from "../../utilities/FormBuilderUtilities";
 import store from "../../redux/store/store";
-import { FormName } from "../form-runner/FormTypes";
+import { FormName } from "../../models/FormName";
 import { ActionModal } from "../common/ActionModal";
 
 const startOverWarningText =

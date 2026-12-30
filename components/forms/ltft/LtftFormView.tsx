@@ -7,7 +7,7 @@ import {
 import { useFormLoad } from "../../../utilities/hooks/useFormLoad";
 import { useSelectFormData } from "../../../utilities/hooks/useSelectFormData";
 import { FormErrors } from "../../form-runner/FormErrors";
-import { Form as FormType, FormName } from "../../form-runner/FormTypes";
+import { AppForm, FormName } from "../../../models/FormName";
 import ltftJson from "./ltft.json";
 import FormReview from "../../form-runner/FormReview";
 import { useState } from "react";
@@ -24,7 +24,6 @@ import Declarations from "../Declarations";
 import { StartOverButton } from "../StartOverButton";
 import { EditFieldLink } from "../EditFieldLink";
 import { saveDraftForm } from "../../../utilities/FormBuilderUtilities";
-import { computedValueGenerators } from "../../form-runner/FormRunnerUtilities";
 import { useFormReviewErrors } from "../../../utilities/hooks/useFormReviewErrors";
 import { useSubmitting } from "../../../utilities/hooks/useSubmitting";
 import TextInputField from "../TextInputField";
@@ -54,7 +53,7 @@ export const LtftFormView = () => {
   const loadStatus = useFormLoad("ltft", "view");
   const canEditStatus = isLtftEditable(formData);
 
-  const formJson = ltftJson as FormType;
+  const formJson = ltftJson as AppForm;
   const [canSubmit, setCanSubmit] = useState(false);
   const [showModal, setShowModal] = useState(false);
 
@@ -285,7 +284,7 @@ function StartDateSummaryValue({
   // Note: 16 weeks notice date that will be stamped on submission (if no compliant start date is set)
   const derivedStartDate =
     formData.canGiveCompliantStartDate === false && !formData.startDate
-      ? computedValueGenerators.ltft16WeeksNoticeDate()
+      ? dayjs().add(16, "week")
       : null;
 
   if (derivedStartDate) {

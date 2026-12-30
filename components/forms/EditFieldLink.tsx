@@ -3,7 +3,7 @@ import {
   getEditPageLocation,
   setEditPageNumber
 } from "../../utilities/FormBuilderUtilities";
-import { FormName } from "../form-runner/FormTypes";
+import { FormName } from "../../models/FormName";
 import { ChangeLinkProps } from "../form-runner/FormReview";
 
 export function EditFieldLink({

@@ -10,7 +10,7 @@ import { useSelectFormData } from "../../../utilities/hooks/useSelectFormData";
 import { isLtftEditable } from "../../../utilities/ltftUtilities";
 import ErrorPage from "../../common/ErrorPage";
 import Loading from "../../common/Loading";
-import { Form, FormName } from "../../form-runner/FormTypes";
+import { AppForm, FormName } from "../../../models/FormName";
 import { FormProvider } from "../../form-runner/FormContext";
 import { FormRunner } from "../../form-runner/FormRunner";
 import ltftJson from "./ltft.json";
@@ -25,7 +25,7 @@ type LtftFormProps = {
 export function LtftForm({ pmOptions }: Readonly<LtftFormProps>) {
   const formData = useSelectFormData(ltftJson.name as FormName) as LtftObjNew;
   const loadStatus = useFormLoad("ltft", "create");
-  const formJson = ltftJson as Form;
+  const formJson = ltftJson as AppForm;
   const draft = useDraftForm(formJson, formData);
   const initialPageFields = formJson.pages[0].sections.flatMap(
     section => section.fields
@@ -89,7 +89,7 @@ export function LtftForm({ pmOptions }: Readonly<LtftFormProps>) {
       <FormProvider
         initialData={formData}
         initialPageFields={initialPageFields}
-        jsonForm={ltftJson as Form}
+        jsonForm={formJson}
       >
         <FormRunner
           {...draft}

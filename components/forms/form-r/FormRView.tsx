@@ -25,7 +25,8 @@ import { ActionModal } from "../../common/ActionModal";
 import { StartOverButton } from "../StartOverButton";
 import { EditFieldLink } from "../EditFieldLink";
 import { FormErrors } from "../../form-runner/FormErrors";
-import { Form, FormData } from "../../form-runner/FormTypes";
+import { FormData } from "../../form-runner/FormTypes";
+import { AppForm } from "../../../models/FormName";
 import Declarations from "../Declarations";
 import { FormRPartA } from "../../../models/FormRPartA";
 import { FormRPartB } from "../../../models/FormRPartB";
@@ -76,7 +77,7 @@ export function FormRView({ formType }: Readonly<UnifiedFormRViewProps>) {
 
 type FormReviewViewProps = {
   formData: FormData;
-  formJson: Form;
+  formJson: AppForm;
   validationSchemaForView?: any;
   formOptions?: any;
 };

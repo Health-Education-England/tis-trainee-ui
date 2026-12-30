@@ -1,7 +1,7 @@
 import * as Yup from "yup";
 import dayjs from "dayjs";
 import type {
-  ComputedValueName,
+  ComputedValue,
   Field,
   FormData,
   MatcherName,
@@ -10,31 +10,35 @@ import type {
   Warning
 } from "./FormTypes";
 
+function findMatcher<T>(matchers: Record<string, T>, name: string): T {
+  const matcher = matchers[name];
+  if (!matcher) {
+    throw new Error(
+      `Note to dev: "${name}" is not a matcher in the form runner. Use one of: ${Object.keys(
+        matchers
+      ).join(", ")}`
+    );
+  }
+  return matcher;
+}
+
+type WarningMatcher = (value: string, warning: Warning) => boolean;
+
+const warningMatchers: Record<MatcherName, WarningMatcher> = {
+  prevDateTest: value => dayjs(value).isBefore(dayjs().subtract(1, "day")),
+  postcodeTest: value => !/^[A-Z]{1,2}\d{1,2}[A-Z]?\s?\d[A-Z]{2}$/i.test(value),
+  valueNotInList: (value, { values = [] }) =>
+    value !== "" &&
+    !values.some(listed =>
+      typeof listed === "number" ? listed === Number(value) : listed === value
+    )
+};
+
 export function getFieldWarningMsgs(
   inputValue: string | number,
   warnings: Warning[],
   formData?: FormData
 ): string[] {
-  const stringTypeChecks: Partial<
-    Record<MatcherName, (val: string) => boolean>
-  > = {
-    prevDateTest: (val: string) => {
-      const testDate = dayjs().subtract(1, "day");
-      return dayjs(val).isBefore(testDate);
-    },
-    postcodeTest: (val: string) =>
-      !/^[A-Z]{1,2}\d{1,2}[A-Z]?\s?\d[A-Z]{2}$/i.test(val)
-  };
-
-  const numberTypeChecks: Partial<
-    Record<MatcherName, (val: number) => boolean>
-  > = {
-    ltftStandardWteTest: (val: number) => {
-      const standard = [100, 80, 70, 60, 50];
-      return !!val && !standard.includes(val);
-    }
-  };
-
   return warnings.reduce((messages: string[], w) => {
     let valueToCheck = inputValue;
     const hasConditionalField = !!(w.conditionalField && formData);
@@ -45,23 +49,8 @@ export function getFieldWarningMsgs(
       return messages;
     }
 
-    const stringCheck = stringTypeChecks[w.matcher];
-    const numberCheck = numberTypeChecks[w.matcher];
-
-    if (stringCheck) {
-      const valStr =
-        valueToCheck === undefined || valueToCheck === null
-          ? ""
-          : String(valueToCheck);
-      if (stringCheck(valStr)) {
-        messages.push(w.msgText);
-      }
-    } else if (numberCheck) {
-      const numVal = Number(valueToCheck);
-      if (!Number.isNaN(numVal) && numberCheck(numVal)) {
-        messages.push(w.msgText);
-      }
-    }
+    const isWarning = findMatcher(warningMatchers, w.matcher);
+    if (isWarning(String(valueToCheck ?? ""), w)) messages.push(w.msgText);
     return messages;
   }, []);
 }
@@ -209,8 +198,8 @@ export function showFormField(field: Field, formData: FormData) {
   if (field.visible) return true;
   if (!field.visibleIf) return false;
   return [field.visibleIf].flat().every(cond => {
-    const matcher = visibilityMatchers[cond.matcher];
-    return !!matcher && matcher(formData[cond.field], cond);
+    const matcher = findMatcher(visibilityMatchers, cond.matcher);
+    return matcher(formData[cond.field], cond);
   });
 }
 
@@ -244,10 +233,9 @@ export function hasSameAnswers(formData: FormData, otherFormData: FormData) {
   return toComparableAnswers(formData) === toComparableAnswers(otherFormData);
 }
 
-export const computedValueGenerators: Record<ComputedValueName, () => string> =
-  {
-    ltft16WeeksNoticeDate: () => dayjs().add(16, "week").format("YYYY-MM-DD")
-  };
+export function getComputedValue({ weeksFromToday }: ComputedValue) {
+  return dayjs().add(weeksFromToday, "week").format("YYYY-MM-DD");
+}
 
 export const determineCurrentValue = (
   event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,

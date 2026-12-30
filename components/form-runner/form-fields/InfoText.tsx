@@ -1,19 +1,17 @@
 import { InsetText } from "nhsuk-react-components";
-import { computedValueGenerators } from "../FormRunnerUtilities";
-import { ComputedValueName } from "../FormTypes";
+import { getComputedValue } from "../FormRunnerUtilities";
+import { ComputedValue } from "../FormTypes";
 import { DateUtilities } from "../../../utilities/DateUtilities";
 
 type InfoTextProps = {
   name: string;
   label?: string;
-  computedValue?: ComputedValueName;
+  computedValue?: ComputedValue;
 };
 
 // Note: info text only (no input). Any "{value}" token in the label is replaced with the field's computed value (dates are shown as local dates).
 export const InfoText = ({ name, label, computedValue }: InfoTextProps) => {
-  const generatedValue = computedValue
-    ? computedValueGenerators[computedValue]()
-    : null;
+  const generatedValue = computedValue ? getComputedValue(computedValue) : null;
   const displayValue = generatedValue
     ? DateUtilities.ToLocalDate(generatedValue)
     : "";

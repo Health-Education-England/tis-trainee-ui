@@ -46,7 +46,7 @@ describe("InfoText", () => {
       <InfoText
         name="withValue"
         label="You have until {value} to reply."
-        computedValue="ltft16WeeksNoticeDate"
+        computedValue={{ weeksFromToday: 16 }}
       />
     );
 

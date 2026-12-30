@@ -18,7 +18,7 @@ export type VisibilityCondition = {
   values?: unknown[];
 };
 
-export type ComputedValueName = "ltft16WeeksNoticeDate";
+export type ComputedValue = { weeksFromToday: number };
 
 export type Field = {
   name: string;
@@ -38,7 +38,7 @@ export type Field = {
   isNumberField?: boolean;
   contributesToTotal?: string;
   readOnly?: boolean;
-  computedValue?: ComputedValueName; // Note: e.g. derived LTFT 16-week start date
+  computedValue?: ComputedValue; // Note: e.g. derived LTFT 16-week start date
   rows?: number;
   isMultiSelect?: boolean;
   hint?: string;
@@ -61,23 +61,20 @@ export type Section = {
   fields: Field[];
   objectFields?: Field[];
 };
-export type FormName = "formA" | "formB" | "ltft";
 export type FormDeclaration = {
   name: string;
   label: string;
 };
 export type Form = {
-  name: FormName;
+  name: string;
   pages: Page[];
   declarations: FormDeclaration[];
 };
-export type MatcherName =
-  | "prevDateTest"
-  | "postcodeTest"
-  | "ltftStandardWteTest";
+export type MatcherName = "prevDateTest" | "postcodeTest" | "valueNotInList";
 
 export type Warning = {
   matcher: MatcherName;
+  values?: (string | number)[];
   msgText: string;
   conditionalField?: string;
 };

@@ -24,7 +24,7 @@ import formAJson from "../../components/forms/form-r/part-a/formA.json";
 import formBJson from "../../components/forms/form-r/part-b/formB.json";
 import { formANew } from "../../mock-data/draft-formr-parta";
 import { draftFormRPartB } from "../../mock-data/draft-formr-partb";
-import { Form, FormName } from "../../components/form-runner/FormTypes";
+import { AppForm, FormName } from "../../models/FormName";
 import { FormRPartA } from "../../models/FormRPartA";
 import { FormRPartB } from "../../models/FormRPartB";
 import history from "../../components/navigation/history";
@@ -86,7 +86,7 @@ describe("Get the latest 'draft' form version to open ", () => {
 describe("Set formData for submit", () => {
   it("should set user-input hidden form fields to null before submit", () => {
     const result = setFormRDataForSubmit(
-      formAJson as Form,
+      formAJson as AppForm,
       formANew as FormRPartA
     );
     expect((result as FormRPartA).cctSpecialty1).toBeNull();
@@ -111,7 +111,7 @@ describe("For submission, set blank work site data to null", () => {
 
   it("should set blank site details to null before submission", () => {
     const result = setFormRDataForSubmit(
-      formBJson as Form,
+      formBJson as AppForm,
       formBWithBlankSites
     ) as FormRPartB;
     expect(result.work[0].site).toBeNull();
@@ -121,7 +121,7 @@ describe("For submission, set blank work site data to null", () => {
 
   it("should leave non-blank site details untouched before submit", () => {
     const result = setFormRDataForSubmit(
-      formBJson as Form,
+      formBJson as AppForm,
       formBWithBlankSites
     ) as FormRPartB;
     expect(result.work[1]).toEqual(draftFormRPartB.work[1]);
@@ -136,7 +136,7 @@ describe("Set formData programmeName for submit", () => {
   it("should derive programme name and local office from the linked programme before submit", () => {
     const linkedProgramme = mockTraineeProfile.programmeMemberships[0];
     const result = setFormRDataForSubmit(
-      formAJson as Form,
+      formAJson as AppForm,
       {
         ...formANew,
         programmeMembershipId: linkedProgramme.tisId
@@ -156,7 +156,7 @@ describe("Set formData programmeName for submit", () => {
 
   it("should fall back to the saved prog name and local office if the profile no longer has the prog used for the original linkage.", () => {
     const result = setFormRDataForSubmit(
-      formAJson as Form,
+      formAJson as AppForm,
       {
         ...formANew,
         programmeMembershipId: "no-longer-in-the-profile-data",
