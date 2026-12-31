@@ -449,4 +449,37 @@ describe("useDraftForm - saving", () => {
     cy.get('[data-cy="submitBtn-Start over"]').click();
     cy.wrap(history).its("location.pathname").should("eq", "/formr-a");
   });
+
+  it("should not let the trainee save while Start over is deleting the form", () => {
+    let finishDelete: () => void;
+    cy.stub(FormsService.prototype, "deleteTraineeFormRPartA").returns(
+      new Promise(resolve => {
+        finishDelete = () => resolve({});
+      })
+    );
+    store.dispatch(updatedNewFormId("test-form-1"));
+    mountForm(validRunnerData);
+
+    cy.get("[data-cy=startOverButton]").click();
+    cy.get('[data-cy="submitBtn-Start over"]').click();
+    cy.get("[data-cy=navNext]").should("be.disabled");
+    cy.get("[data-cy=BtnSaveExit-formA]").should("be.disabled");
+    cy.get("[data-cy=startOverButton]").should("be.disabled");
+    cy.then(() => finishDelete());
+    shouldBeAt("/formr-a");
+    cy.get("@updateFormA").should("not.have.been.called");
+  });
+
+  it("should let the trainee save again when Start over fails", () => {
+    cy.stub(FormsService.prototype, "deleteTraineeFormRPartA").rejects(
+      new Error("delete failed")
+    );
+    store.dispatch(updatedNewFormId("test-form-1"));
+    mountForm(validRunnerData);
+
+    cy.get("[data-cy=startOverButton]").click();
+    cy.get('[data-cy="submitBtn-Start over"]').click();
+    cy.get("[data-cy=navNext]").should("not.be.disabled").click();
+    cy.get(header).should("contain.text", "Part 2 of 2");
+  });
 });

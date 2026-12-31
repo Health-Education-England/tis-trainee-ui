@@ -133,6 +133,46 @@ describe("Form R routes", () => {
     cy.contains("Failed to load your Form R").should("not.exist");
   });
 
+  it("doesn't let the trainee save or submit from review while Start over is deleting the form", () => {
+    let finishDelete: () => void;
+    cy.stub(FormsService.prototype, "deleteTraineeFormRPartA").returns(
+      new Promise(resolve => {
+        finishDelete = () => resolve({});
+      })
+    );
+    store.dispatch(
+      updatedFormA({
+        ...formASavedDraft,
+        programmeSpecialty: "my specialty",
+        completionDate: "2030-12-31",
+        isArcp: false,
+        programmeMembershipId: "pm-id-123"
+      })
+    );
+    mountAt(`/formr-a/${savedId}/view`);
+    cy.get('[data-cy="isCorrect"]').check();
+    cy.get('[data-cy="willKeepInformed"]').check();
+    cy.get('[data-cy="BtnSubmit"]').should("not.be.disabled");
+
+    cy.get('[data-cy="startOverButton"]').click();
+    cy.get('[data-cy="submitBtn-Start over"]').click();
+    ["BtnSubmit", "BtnSaveDraft", "startOverButton"].forEach(button =>
+      cy.get(`[data-cy="${button}"]`).should("be.disabled")
+    );
+    cy.then(() => finishDelete());
+    shouldBeAt("/formr-a");
+  });
+
+  it("doesn't offer Start over on review during a save", () => {
+    cy.stub(FormsService.prototype, "updateTraineeFormRPartA").returns(
+      new Promise(() => {})
+    );
+    mountAt(`/formr-a/${savedId}/view`);
+
+    cy.get('[data-cy="BtnSaveDraft"]').click();
+    cy.get('[data-cy="startOverButton"]').should("be.disabled");
+  });
+
   it("returns home after saving a new form for the first time from review", () => {
     cy.stub(FormsService.prototype, "saveTraineeFormRPartA")
       .as("save")

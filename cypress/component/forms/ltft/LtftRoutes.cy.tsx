@@ -14,7 +14,8 @@ import { updatedTraineeProfileData } from "../../../../redux/slices/traineeProfi
 import { updatedUserFeatures } from "../../../../redux/slices/userSlice";
 import {
   mockLtftDraftFirstSuccessSaveResponseDto,
-  mockLtftNewFormObj
+  mockLtftNewFormObj,
+  mockLtftSubmittedFormObj
 } from "../../../../mock-data/mock-ltft-data";
 import {
   mockTraineeProfile,
@@ -114,6 +115,55 @@ describe("LTFT routes", () => {
     cy.get('[data-cy="BtnSubmit"]').should("be.disabled");
     cy.get('[data-cy="errorSummary"]').should("exist");
     cy.get('[data-cy="BtnSaveDraft"]').should("not.be.disabled");
+  });
+
+  it("doesn't let the trainee save or submit from review while Start over is deleting the form", () => {
+    let finishDelete: () => void;
+    cy.stub(FormsService.prototype, "deleteLtft").returns(
+      new Promise(resolve => {
+        finishDelete = () => resolve({});
+      })
+    );
+    store.dispatch(
+      updatedLtft({
+        ...mockLtftSubmittedFormObj,
+        name: "",
+        canGiveCompliantStartDate: true,
+        startDate: dayjs().add(20, "week").format("YYYY-MM-DD"),
+        exceptionalReasons: null,
+        exceptionalReasonsDate: null,
+        declarations: {
+          discussedWithTpd: true,
+          informationIsCorrect: null,
+          notGuaranteed: null
+        },
+        status: savedDto.status
+      })
+    );
+    mountAt(`/ltft/${savedId}/view`);
+    cy.get('[data-cy="informationIsCorrect"]').check();
+    cy.get('[data-cy="notGuaranteed"]').check();
+    cy.get('[data-cy="name"]').type("my application");
+    cy.get('[data-cy="BtnSubmit"]').should("not.be.disabled");
+
+    cy.get('[data-cy="startOverButton"]').click();
+    cy.get('[data-cy="submitBtn-Start over"]').click();
+    ["BtnSubmit", "BtnSaveDraft", "startOverButton"].forEach(button =>
+      cy.get(`[data-cy="${button}"]`).should("be.disabled")
+    );
+    cy.then(() => finishDelete());
+    shouldBeAt("/ltft");
+  });
+
+  it("doesn't offer Start over on review during a save", () => {
+    cy.stub(FormsService.prototype, "updateLtft").returns(
+      new Promise(() => {})
+    );
+    stubLoad(savedDto);
+    mountAt(`/ltft/${savedId}/view`);
+
+    cy.get('[data-cy="BtnSaveDraft"]').click();
+    cy.get('[data-cy="startOverButton"]').should("be.disabled");
   });
 
   it("offers the way back to review on an unsubmitted form", () => {

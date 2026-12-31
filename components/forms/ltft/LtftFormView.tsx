@@ -1,4 +1,4 @@
-import { useAppDispatch } from "../../../redux/hooks/hooks";
+import { useAppDispatch, useAppSelector } from "../../../redux/hooks/hooks";
 import { Redirect } from "react-router-dom";
 import {
   updatedLtft,
@@ -51,6 +51,7 @@ export const LtftFormView = () => {
   const { isSubmitting, startSubmitting, stopSubmitting } = useSubmitting();
   const formData = useSelectFormData(ltftJson.name as FormName) as LtftObjNew;
   const loadStatus = useFormLoad("ltft");
+  const isDeleting = useAppSelector(state => state.ltft.status === "deleting");
   const canEditStatus = isLtftEditable(formData);
 
   const formJson = ltftJson as AppForm;
@@ -178,7 +179,7 @@ export const LtftFormView = () => {
             initialName={formData.name ?? ""}
             currentState={formData.status?.current?.state}
             isSubmitting={isSubmitting}
-            canSubmit={canSubmit}
+            canSubmit={canSubmit && !isDeleting}
             hasErrors={hasErrors}
             onSubmit={handleSubClick}
           />
@@ -195,7 +196,7 @@ export const LtftFormView = () => {
                   await saveDraftForm(formJson, formData);
                   stopSubmitting();
                 }}
-                disabled={isSubmitting}
+                disabled={isSubmitting || isDeleting}
                 data-cy="BtnSaveDraft"
               >
                 {"Save & exit"}
@@ -206,6 +207,7 @@ export const LtftFormView = () => {
                 <StartOverButton
                   formName={formJson.name}
                   btnLocation="formView"
+                  disabled={isSubmitting}
                 />
               </Col>
             ) : null}

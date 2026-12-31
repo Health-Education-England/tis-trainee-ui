@@ -30,6 +30,7 @@ type FormRunnerProps = {
   onSave: (formData: FormData) => Promise<boolean>;
   onFinish: () => void;
   buttons?: SaveButton[];
+  isDisabled?: boolean;
   renderFooter?: (props: FormRunnerFooterProps) => React.ReactNode;
 };
 
@@ -46,6 +47,7 @@ export function FormRunner({
   onSave,
   onFinish,
   buttons = [],
+  isDisabled = false,
   renderFooter
 }: Readonly<FormRunnerProps>) {
   const { formData, jsonForm } = useFormContext();
@@ -57,6 +59,7 @@ export function FormRunner({
   const isMountedRef = useRef(false);
   const latestFormDataRef = useRef(formData);
   const isSaving = savingButton !== null;
+  const areButtonsDisabled = isSaving || isDisabled;
   const hasSaveFailed = failedPage === currentPage;
 
   useEffect(() => {
@@ -138,7 +141,11 @@ export function FormRunner({
           </ErrorSummary>
         )}
         <div className="nhsuk-button-group">
-          <Button type="submit" disabled={isSaving} data-cy={CONTINUE_BUTTON}>
+          <Button
+            type="submit"
+            disabled={areButtonsDisabled}
+            data-cy={CONTINUE_BUTTON}
+          >
             {savingButton === CONTINUE_BUTTON
               ? "Saving..."
               : "Save and continue"}
@@ -149,7 +156,7 @@ export function FormRunner({
               type={skipChecks ? "button" : "submit"}
               value={name}
               secondary
-              disabled={isSaving}
+              disabled={areButtonsDisabled}
               onClick={
                 skipChecks ? () => void saveThen(name, onSaved) : undefined
               }

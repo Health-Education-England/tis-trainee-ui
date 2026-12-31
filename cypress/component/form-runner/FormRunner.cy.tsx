@@ -194,6 +194,18 @@ describe("FormRunner", () => {
       .and("not.be.disabled");
   });
 
+  it("should disable every button when isDisabled is set", () => {
+    mountRunner({
+      isDisabled: true,
+      buttons: [{ name: "later", label: "Save for later", onSaved: cy.stub() }]
+    });
+
+    cy.get("[data-cy=navNext]")
+      .should("have.text", "Save and continue")
+      .and("be.disabled");
+    cy.get("[data-cy=later]").should("be.disabled");
+  });
+
   it("should tell the footer about unsaved changes, and let it discard them", () => {
     mountRunner({
       renderFooter: ({ isSaving, hasUnsavedChanges, discardChanges }) => (

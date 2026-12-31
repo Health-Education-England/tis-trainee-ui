@@ -6,6 +6,7 @@ import {
   getDraftFormId,
   isFormDeleted
 } from "../../utilities/FormBuilderUtilities";
+import { useAppSelector } from "../../redux/hooks/hooks";
 import store from "../../redux/store/store";
 import { FormName } from "../../models/FormName";
 import { ActionModal } from "../common/ActionModal";
@@ -29,6 +30,9 @@ export const StartOverButton = ({
   onDeleted
 }: Readonly<StartOverButtonProps>) => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const isDeleting = useAppSelector(
+    state => state[formName].status === "deleting"
+  );
   const formId =
     btnLocation === "formsList"
       ? formsListDraftId
@@ -54,7 +58,7 @@ export const StartOverButton = ({
         reverse
         type="button"
         onClick={() => setShowConfirmModal(true)}
-        disabled={disabled}
+        disabled={disabled || isDeleting}
       >
         Start over
       </Button>

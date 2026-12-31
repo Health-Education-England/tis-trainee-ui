@@ -6,6 +6,7 @@ import {
 import { FormData } from "../../components/form-runner/FormTypes";
 import { StartOverButton } from "../../components/forms/StartOverButton";
 import { LeavePageGuard } from "../../components/common/LeavePageGuard";
+import { useAppSelector } from "../../redux/hooks/hooks";
 import { AppForm } from "../../models/FormName";
 import { LifeCycleState } from "../../models/LifeCycleState";
 import {
@@ -18,6 +19,9 @@ import {
 
 export function useDraftForm(form: AppForm, formData?: FormData) {
   const history = useHistory();
+  const isDeleting = useAppSelector(
+    state => state[form.name].status === "deleting"
+  );
   const { state } = useLocation<{ fieldName?: string } | undefined>();
   const fieldName = state?.fieldName;
   const { pageSlug } = useParams<{ pageSlug?: string }>();
@@ -57,6 +61,7 @@ export function useDraftForm(form: AppForm, formData?: FormData) {
     onSave: (data: FormData) => saveFormQuietly(form, data as FormDataType),
     onFinish: goToReview,
     buttons,
+    isDisabled: isDeleting,
     renderFooter: ({
       isSaving,
       hasUnsavedChanges,
