@@ -3,6 +3,7 @@
   "pages": [
     {
       "pageName": "Your Programme",
+      "slug": "your-programme",
       "sections": [
         {
           "sectionHeader": "Your Programme",
@@ -21,6 +22,7 @@
     },
     {
       "pageName": "Working hours before change",
+      "slug": "working-hours-before-change",
       "sections": [
         {
           "sectionHeader": "Working hours before change",
@@ -42,6 +44,7 @@
     },
     {
       "pageName": "Proposed change to your working hours",
+      "slug": "proposed-working-hours",
       "sections": [
         {
           "sectionHeader": "Proposed change to your working hours",
@@ -69,6 +72,7 @@
     },
     {
       "pageName": "Start date",
+      "slug": "start-date",
       "content": ["ltftStartDateImportantText", "ltft16WeeksNotice"],
       "sections": [
         {
@@ -156,6 +160,7 @@
     },
     {
       "pageName": "Reason(s) for applying",
+      "slug": "reasons-for-applying",
       "content": ["ltftReasonsInstructions"],
       "sections": [
         {
@@ -190,6 +195,7 @@
     },
     {
       "pageName": "Supporting information",
+      "slug": "supporting-information",
       "sections": [
         {
           "sectionHeader": "Supporting information",
@@ -208,6 +214,7 @@
     },
     {
       "pageName": "Pre-approver discussions",
+      "slug": "pre-approver-discussions",
       "content": ["ltftDiscussionInstructions", "preApproverInfo"],
       "sections": [
         {
@@ -233,6 +240,7 @@
     },
     {
       "pageName": "Other discussions",
+      "slug": "other-discussions",
       "content": ["ltftOtherDiscussionsInstructions"],
       "sections": [
         {
@@ -275,6 +283,7 @@
     },
     {
       "pageName": "Skilled Worker visa status",
+      "slug": "skilled-worker-visa-status",
       "content": ["ltftTier2VisaImportantText"],
       "sections": [
         {
@@ -293,6 +302,7 @@
     },
     {
       "pageName": "Personal Details",
+      "slug": "personal-details",
       "content": ["personalDetailsCheckText", "dataSource"],
       "sections": [
         {

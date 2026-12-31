@@ -20,6 +20,7 @@ export const runnerTestForm: AppForm = {
   pages: [
     {
       pageName: "Your details",
+      slug: "your-details",
       sections: [
         {
           sectionHeader: "About you",
@@ -93,6 +94,7 @@ export const runnerTestForm: AppForm = {
     },
     {
       pageName: "Your history",
+      slug: "your-history",
       sections: [
         {
           sectionHeader: "Previous roles",

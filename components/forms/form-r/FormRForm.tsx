@@ -22,10 +22,7 @@ type UnifiedFormRFormProps = {
 };
 
 export function FormRForm({ formType }: Readonly<UnifiedFormRFormProps>) {
-  const loadStatus = useFormLoad(
-    formType === "A" ? "formA" : "formB",
-    "create"
-  );
+  const loadStatus = useFormLoad(formType === "A" ? "formA" : "formB");
   const isNewForm = loadStatus === "new";
   const basePath = formType === "A" ? "/formr-a" : "/formr-b";
   const locationState = useLocation<{

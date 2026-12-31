@@ -1,6 +1,9 @@
-import { render } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter, Router } from "react-router-dom";
+import history from "../../navigation/history";
 import { LeavePageGuard } from "../LeavePageGuard";
+
+HTMLDialogElement.prototype.showModal = jest.fn();
 
 const guard = (hasUnsavedChanges: boolean, isSaving = false) => (
   <MemoryRouter>
@@ -40,5 +43,77 @@ describe("LeavePageGuard", () => {
     const { unmount } = render(guard(true));
     unmount();
     expect(isUnloadCancelled()).toBe(false);
+  });
+
+  describe("with an allowed path", () => {
+    const formPath = "/ltft/form-1/create/";
+
+    const renderOnForm = (isSaving = false) => {
+      act(() => history.push(`${formPath}your-programme`));
+      render(
+        <Router history={history}>
+          <LeavePageGuard
+            hasUnsavedChanges
+            isSaving={isSaving}
+            allowedPath={formPath}
+          />
+        </Router>
+      );
+    };
+
+    it("lets the trainee move within the path without a warning", () => {
+      renderOnForm();
+      act(() => history.push(`${formPath}start-date`));
+
+      expect(history.location.pathname).toBe(`${formPath}start-date`);
+      expect(screen.queryByText("You have unsaved changes")).toBeNull();
+    });
+
+    it.each(["/ltft/form-1/view", "/ltft/form-2/create/start-date"])(
+      "still warns before going to %s",
+      path => {
+        renderOnForm();
+        act(() => history.push(path));
+
+        expect(history.location.pathname).toBe(`${formPath}your-programme`);
+        expect(screen.getByText("You have unsaved changes")).toBeTruthy();
+      }
+    );
+
+    it("still blocks moves within the path during a save", () => {
+      renderOnForm(true);
+      act(() => history.push(`${formPath}start-date`));
+
+      expect(history.location.pathname).toBe(`${formPath}your-programme`);
+    });
+
+    it.each(["Stay on this page", "Leave without saving"])(
+      "keeps the URL and page in step after Forward is pressed with the warning open, then '%s'",
+      async answer => {
+        const goAndWait = async (delta: number) => {
+          await act(async () => {
+            const hasMoved = new Promise(resolve =>
+              window.addEventListener("popstate", resolve, { once: true })
+            );
+            history.go(delta);
+            await hasMoved;
+          });
+        };
+        act(() => history.push("/ltft"));
+        renderOnForm();
+        act(() => history.push(`${formPath}start-date`));
+        await goAndWait(-1);
+        await goAndWait(-1);
+        expect(screen.getByText("You have unsaved changes")).toBeTruthy();
+
+        await goAndWait(1);
+        fireEvent.click(screen.getByText(answer));
+        await act(() => new Promise(resolve => setTimeout(resolve, 50)));
+
+        expect(history.location.pathname).toBe(`${formPath}your-programme`);
+        expect(window.location.pathname).toBe(`${formPath}your-programme`);
+        expect(screen.queryByText("You have unsaved changes")).toBeNull();
+      }
+    );
   });
 });

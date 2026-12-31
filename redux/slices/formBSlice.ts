@@ -21,7 +21,6 @@ interface IFormB {
   status: string;
   error: any;
   saveBtnActive: boolean;
-  editPageNumber: number;
   saveStatus: SaveStatusProps;
   isDirty: boolean;
   displayCovid: boolean;
@@ -52,7 +51,6 @@ export const initialState: IFormB = {
   status: "idle",
   error: "",
   saveBtnActive: false,
-  editPageNumber: 0,
   saveStatus: "idle",
   isDirty: false,
   displayCovid: false,
@@ -171,9 +169,6 @@ const formBSlice = createSlice({
     },
     updatesaveBtnActive: state => {
       state.saveBtnActive = !state.saveBtnActive;
-    },
-    updatedEditPageNumberB(state, action: PayloadAction<number>) {
-      return { ...state, editPageNumber: action.payload };
     },
     updatedIsDirty(state, action: PayloadAction<boolean>) {
       return { ...state, isDirty: action.payload };
@@ -367,7 +362,6 @@ export const {
   updateFormBSection,
   updateFormBPreviousSection,
   updatesaveBtnActive,
-  updatedEditPageNumberB,
   updatedIsDirty,
   updatedFormBStatus,
   updatedFormBList,

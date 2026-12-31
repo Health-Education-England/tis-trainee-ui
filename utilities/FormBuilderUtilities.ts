@@ -6,7 +6,6 @@ import {
   updateFormA,
   deleteFormA,
   resetToInitFormA,
-  updatedEditPageNumber,
   updatedFormALifecycleState
 } from "../redux/slices/formASlice";
 import store from "../redux/store/store";
@@ -18,7 +17,6 @@ import {
   updateFormB,
   deleteFormB,
   resetToInitFormB,
-  updatedEditPageNumberB,
   updatedFormBLifecycleState
 } from "../redux/slices/formBSlice";
 import { FormRPartB } from "../models/FormRPartB";
@@ -30,7 +28,6 @@ import {
   deleteLtft,
   resetToInitLtft,
   saveLtft,
-  updatedEditPageNumberLtft,
   updateLtft
 } from "../redux/slices/ltftSlice";
 import { fetchForms } from "../redux/slices/formsSlice";
@@ -54,18 +51,6 @@ export function mapItemToNewFormat(item: KeyValue): {
 
 // ----------------------------------------------------------
 // Note - Lots of these functions below repeat the same logic for formA and formB - look to combine the form slices into one slice?
-
-// This is used in useDraftForm to set the initial page value (needed because when reviewing/editing mutli-page form needs to take user to the correct page)
-export function getEditPageNumber(formName: string) {
-  if (formName === "formA") {
-    return store.getState().formA.editPageNumber;
-  } else if (formName === "formB") {
-    return store.getState().formB.editPageNumber;
-  } else if (formName === "ltft") {
-    return store.getState().ltft.editPageNumber;
-  }
-  return 0;
-}
 
 export function resetForm(formName: string) {
   if (formName === "formA") {
@@ -112,23 +97,9 @@ export function continueToConfirm(formName: FormName) {
   history.push(`/${mapFormNameToUrl(formName)}/${id}/view`);
 }
 
-// review & submit
-export function setEditPageNumber(formName: string, pageNumber: number) {
-  if (formName === "formA") {
-    store.dispatch(updatedEditPageNumber(pageNumber));
-  } else if (formName === "formB") {
-    store.dispatch(updatedEditPageNumberB(pageNumber));
-  } else if (formName === "ltft") {
-    store.dispatch(updatedEditPageNumberLtft(pageNumber));
-  }
-}
-
-export function getEditPageLocation(formName: FormName, fieldName: string) {
+export function getFormPagePath(formName: FormName, pageSlug: string) {
   const id = getDraftFormId(store.getState()[formName].formData, formName);
-  return {
-    pathname: `/${mapFormNameToUrl(formName)}/${id || "new"}/create`,
-    state: { fieldName }
-  };
+  return `/${mapFormNameToUrl(formName)}/${id || "new"}/create/${pageSlug}`;
 }
 
 // ----------------------------------------------------------------------

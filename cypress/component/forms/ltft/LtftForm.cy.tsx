@@ -2,14 +2,14 @@ import store from "../../../../redux/store/store";
 import { mount } from "cypress/react";
 import { stubFormSaves } from "../../../support/stubFormSaves";
 import { Provider } from "react-redux";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route } from "react-router-dom";
 import {
   mockLtftNewFormObj,
   mockLtftUnsubmittedFormObj
 } from "../../../../mock-data/mock-ltft-data";
 import { LtftForm } from "../../../../components/forms/ltft/LtftForm";
 import {
-  updatedEditPageNumberLtft,
+  resetToInitLtft,
   updatedLtft
 } from "../../../../redux/slices/ltftSlice";
 import {
@@ -34,8 +34,12 @@ import {
   LtftVisaError
 } from "../../../../components/forms/ltft/ltftValidationSchema";
 
-const mountLtftWithMockData = (mockLtftObj: LtftObjNew) => {
+const mountLtftWithMockData = (
+  mockLtftObj: LtftObjNew,
+  path = "/ltft/new/create"
+) => {
   stubFormSaves();
+  store.dispatch(resetToInitLtft());
   store.dispatch(updatedLtft(mockLtftObj));
   store.dispatch(updatedTraineeProfileData(mockTraineeProfile));
   const qualifyingProgrammes = ["7ab1aae3-83c2-4bb6-b1f3-99146e79b362"];
@@ -48,8 +52,12 @@ const mountLtftWithMockData = (mockLtftObj: LtftObjNew) => {
 
   mount(
     <Provider store={store}>
-      <MemoryRouter initialEntries={["/ltft/new/create"]}>
-        <LtftForm pmOptions={pmOptions} />
+      <MemoryRouter initialEntries={[path]}>
+        <Route
+          path={["/ltft/new/create/:pageSlug?", "/ltft/:id/create/:pageSlug?"]}
+        >
+          <LtftForm pmOptions={pmOptions} />
+        </Route>
       </MemoryRouter>
     </Provider>
   );
@@ -382,19 +390,17 @@ describe("LtftForm - unsubmitted No-path form with a start date set by an earlie
   const keptDate = dayjs().add(10, "weeks");
 
   beforeEach(() => {
-    store.dispatch(updatedEditPageNumberLtft(3));
-    mountLtftWithMockData({
-      ...mockLtftUnsubmittedFormObj,
-      canGiveCompliantStartDate: false,
-      startDate: keptDate.format("YYYY-MM-DD"),
-      exceptionalReasons: "My exceptional reason",
-      exceptionalReasonsDate: dayjs().add(8, "weeks").format("YYYY-MM-DD")
-    });
+    mountLtftWithMockData(
+      {
+        ...mockLtftUnsubmittedFormObj,
+        canGiveCompliantStartDate: false,
+        startDate: keptDate.format("YYYY-MM-DD"),
+        exceptionalReasons: "My exceptional reason",
+        exceptionalReasonsDate: dayjs().add(8, "weeks").format("YYYY-MM-DD")
+      },
+      "/ltft/new/create/start-date"
+    );
     cy.get("h3").contains("Part 4 of 10 - Start date");
-  });
-
-  afterEach(() => {
-    store.dispatch(updatedEditPageNumberLtft(0));
   });
 
   const checkDateIsKept = () => {

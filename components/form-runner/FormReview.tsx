@@ -5,7 +5,7 @@ import { DateUtilities, strDateRegex } from "../../utilities/DateUtilities";
 
 export type ChangeLinkProps = {
   fieldName: string;
-  pageIndex: number;
+  pageSlug: string;
   className: string;
   style: React.CSSProperties;
   children: React.ReactNode;
@@ -17,7 +17,7 @@ type VisibleFieldProps = {
   field: Field;
   formData: FormData;
   formErrors: FormErrorsType;
-  pageIndex: number;
+  pageSlug: string;
   renderChangeLink?: RenderChangeLink;
   options?: any;
   hiddenFields?: Set<string>;
@@ -28,7 +28,7 @@ function VisibleField({
   field,
   formData,
   formErrors,
-  pageIndex,
+  pageSlug,
   renderChangeLink,
   options,
   hiddenFields,
@@ -52,7 +52,7 @@ function VisibleField({
             field={nestedField}
             formData={formData[field.name]}
             formErrors={(error ?? {}) as FormErrorsType}
-            pageIndex={pageIndex}
+            pageSlug={pageSlug}
             renderChangeLink={renderChangeLink}
             options={options}
             hiddenFields={hiddenFields}
@@ -74,7 +74,7 @@ function VisibleField({
         <ArrayFieldRenderer
           fieldVal={formData[field.name]}
           field={field}
-          pageIndex={pageIndex}
+          pageSlug={pageSlug}
           renderChangeLink={renderChangeLink}
           formErrors={formErrors}
         />
@@ -111,7 +111,7 @@ function VisibleField({
               targetField={field.name}
               label={field.label ?? ""}
               renderChangeLink={renderChangeLink}
-              pageIndex={pageIndex}
+              pageSlug={pageSlug}
             />
           </SummaryList.Action>
         )}
@@ -177,7 +177,7 @@ export default function FormReview({
 }: Readonly<FormReviewProps>) {
   return (
     <div>
-      {jsonForm.pages.map((page, pageIndex) => (
+      {jsonForm.pages.map(page => (
         <div key={page.pageName}>
           <Card>
             <Card.Heading
@@ -195,7 +195,7 @@ export default function FormReview({
                     field={field}
                     formData={formData}
                     formErrors={formErrors}
-                    pageIndex={pageIndex}
+                    pageSlug={page.slug}
                     renderChangeLink={renderChangeLink}
                     options={options}
                     hiddenFields={hiddenFields}
@@ -234,7 +234,7 @@ function formatEntryValue(value: any, fieldType?: string) {
 type ArrayFieldRendererProps = {
   fieldVal: FormData[];
   field: Field;
-  pageIndex: number;
+  pageSlug: string;
   renderChangeLink?: RenderChangeLink;
   formErrors: FormErrorsType;
 };
@@ -242,7 +242,7 @@ type ArrayFieldRendererProps = {
 function ArrayFieldRenderer({
   fieldVal,
   field,
-  pageIndex,
+  pageSlug,
   renderChangeLink,
   formErrors
 }: Readonly<ArrayFieldRendererProps>) {
@@ -274,7 +274,7 @@ function ArrayFieldRenderer({
               targetField={field.name}
               label={field.label ?? ""}
               renderChangeLink={renderChangeLink}
-              pageIndex={pageIndex}
+              pageSlug={pageSlug}
             />
           ) : null
         }
@@ -298,7 +298,7 @@ function ArrayFieldRenderer({
                 targetField={`${field.name}-${index}`}
                 label={`item ${index + 1}`}
                 renderChangeLink={renderChangeLink}
-                pageIndex={pageIndex}
+                pageSlug={pageSlug}
               />
             ) : null
           }
@@ -384,19 +384,19 @@ type ChangeActionProps = {
   targetField: string;
   label: string;
   renderChangeLink: RenderChangeLink;
-  pageIndex: number;
+  pageSlug: string;
 };
 
 const ChangeLink = ({
   targetField,
   label,
   renderChangeLink,
-  pageIndex
+  pageSlug
 }: ChangeActionProps) => (
   <>
     {renderChangeLink({
       fieldName: targetField,
-      pageIndex,
+      pageSlug,
       className: "nhsuk-link--no-visited-state",
       style: { fontSize: "19px" },
       children: "Change",

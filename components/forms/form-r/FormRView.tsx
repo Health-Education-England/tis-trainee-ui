@@ -23,6 +23,7 @@ import {
 import { saveDraftForm } from "../../../utilities/FormBuilderUtilities";
 import { ActionModal } from "../../common/ActionModal";
 import { StartOverButton } from "../StartOverButton";
+import { useAppSelector } from "../../../redux/hooks/hooks";
 import { EditFieldLink } from "../EditFieldLink";
 import { FormErrors } from "../../form-runner/FormErrors";
 import { FormData } from "../../form-runner/FormTypes";
@@ -42,7 +43,7 @@ type UnifiedFormRViewProps = {
 };
 
 export function FormRView({ formType }: Readonly<UnifiedFormRViewProps>) {
-  const loadStatus = useFormLoad(formType === "A" ? "formA" : "formB", "view");
+  const loadStatus = useFormLoad(formType === "A" ? "formA" : "formB");
 
   const { formData, formJson, validationSchemaForView, formOptions } =
     useFormRViewConfig(formType);
@@ -94,6 +95,9 @@ const FormRReviewView = ({
     formData?.lifecycleState === LifeCycleState.Unsubmitted;
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isDeleting = useAppSelector(
+    state => state[formJson.name].status === "deleting"
+  );
   const [canSubmit, setCanSubmit] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
 
@@ -194,7 +198,10 @@ const FormRReviewView = ({
                 setShowSubmitModal(true);
               }}
               disabled={
-                !canSubmit || isSubmitting || Object.keys(errors).length > 0
+                !canSubmit ||
+                isSubmitting ||
+                isDeleting ||
+                Object.keys(errors).length > 0
               }
               data-cy="BtnSubmit"
             >
@@ -217,7 +224,7 @@ const FormRReviewView = ({
                   );
                   setIsSubmitting(false);
                 }}
-                disabled={isSubmitting}
+                disabled={isSubmitting || isDeleting}
                 data-cy="BtnSaveDraft"
               >
                 {"Save & exit"}
@@ -227,6 +234,7 @@ const FormRReviewView = ({
               <StartOverButton
                 formName={formJson.name}
                 btnLocation="formView"
+                disabled={isSubmitting}
               />
             </Col>
           </Row>

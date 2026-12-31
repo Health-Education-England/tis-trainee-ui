@@ -14,7 +14,8 @@ import { updatedTraineeProfileData } from "../../../../redux/slices/traineeProfi
 import { updatedUserFeatures } from "../../../../redux/slices/userSlice";
 import {
   mockLtftDraftFirstSuccessSaveResponseDto,
-  mockLtftNewFormObj
+  mockLtftNewFormObj,
+  mockLtftSubmittedFormObj
 } from "../../../../mock-data/mock-ltft-data";
 import {
   mockTraineeProfile,
@@ -71,6 +72,15 @@ describe("LTFT routes", () => {
     cy.get("h3").contains("Part 1 of 10 - Your Programme");
     cy.get("@load").should("have.been.calledOnceWith", savedId);
     cy.get('[data-cy="BtnShortcutToConfirm"]').should("not.exist");
+    shouldBeAt(`/ltft/${savedId}/create/your-programme`);
+  });
+
+  it("restores a saved draft on the page in the URL when it's refreshed", () => {
+    stubLoad(savedDto);
+    mountAt(`/ltft/${savedId}/create/start-date`);
+
+    cy.get("h3").contains("Part 4 of 10 - Start date");
+    shouldBeAt(`/ltft/${savedId}/create/start-date`);
   });
 
   it("restores an editable draft when its review page is refreshed, and edits it without another load", () => {
@@ -79,7 +89,7 @@ describe("LTFT routes", () => {
 
     cy.get('[data-cy="BtnSubmit"]').should("exist");
     cy.get('[data-cy="edit-wte"]').click();
-    shouldBeAt(`/ltft/${savedId}/create`);
+    shouldBeAt(`/ltft/${savedId}/create/proposed-working-hours`);
     cy.get('[data-cy="BtnShortcutToConfirm"]').should("exist");
     cy.get("@load").should("have.been.calledOnce");
   });
@@ -105,6 +115,55 @@ describe("LTFT routes", () => {
     cy.get('[data-cy="BtnSubmit"]').should("be.disabled");
     cy.get('[data-cy="errorSummary"]').should("exist");
     cy.get('[data-cy="BtnSaveDraft"]').should("not.be.disabled");
+  });
+
+  it("doesn't let the trainee save or submit from review while Start over is deleting the form", () => {
+    let finishDelete: () => void;
+    cy.stub(FormsService.prototype, "deleteLtft").returns(
+      new Promise(resolve => {
+        finishDelete = () => resolve({});
+      })
+    );
+    store.dispatch(
+      updatedLtft({
+        ...mockLtftSubmittedFormObj,
+        name: "",
+        canGiveCompliantStartDate: true,
+        startDate: dayjs().add(20, "week").format("YYYY-MM-DD"),
+        exceptionalReasons: null,
+        exceptionalReasonsDate: null,
+        declarations: {
+          discussedWithTpd: true,
+          informationIsCorrect: null,
+          notGuaranteed: null
+        },
+        status: savedDto.status
+      })
+    );
+    mountAt(`/ltft/${savedId}/view`);
+    cy.get('[data-cy="informationIsCorrect"]').check();
+    cy.get('[data-cy="notGuaranteed"]').check();
+    cy.get('[data-cy="name"]').type("my application");
+    cy.get('[data-cy="BtnSubmit"]').should("not.be.disabled");
+
+    cy.get('[data-cy="startOverButton"]').click();
+    cy.get('[data-cy="submitBtn-Start over"]').click();
+    ["BtnSubmit", "BtnSaveDraft", "startOverButton"].forEach(button =>
+      cy.get(`[data-cy="${button}"]`).should("be.disabled")
+    );
+    cy.then(() => finishDelete());
+    shouldBeAt("/ltft");
+  });
+
+  it("doesn't offer Start over on review during a save", () => {
+    cy.stub(FormsService.prototype, "updateLtft").returns(
+      new Promise(() => {})
+    );
+    stubLoad(savedDto);
+    mountAt(`/ltft/${savedId}/view`);
+
+    cy.get('[data-cy="BtnSaveDraft"]').click();
+    cy.get('[data-cy="startOverButton"]').should("be.disabled");
   });
 
   it("offers the way back to review on an unsubmitted form", () => {
@@ -170,11 +229,15 @@ describe("LTFT routes", () => {
     cy.clickSelect('[data-cy="pmId"]');
     cy.navNext();
     cy.get('[data-cy="wteBeforeChange-input"]').type("90");
-    shouldBeAt(`/ltft/${savedId}/create`);
+    shouldBeAt(`/ltft/${savedId}/create/working-hours-before-change`);
 
     cy.get("h3").contains("Part 2 of 10 - Working hours before change");
     cy.get('[data-cy="wteBeforeChange-input"]').should("have.value", "90");
     cy.get("@save").should("have.been.calledOnce");
+
+    cy.then(() => history.goBack());
+    cy.get("h3").contains("Part 1 of 10 - Your Programme");
+    shouldBeAt(`/ltft/${savedId}/create/your-programme`);
     cy.get("@load").should("not.have.been.called");
   });
 

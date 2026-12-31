@@ -52,6 +52,7 @@ export type FormData = {
 };
 type Page = {
   pageName: string;
+  slug: string;
   content?: string[];
   sections: Section[];
 };

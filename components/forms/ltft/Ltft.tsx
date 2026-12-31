@@ -39,7 +39,7 @@ export function Ltft() {
         />
         <Route
           exact
-          path={["/ltft/new/create", "/ltft/:id/create"]}
+          path={["/ltft/new/create/:pageSlug?", "/ltft/:id/create/:pageSlug?"]}
           render={() => <LtftForm pmOptions={pmOptionsForLtft} />}
         />
         <Route

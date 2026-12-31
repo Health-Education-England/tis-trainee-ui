@@ -25,7 +25,7 @@ type LtftFormProps = {
 
 export function LtftForm({ pmOptions }: Readonly<LtftFormProps>) {
   const formData = useSelectFormData(ltftJson.name as FormName) as LtftObjNew;
-  const loadStatus = useFormLoad("ltft", "create");
+  const loadStatus = useFormLoad("ltft");
   const formJson = ltftJson as AppForm;
   const draft = useDraftForm(formJson, formData);
   const initialPageFields = formJson.pages[0].sections.flatMap(
