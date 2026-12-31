@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Router } from "react-router-dom";
 import history from "../../navigation/history";
 import { LeavePageGuard } from "../LeavePageGuard";
@@ -86,5 +86,34 @@ describe("LeavePageGuard", () => {
 
       expect(history.location.pathname).toBe(`${formPath}your-programme`);
     });
+
+    it.each(["Stay on this page", "Leave without saving"])(
+      "keeps the URL and page in step after Forward is pressed with the warning open, then '%s'",
+      async answer => {
+        const goAndWait = async (delta: number) => {
+          await act(async () => {
+            const hasMoved = new Promise(resolve =>
+              window.addEventListener("popstate", resolve, { once: true })
+            );
+            history.go(delta);
+            await hasMoved;
+          });
+        };
+        act(() => history.push("/ltft"));
+        renderOnForm();
+        act(() => history.push(`${formPath}start-date`));
+        await goAndWait(-1);
+        await goAndWait(-1);
+        expect(screen.getByText("You have unsaved changes")).toBeTruthy();
+
+        await goAndWait(1);
+        fireEvent.click(screen.getByText(answer));
+        await act(() => new Promise(resolve => setTimeout(resolve, 50)));
+
+        expect(history.location.pathname).toBe(`${formPath}your-programme`);
+        expect(window.location.pathname).toBe(`${formPath}your-programme`);
+        expect(screen.queryByText("You have unsaved changes")).toBeNull();
+      }
+    );
   });
 });

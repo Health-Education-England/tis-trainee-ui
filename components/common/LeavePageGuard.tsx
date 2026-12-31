@@ -33,7 +33,9 @@ export function LeavePageGuard({
       )
         return undefined;
       if (isSaving) return false;
-      return allowedPath && location.pathname.startsWith(allowedPath)
+      return !confirmRef.current &&
+        allowedPath &&
+        location.pathname.startsWith(allowedPath)
         ? undefined
         : leaveWarning;
     });
