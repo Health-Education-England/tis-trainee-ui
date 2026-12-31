@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { mount } from "cypress/react";
 import { FormProvider } from "../../../components/form-runner/FormContext";
 import { FormRunner } from "../../../components/form-runner/FormRunner";
@@ -11,6 +12,26 @@ import {
 
 type TestRunnerProps = Partial<React.ComponentProps<typeof FormRunner>>;
 
+function TestRunner(props: Readonly<TestRunnerProps>) {
+  const [currentPage, setCurrentPage] = useState(props.currentPage ?? 0);
+  return (
+    <>
+      <FormRunner
+        options={runnerTestOptions}
+        validationSchema={runnerTestSchema}
+        onSave={cy.stub()}
+        onFinish={cy.stub()}
+        {...props}
+        currentPage={currentPage}
+        onPageChange={setCurrentPage}
+      />
+      <button data-cy="goToPage2" onClick={() => setCurrentPage(1)}>
+        Go to page 2
+      </button>
+    </>
+  );
+}
+
 // Note: no Redux store or router here, so these tests fail if FormRunner starts to need either.
 const mountRunner = (
   props: TestRunnerProps = {},
@@ -20,13 +41,11 @@ const mountRunner = (
     <FormProvider
       initialData={initialData}
       initialPageFields={runnerTestForm.pages[
-        props.initialPage ?? 0
+        props.currentPage ?? 0
       ].sections.flatMap(section => section.fields)}
       jsonForm={runnerTestForm}
     >
-      <FormRunner
-        options={runnerTestOptions}
-        validationSchema={runnerTestSchema}
+      <TestRunner
         onSave={cy.stub().as("onSave").resolves(true)}
         onFinish={cy.stub().as("onFinish")}
         {...props}
@@ -58,8 +77,8 @@ describe("FormRunner", () => {
     cy.get("@onSave").should("have.been.calledTwice");
   });
 
-  it("should open on the initial page and go back without saving", () => {
-    mountRunner({ initialPage: 1 });
+  it("should open on the current page and go back without saving", () => {
+    mountRunner({ currentPage: 1 });
 
     cy.get(header).should("have.text", "Part 2 of 2 - Your history");
     cy.get("[data-cy=navPrevious]").click();
@@ -95,6 +114,19 @@ describe("FormRunner", () => {
     cy.get(saveError).should("contain.text", "We could not save your form");
     cy.get("[data-cy=navNext]").should("not.be.disabled").click();
     cy.get(header).should("contain.text", "Part 2 of 2");
+  });
+  it("should clear the errors when the page is changed from outside", () => {
+    mountRunner({ onSave: cy.stub().resolves(false) });
+
+    cy.get("[data-cy=navNext]").click();
+    cy.get(saveError).should("exist");
+    cy.get("[data-cy=fullName-input]").clear();
+    cy.get("[data-cy=navNext]").click();
+    cy.get(errorSummary).should("exist");
+    cy.get("[data-cy=goToPage2]").click();
+    cy.get(header).should("contain.text", "Part 2 of 2");
+    cy.get(saveError).should("not.exist");
+    cy.get(errorSummary).should("not.exist");
   });
 
   it("should check the page before saving, unless the button skips the checks", () => {

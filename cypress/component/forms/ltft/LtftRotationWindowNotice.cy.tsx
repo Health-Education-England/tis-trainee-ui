@@ -2,7 +2,7 @@ import store from "../../../../redux/store/store";
 import { mount } from "cypress/react";
 import { stubFormSaves } from "../../../support/stubFormSaves";
 import { Provider } from "react-redux";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route } from "react-router-dom";
 import { mockLtftNewFormObj } from "../../../../mock-data/mock-ltft-data";
 import { LtftForm } from "../../../../components/forms/ltft/LtftForm";
 import { updatedLtft } from "../../../../redux/slices/ltftSlice";
@@ -52,7 +52,11 @@ const mountLtftWithPms = () => {
   mount(
     <Provider store={store}>
       <MemoryRouter initialEntries={["/ltft/new/create"]}>
-        <LtftForm pmOptions={pmOptions} />
+        <Route
+          path={["/ltft/new/create/:pageSlug?", "/ltft/:id/create/:pageSlug?"]}
+        >
+          <LtftForm pmOptions={pmOptions} />
+        </Route>
       </MemoryRouter>
     </Provider>
   );

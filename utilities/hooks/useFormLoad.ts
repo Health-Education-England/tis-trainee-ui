@@ -6,14 +6,10 @@ import { useAppDispatch, useAppSelector } from "../../redux/hooks/hooks";
 import { loadSavedFormA } from "../../redux/slices/formASlice";
 import { loadSavedFormB } from "../../redux/slices/formBSlice";
 import { loadSavedLtft } from "../../redux/slices/ltftSlice";
-import { mapFormNameToUrl } from "../FormBuilderUtilities";
 
 type FormLoadStatus = "new" | "ready" | "failed" | "loading";
 
-export function useFormLoad(
-  formName: FormName,
-  page: "create" | "view"
-): FormLoadStatus {
+export function useFormLoad(formName: FormName): FormLoadStatus {
   const dispatch = useAppDispatch();
   const { id } = useParams<{ id?: string }>();
   const storedFormId = useAppSelector(state => state[formName].formData?.id);
@@ -23,11 +19,11 @@ export function useFormLoad(
   useEffect(() => {
     if (!id && newFormId) {
       history.replace(
-        `/${mapFormNameToUrl(formName)}/${newFormId}/${page}`,
+        history.location.pathname.replace("/new/", `/${newFormId}/`),
         history.location.state
       );
     }
-  }, [id, newFormId, formName, page]);
+  }, [id, newFormId]);
 
   useEffect(() => {
     if (id && storedFormId !== id) {

@@ -23,8 +23,8 @@ export const useRedirectHandler = () => {
       const params = new URLSearchParams(location.search);
       params.delete("redirected");
 
-      window.history.pushState(
-        null,
+      window.history.replaceState(
+        window.history.state,
         "",
         location.pathname + (params.toString() ? "?" + params.toString() : "")
       );

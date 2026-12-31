@@ -71,6 +71,15 @@ describe("LTFT routes", () => {
     cy.get("h3").contains("Part 1 of 10 - Your Programme");
     cy.get("@load").should("have.been.calledOnceWith", savedId);
     cy.get('[data-cy="BtnShortcutToConfirm"]').should("not.exist");
+    shouldBeAt(`/ltft/${savedId}/create/your-programme`);
+  });
+
+  it("restores a saved draft on the page in the URL when it's refreshed", () => {
+    stubLoad(savedDto);
+    mountAt(`/ltft/${savedId}/create/start-date`);
+
+    cy.get("h3").contains("Part 4 of 10 - Start date");
+    shouldBeAt(`/ltft/${savedId}/create/start-date`);
   });
 
   it("restores an editable draft when its review page is refreshed, and edits it without another load", () => {
@@ -79,7 +88,7 @@ describe("LTFT routes", () => {
 
     cy.get('[data-cy="BtnSubmit"]').should("exist");
     cy.get('[data-cy="edit-wte"]').click();
-    shouldBeAt(`/ltft/${savedId}/create`);
+    shouldBeAt(`/ltft/${savedId}/create/proposed-working-hours`);
     cy.get('[data-cy="BtnShortcutToConfirm"]').should("exist");
     cy.get("@load").should("have.been.calledOnce");
   });
@@ -170,11 +179,15 @@ describe("LTFT routes", () => {
     cy.clickSelect('[data-cy="pmId"]');
     cy.navNext();
     cy.get('[data-cy="wteBeforeChange-input"]').type("90");
-    shouldBeAt(`/ltft/${savedId}/create`);
+    shouldBeAt(`/ltft/${savedId}/create/working-hours-before-change`);
 
     cy.get("h3").contains("Part 2 of 10 - Working hours before change");
     cy.get('[data-cy="wteBeforeChange-input"]').should("have.value", "90");
     cy.get("@save").should("have.been.calledOnce");
+
+    cy.then(() => history.goBack());
+    cy.get("h3").contains("Part 1 of 10 - Your Programme");
+    shouldBeAt(`/ltft/${savedId}/create/your-programme`);
     cy.get("@load").should("not.have.been.called");
   });
 

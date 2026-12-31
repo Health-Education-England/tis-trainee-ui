@@ -18,7 +18,6 @@ interface IFormA {
   formData: FormRPartA;
   status: string;
   error: any;
-  editPageNumber: number;
   saveStatus: SaveStatusProps;
   newFormId: string | undefined;
   loadRequestId?: string;
@@ -30,7 +29,6 @@ export const initialState: IFormA = {
   formData: initialFormRABeforeProfileData,
   status: "idle",
   error: "",
-  editPageNumber: 0,
   saveStatus: "idle",
   newFormId: undefined,
   saveRequestIds: []
@@ -127,9 +125,6 @@ const formASlice = createSlice({
     },
     updatedFormA(state, action: PayloadAction<FormRPartA>) {
       return { ...state, formData: action.payload };
-    },
-    updatedEditPageNumber(state, action: PayloadAction<number>) {
-      return { ...state, editPageNumber: action.payload };
     },
     updatedFormAStatus(state, action: PayloadAction<string>) {
       return { ...state, status: action.payload };
@@ -303,7 +298,6 @@ export default formASlice.reducer;
 export const {
   resetToInitFormA,
   updatedFormA,
-  updatedEditPageNumber,
   updatedFormAStatus,
   updatedFormAList,
   updatedNewFormId,

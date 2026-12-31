@@ -9,7 +9,6 @@ import ltftReducer, {
   updateLtft,
   deleteLtft,
   loadSavedLtft,
-  updatedEditPageNumberLtft,
   resetToInitLtft,
   updatedLtft,
   updatedLtftSaveStatus,
@@ -505,9 +504,9 @@ describe("ltftSlice - reducers", () => {
   });
 
   test("resetToInitLtft should reset state to initial values", () => {
-    store.dispatch(updatedEditPageNumberLtft(5));
+    store.dispatch(updatedLtftSaveStatus("failed"));
 
-    expect(store.getState().ltft.editPageNumber).toBe(5);
+    expect(store.getState().ltft.saveStatus).toBe("failed");
 
     store.dispatch(resetToInitLtft());
 
@@ -519,16 +518,6 @@ describe("ltftSlice - reducers", () => {
     expect(store.getState().ltft.formData).toEqual(
       mockLtftFormObjAfterFirstSave
     );
-  });
-
-  test("updatedEditPageNumberLtft should update editPageNumber", () => {
-    expect(store.getState().ltft.editPageNumber).toBe(0);
-
-    store.dispatch(updatedEditPageNumberLtft(3));
-    expect(store.getState().ltft.editPageNumber).toBe(3);
-
-    store.dispatch(updatedEditPageNumberLtft(1));
-    expect(store.getState().ltft.editPageNumber).toBe(1);
   });
 
   test("updatedLtftSaveStatus should update saveStatus", () => {

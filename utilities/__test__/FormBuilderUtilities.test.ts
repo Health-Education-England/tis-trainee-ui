@@ -13,7 +13,7 @@ import {
   checkPush,
   continueToConfirm,
   getDraftFormId,
-  getEditPageLocation,
+  getFormPagePath,
   handleSaveRedirect,
   prepLtftFormData,
   setDraftFormRProps,
@@ -354,10 +354,9 @@ describe("LTFT form ids", () => {
   });
 
   it("should edit an unsaved form on the new route", () => {
-    expect(getEditPageLocation("ltft", "wte")).toEqual({
-      pathname: "/ltft/new/create",
-      state: { fieldName: "wte" }
-    });
+    expect(getFormPagePath("ltft", "start-date")).toBe(
+      "/ltft/new/create/start-date"
+    );
   });
 
   it("should review and edit a saved form on its id routes", () => {
@@ -366,8 +365,8 @@ describe("LTFT form ids", () => {
     continueToConfirm("ltft");
 
     expect(history.push).toHaveBeenCalledWith(`/ltft/${savedId}/view`);
-    expect(getEditPageLocation("ltft", "wte").pathname).toBe(
-      `/ltft/${savedId}/create`
+    expect(getFormPagePath("ltft", "start-date")).toBe(
+      `/ltft/${savedId}/create/start-date`
     );
   });
 });

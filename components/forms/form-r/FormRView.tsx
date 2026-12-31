@@ -42,7 +42,7 @@ type UnifiedFormRViewProps = {
 };
 
 export function FormRView({ formType }: Readonly<UnifiedFormRViewProps>) {
-  const loadStatus = useFormLoad(formType === "A" ? "formA" : "formB", "view");
+  const loadStatus = useFormLoad(formType === "A" ? "formA" : "formB");
 
   const { formData, formJson, validationSchemaForView, formOptions } =
     useFormRViewConfig(formType);

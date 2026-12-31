@@ -1,3 +1,4 @@
+import { Route } from "react-router-dom";
 import { useFormContext } from "../../../components/form-runner/FormContext";
 import { FormRunner } from "../../../components/form-runner/FormRunner";
 import { FormData } from "../../../components/form-runner/FormTypes";
@@ -5,10 +6,7 @@ import { useDraftForm } from "../../../utilities/hooks/useDraftForm";
 import store from "../../../redux/store/store";
 import { FormsService } from "../../../services/FormsService";
 import history from "../../../components/navigation/history";
-import {
-  updatedEditPageNumber,
-  updatedNewFormId
-} from "../../../redux/slices/formASlice";
+import { updatedNewFormId } from "../../../redux/slices/formASlice";
 import { LifeCycleState } from "../../../models/LifeCycleState";
 import {
   mountInRunner,
@@ -34,17 +32,40 @@ function TestDraftForm() {
   );
 }
 
-const mountForm = (initialData: FormData, pageIndex = 0) =>
-  mountInRunner(<TestDraftForm />, initialData, pageIndex);
+const createPath = "/formr-a/new/create";
+const detailsPath = `${createPath}/your-details`;
+const historyPath = `${createPath}/your-history`;
+
+const mountForm = (initialData: FormData, pageIndex = 0, path?: string) => {
+  history.push(
+    path ?? `${createPath}/${runnerTestForm.pages[pageIndex].slug}`,
+    history.location.state
+  );
+  mountInRunner(
+    <Route
+      path={[
+        "/formr-a/new/create/:pageSlug?",
+        "/formr-a/:id/create/:pageSlug?"
+      ]}
+    >
+      <TestDraftForm />
+    </Route>,
+    initialData,
+    pageIndex
+  );
+};
+
+const shouldBeAt = (path: string) =>
+  cy.wrap(history).its("location.pathname").should("eq", path);
 
 const header = "[data-cy=progress-header] h3";
 const errorSummary = "[data-cy=errorSummary]";
+const leaveModal = "dialog[open]";
 
 describe("useDraftForm - moving between pages", () => {
   beforeEach(resetRunnerTestState);
 
-  it("should open on the page held in the store's edit page number", () => {
-    store.dispatch(updatedEditPageNumber(1));
+  it("should open on the page in the URL", () => {
     mountForm(validRunnerData, 1);
 
     cy.get(header).should("have.text", "Part 2 of 2 - Your history");
@@ -66,6 +87,49 @@ describe("useDraftForm - moving between pages", () => {
     cy.get("[data-cy=navPrevious]").click();
     cy.get(header).should("have.text", "Part 1 of 2 - Your details");
     cy.get(errorSummary).should("not.exist");
+    cy.wrap(history).its("location.pathname").should("contain", "your-details");
+  });
+
+  ["", "/", "/not-a-page"].forEach(ending => {
+    it(`should go to the first page from ${createPath}${ending}, keeping the location state`, () => {
+      history.replace("/", { fieldName: "fullName" });
+      mountForm(validRunnerData, 0, `${createPath}${ending}`);
+
+      shouldBeAt(detailsPath);
+      cy.get(header).should("contain.text", "Part 1 of 2");
+      cy.wrap(history)
+        .its("location.state")
+        .should("deep.equal", { fieldName: "fullName" });
+    });
+  });
+
+  it("should follow browser Back and Forward without warning, saving or losing answers", () => {
+    store.dispatch(updatedNewFormId("test-form-1"));
+    mountForm(validRunnerData, 0, "/formr-a/test-form-1/create/your-details");
+
+    cy.get("[data-cy=navNext]").click();
+    cy.get(header).should("contain.text", "Part 2 of 2");
+    cy.get("[data-cy=street-input]").type("!");
+    cy.then(() => history.goBack());
+    cy.get(header).should("contain.text", "Part 1 of 2");
+    cy.get(leaveModal).should("not.exist");
+    cy.then(() => history.goForward());
+    cy.get(header).should("contain.text", "Part 2 of 2");
+    cy.get("[data-cy=street-input]").should("have.value", "1 High Street!");
+    cy.get("@updateFormA").should("have.been.calledOnce");
+
+    cy.then(() => history.push("/profile"));
+    cy.get(leaveModal).should("contain.text", "You have unsaved changes");
+  });
+
+  it("should keep Return to Review & submit when moving between pages after a Change link", () => {
+    history.replace("/", { fieldName: "street" });
+    mountForm(validRunnerData, 1);
+
+    cy.get("[data-cy=BtnShortcutToConfirm]").should("exist");
+    cy.get("[data-cy=navPrevious]").click();
+    cy.get(header).should("contain.text", "Part 1 of 2");
+    cy.get("[data-cy=BtnShortcutToConfirm]").should("exist");
   });
 });
 
@@ -73,7 +137,6 @@ describe("useDraftForm - buttons", () => {
   beforeEach(resetRunnerTestState);
 
   it("should save the draft and go to the review page from the last page", () => {
-    store.dispatch(updatedEditPageNumber(1));
     mountForm(validRunnerData, 1);
 
     cy.get("[data-cy=navNext]").click();
@@ -87,13 +150,12 @@ describe("useDraftForm - buttons", () => {
   });
 
   it("should not save or leave the last page when it has errors", () => {
-    store.dispatch(updatedEditPageNumber(1));
     mountForm({ ...validRunnerData, address: { street: "" } }, 1);
 
     cy.get("[data-cy=navNext]").click();
     cy.get(errorSummary).should("exist");
     cy.get("@updateFormA").should("not.have.been.called");
-    cy.wrap(history).its("location.pathname").should("eq", "/");
+    shouldBeAt(historyPath);
   });
 
   it("should hide Return to Review & submit on a draft", () => {
@@ -140,7 +202,7 @@ describe("useDraftForm - buttons", () => {
     cy.get(errorSummary).should("contain.text", "Full name is required");
     cy.get("[data-cy=BtnShortcutToConfirm]").should("not.be.disabled");
     cy.get("@updateFormA").should("not.have.been.called");
-    cy.wrap(history).its("location.pathname").should("eq", "/");
+    shouldBeAt(detailsPath);
   });
 
   it("should save and go to the form's home page on Save & exit", () => {
@@ -159,7 +221,6 @@ describe("useDraftForm - saving", () => {
   beforeEach(resetRunnerTestState);
 
   const saveError = "[data-cy=form-save-error]";
-  const leaveModal = "dialog[open]";
 
   const holdSaves = () => {
     const pending: { resolve: () => void }[] = [];
@@ -284,7 +345,6 @@ describe("useDraftForm - saving", () => {
   });
 
   it("should not open the review page or leave when the save fails", () => {
-    store.dispatch(updatedEditPageNumber(1));
     mountForm(validRunnerData, 1);
     cy.then(failSaves);
 
@@ -292,7 +352,7 @@ describe("useDraftForm - saving", () => {
     cy.get(saveError).should("exist");
     cy.get("[data-cy=BtnSaveExit-formA]").click();
     cy.get(saveError).should("exist");
-    cy.wrap(history).its("location.pathname").should("eq", "/");
+    shouldBeAt(historyPath);
   });
 
   it("should save a page with errors on Save & exit", () => {
@@ -306,7 +366,6 @@ describe("useDraftForm - saving", () => {
   });
 
   it("should keep the answers but not save them on Back", () => {
-    store.dispatch(updatedEditPageNumber(1));
     mountForm(validRunnerData, 1);
 
     cy.get("[data-cy=street-input]").type("!");
@@ -326,10 +385,12 @@ describe("useDraftForm - saving", () => {
       cy.get("[data-cy=navNext]").click();
       cy.get("[data-cy=navNext]").should("have.text", "Saving...");
       cy.then(() => history.push("/profile"));
-      cy.wrap(history).its("location.pathname").should("eq", "/start");
+      shouldBeAt(detailsPath);
+      cy.then(() => history.push(historyPath));
+      shouldBeAt(detailsPath);
       cy.then(() => history.goBack());
       cy.wait(300);
-      cy.wrap(history).its("location.pathname").should("eq", "/start");
+      shouldBeAt(detailsPath);
       cy.get(leaveModal).should("not.exist");
       cy.then(() => pending[0].resolve());
     });
@@ -348,7 +409,7 @@ describe("useDraftForm - saving", () => {
     cy.get(saveError).should("exist");
     cy.then(() => history.push("/profile"));
     cy.get(leaveModal).should("contain.text", "You have unsaved changes");
-    cy.wrap(history).its("location.pathname").should("eq", "/");
+    shouldBeAt(detailsPath);
   });
 
   it("should warn before leaving with unsaved answers", () => {
@@ -357,7 +418,7 @@ describe("useDraftForm - saving", () => {
     cy.get("[data-cy=fullName-input]").type("!");
     cy.then(() => history.push("/profile"));
     cy.get(leaveModal).should("contain.text", "You have unsaved changes");
-    cy.wrap(history).its("location.pathname").should("eq", "/");
+    shouldBeAt(detailsPath);
     cy.contains("button", "Leave without saving").click();
     cy.wrap(history).its("location.pathname").should("eq", "/profile");
   });
@@ -368,7 +429,8 @@ describe("useDraftForm - saving", () => {
     cy.get("[data-cy=notes-text-area-input]").focus().blur();
     cy.get("[data-cy=startDate-input]").focus().blur();
     cy.then(() => history.push("/profile"));
-    cy.wrap(history).its("location.pathname").should("eq", "/profile");
+    shouldBeAt("/profile");
+    cy.then(() => history.goBack());
 
     cy.get("[data-cy=fullName-input]").type("!");
     cy.get("[data-cy=navNext]").click();

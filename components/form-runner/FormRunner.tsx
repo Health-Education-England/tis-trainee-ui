@@ -24,7 +24,8 @@ type FormRunnerProps = {
   validationSchema: any;
   contentBlocks?: Record<string, React.ReactNode>;
   pageNotices?: Record<string, React.ReactNode>;
-  initialPage?: number;
+  currentPage: number;
+  onPageChange: (page: number) => void;
   initialField?: string;
   onSave: (formData: FormData) => Promise<boolean>;
   onFinish: () => void;
@@ -39,7 +40,8 @@ export function FormRunner({
   validationSchema,
   contentBlocks,
   pageNotices,
-  initialPage = 0,
+  currentPage,
+  onPageChange,
   initialField,
   onSave,
   onFinish,
@@ -48,14 +50,14 @@ export function FormRunner({
 }: Readonly<FormRunnerProps>) {
   const { formData, jsonForm } = useFormContext();
   const { pages } = jsonForm as Form;
-  const [currentPage, setCurrentPage] = useState(initialPage);
   const [savingButton, setSavingButton] = useState<string | null>(null);
-  const [hasSaveFailed, setHasSaveFailed] = useState(false);
+  const [failedPage, setFailedPage] = useState<number | null>(null);
   const [savedFormData, setSavedFormData] = useState(formData);
   const isSavingRef = useRef(false);
   const isMountedRef = useRef(false);
   const latestFormDataRef = useRef(formData);
   const isSaving = savingButton !== null;
+  const hasSaveFailed = failedPage === currentPage;
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -72,7 +74,7 @@ export function FormRunner({
     if (isSavingRef.current) return;
     isSavingRef.current = true;
     setSavingButton(buttonName);
-    setHasSaveFailed(false);
+    setFailedPage(null);
     let isSaved = false;
     try {
       isSaved = await onSave(formData);
@@ -83,7 +85,7 @@ export function FormRunner({
     if (!isMountedRef.current) return;
     flushSync(() => {
       setSavingButton(null);
-      setHasSaveFailed(!isSaved);
+      setFailedPage(isSaved ? null : currentPage);
       if (isSaved) setSavedFormData(formData);
     });
     if (isSaved && hasSameAnswers(latestFormDataRef.current, formData))
@@ -93,7 +95,7 @@ export function FormRunner({
   const goToNextPage = () =>
     currentPage === pages.length - 1
       ? onFinish()
-      : setCurrentPage(currentPage + 1);
+      : onPageChange(currentPage + 1);
 
   const handleContinue = (buttonName?: string) => {
     const button = buttons.find(({ name }) => name === buttonName);
@@ -104,8 +106,7 @@ export function FormRunner({
 
   const handleBack = () => {
     if (isSaving) return;
-    setHasSaveFailed(false);
-    setCurrentPage(currentPage - 1);
+    onPageChange(currentPage - 1);
   };
 
   return (

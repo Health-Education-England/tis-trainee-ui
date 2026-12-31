@@ -3,6 +3,7 @@
   "pages": [
     {
       "pageName": "Programme Linkage",
+      "slug": "programme-linkage",
       "sections": [
         {
           "sectionHeader": "Link this form to a programme",
@@ -37,6 +38,7 @@
     },
     {
       "pageName": "Personal Details",
+      "slug": "personal-details",
       "content": ["formAImportantNotice", "dataSource"],
       "sections": [
         {
@@ -221,6 +223,7 @@
     },
     {
       "pageName": "Programme Declarations",
+      "slug": "programme-declarations",
       "sections": [
         {
           "sectionHeader": "Declarations",
@@ -288,6 +291,7 @@
     },
     {
       "pageName": "Programme Details",
+      "slug": "programme-details",
       "content": ["postTypes"],
       "sections": [
         {

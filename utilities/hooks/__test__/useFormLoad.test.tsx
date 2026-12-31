@@ -86,11 +86,11 @@ describe.each(forms)(
 
     const renderAt = (
       id: string,
-      page: "create" | "view",
+      page: "create" | "create/personal-details" | "view",
       locationState?: object
     ) => {
       history.push(`${url}/${id}/${page}`, locationState);
-      return renderHook(() => useFormLoad(formName, page), {
+      return renderHook(() => useFormLoad(formName), {
         wrapper: ({ children }: { children: ReactNode }) => (
           <Provider store={store}>
             <Router history={history}>
@@ -167,7 +167,7 @@ describe.each(forms)(
       expect(result.current).toBe("ready");
     });
 
-    it.each(["create", "view"] as const)(
+    it.each(["create", "create/personal-details", "view"] as const)(
       "puts the id in the URL after the first save on the %s page and keeps the location state",
       page => {
         const locationState = { fieldName: "email" };

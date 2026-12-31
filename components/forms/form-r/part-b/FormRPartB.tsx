@@ -46,7 +46,10 @@ export default function FormB() {
         <Route exact path="/formr-b" component={FormRHome} />
         <Route
           exact
-          path={["/formr-b/new/create", "/formr-b/:id/create"]}
+          path={[
+            "/formr-b/new/create/:pageSlug?",
+            "/formr-b/:id/create/:pageSlug?"
+          ]}
           render={() => <FormRForm formType="B" />}
         />
         <Route

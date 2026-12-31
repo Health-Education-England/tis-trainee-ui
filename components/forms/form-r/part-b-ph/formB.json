@@ -3,6 +3,7 @@
   "pages": [
     {
       "pageName": "Programme Linkage",
+      "slug": "programme-linkage",
       "sections": [
         {
           "sectionHeader": "Link this form to a programme",
@@ -37,6 +38,7 @@
     },
     {
       "pageName": "Personal Details",
+      "slug": "personal-details",
       "content": ["formBImportantNotice", "dataSource"],
       "sections": [
         {
@@ -169,6 +171,7 @@
     },
     {
       "pageName": "Whole Scope of Practice: Work",
+      "slug": "work",
       "content": ["workInstructions"],
       "sections": [
         {
@@ -236,6 +239,7 @@
     },
     {
       "pageName": "Whole Scope of Practice: Time Out Of Training (TOOT)",
+      "slug": "time-out-of-training",
       "content": ["tootInstructions"],
       "sections": [
         {
@@ -316,6 +320,7 @@
     },
     {
       "pageName": "Good Medical Practice: Declarations",
+      "slug": "good-medical-practice-declarations",
       "content": ["gmpDeclarationsInstructions"],
       "sections": [
         {
@@ -357,6 +362,7 @@
     },
     {
       "pageName": "Good Medical Practice: Health Statement",
+      "slug": "health-statement",
       "sections": [
         {
           "sectionHeader": "Health Statement (not compulsory)",
@@ -374,6 +380,7 @@
     },
     {
       "pageName": "Summary of previous resolved Form R Declarations",
+      "slug": "previous-resolved-declarations",
       "content": [
         "previousResolvedDecsInstructions",
         "formRDeclarationsExplained"
@@ -433,6 +440,7 @@
     },
     {
       "pageName": "Summary of previous unresolved Form R Declarations",
+      "slug": "previous-unresolved-declarations",
       "content": [
         "previousUnresolvedDecsInstructions",
         "formRDeclarationsExplained"
@@ -466,6 +474,7 @@
     },
     {
       "pageName": "Summary of new resolved Form R Declarations",
+      "slug": "new-resolved-declarations",
       "content": ["newResolvedDecsInstructions", "formRDeclarationsExplained"],
       "sections": [
         {
@@ -522,6 +531,7 @@
     },
     {
       "pageName": "Summary of new unresolved Form R Declarations",
+      "slug": "new-unresolved-declarations",
       "content": [
         "newUnresolvedDecsInstructions",
         "formRDeclarationsExplained"
@@ -555,6 +565,7 @@
     },
     {
       "pageName": "COVID 19 self-assessment & declarations",
+      "slug": "covid-19",
       "content": ["covid19ImportantNotice"],
       "sections": [
         {
@@ -681,6 +692,7 @@
     },
     {
       "pageName": "Compliments",
+      "slug": "compliments",
       "sections": [
         {
           "sectionHeader": "Compliments (Not compulsory)",

@@ -15,7 +15,6 @@ export const initialState: LtftState = {
   formData: {} as LtftObjNew,
   status: "idle",
   error: "",
-  editPageNumber: 0,
   saveStatus: "idle",
   newFormId: undefined,
   saveRequestIds: []
@@ -133,9 +132,6 @@ const ltftSlice = createSlice({
     },
     updatedLtft(state, action: PayloadAction<LtftObjNew>) {
       state.formData = action.payload;
-    },
-    updatedEditPageNumberLtft(state, action: PayloadAction<number>) {
-      state.editPageNumber = action.payload;
     },
     updatedLtftSaveStatus(state, action: PayloadAction<SaveStatusProps>) {
       state.saveStatus = action.payload;
@@ -309,7 +305,6 @@ const ltftSlice = createSlice({
 export const {
   resetToInitLtft,
   updatedLtft,
-  updatedEditPageNumberLtft,
   updatedLtftSaveStatus,
   updatedLtftStatus
 } = ltftSlice.actions;

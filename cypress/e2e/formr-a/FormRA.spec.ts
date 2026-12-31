@@ -43,6 +43,9 @@ describe("Form R Part A - Draft form", () => {
     cy.completeProgrammeLinkage();
     cy.navNext();
     cy.get('[data-cy="immigrationStatus"] ').contains(immigrationTxt);
+    cy.reload();
+    cy.url().should("include", "/create/personal-details");
+    cy.get('[data-cy="immigrationStatus"] ').contains(immigrationTxt);
 
     cy.log(
       "################ Change URL to View/edit partially completed form and check data is present ###################"

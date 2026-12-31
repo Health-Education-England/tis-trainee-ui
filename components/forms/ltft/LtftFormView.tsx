@@ -50,7 +50,7 @@ export const LtftFormView = () => {
 
   const { isSubmitting, startSubmitting, stopSubmitting } = useSubmitting();
   const formData = useSelectFormData(ltftJson.name as FormName) as LtftObjNew;
-  const loadStatus = useFormLoad("ltft", "view");
+  const loadStatus = useFormLoad("ltft");
   const canEditStatus = isLtftEditable(formData);
 
   const formJson = ltftJson as AppForm;

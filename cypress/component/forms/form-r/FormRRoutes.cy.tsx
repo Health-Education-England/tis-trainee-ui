@@ -8,7 +8,6 @@ import { FormsService } from "../../../../services/FormsService";
 import { stubFormSaves } from "../../../support/stubFormSaves";
 import {
   resetToInitFormA,
-  updatedEditPageNumber,
   updatedFormA
 } from "../../../../redux/slices/formASlice";
 import { updatedReference } from "../../../../redux/slices/referenceSlice";
@@ -65,8 +64,9 @@ describe("Form R routes", () => {
         completionDate: "2099-12-31"
       })
     );
-    store.dispatch(updatedEditPageNumber(1));
-    history.push(`/formr-a/${savedId}/create`, { fieldName: "forename" });
+    history.push(`/formr-a/${savedId}/create/personal-details`, {
+      fieldName: "forename"
+    });
     mount(
       <Provider store={store}>
         <Router history={history}>
@@ -94,7 +94,7 @@ describe("Form R routes", () => {
     editDraftAtCreate();
 
     cy.get('[data-cy="form-save-error"]').should("exist");
-    shouldBeAt(`/formr-a/${savedId}/create`);
+    shouldBeAt(`/formr-a/${savedId}/create/personal-details`);
     cy.get('[data-cy="forename-input"]').should("have.value", "Edited");
   });
 
@@ -103,8 +103,16 @@ describe("Form R routes", () => {
 
     cy.get('[data-cy="edit-forename"]').click();
 
-    shouldBeAt(`/formr-a/${savedId}/create`);
+    shouldBeAt(`/formr-a/${savedId}/create/personal-details`);
     cy.get('[data-cy="progress-header"]').should("exist");
+    cy.get("@load").should("have.been.calledOnce");
+  });
+
+  it("restores a saved form on the page in the URL when it's refreshed", () => {
+    mountAt(`/formr-a/${savedId}/create/programme-declarations`);
+
+    cy.get("h3").contains("Part 3 of 4 - Programme Declarations");
+    shouldBeAt(`/formr-a/${savedId}/create/programme-declarations`);
     cy.get("@load").should("have.been.calledOnce");
   });
 

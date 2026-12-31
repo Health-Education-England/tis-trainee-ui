@@ -51,7 +51,7 @@ describe("FormRForm (Part A) - new form /new/create", () => {
         <MemoryRouter
           initialEntries={["/formr-a/5e972ec9b9b5781b94eb1270/create"]}
         >
-          <Route path="/formr-a/:id/create">
+          <Route path="/formr-a/:id/create/:pageSlug?">
             <FormRForm formType="A" />
           </Route>
         </MemoryRouter>
@@ -86,7 +86,7 @@ describe("FormR Part A - UNSUBMITTED form with stale prog linkage", () => {
         <MemoryRouter
           initialEntries={[`/formr-a/${unsubmittedStaleForm.id}/create`]}
         >
-          <Route path="/formr-a/:id/create">
+          <Route path="/formr-a/:id/create/:pageSlug?">
             <FormRForm formType="A" />
           </Route>
         </MemoryRouter>
@@ -123,7 +123,14 @@ describe("FormRForm (Part A) - linked programme fields", () => {
     mount(
       <Provider store={store}>
         <MemoryRouter initialEntries={["/formr-a/new/create"]}>
-          <FormRForm formType="A" />
+          <Route
+            path={[
+              "/formr-a/new/create/:pageSlug?",
+              "/formr-a/:id/create/:pageSlug?"
+            ]}
+          >
+            <FormRForm formType="A" />
+          </Route>
         </MemoryRouter>
       </Provider>
     );
@@ -158,7 +165,14 @@ describe("FormRForm (Part A) - GMC/GDC conditional checkboxes for Public Health 
     mount(
       <Provider store={store}>
         <MemoryRouter initialEntries={["/formr-a/new/create"]}>
-          <FormRForm formType="A" />
+          <Route
+            path={[
+              "/formr-a/new/create/:pageSlug?",
+              "/formr-a/:id/create/:pageSlug?"
+            ]}
+          >
+            <FormRForm formType="A" />
+          </Route>
         </MemoryRouter>
       </Provider>
     );
@@ -190,7 +204,7 @@ describe("Form R part A - recent submit -> new form", () => {
       <Provider store={store}>
         <Router history={history}>
           <Switch>
-            <Route exact path="/formr-a/new/create">
+            <Route exact path="/formr-a/new/create/:pageSlug?">
               <FormRForm formType="A" />
             </Route>
             <Route exact path="/formr-a">
@@ -269,7 +283,7 @@ describe("FormRForm (Part A) - Start over from inside the form builder", () => {
         <MemoryRouter
           initialEntries={[`/formr-a/${formASavedDraft.id}/create`]}
         >
-          <Route path="/formr-a/:id/create">
+          <Route path="/formr-a/:id/create/:pageSlug?">
             <FormRForm formType="A" />
           </Route>
         </MemoryRouter>

@@ -56,13 +56,10 @@ const mountView = ({
   const onChangeClick = cy.stub().as("onChangeClick");
   const renderChangeLink = ({
     fieldName,
-    pageIndex,
+    pageSlug,
     ...linkProps
   }: ChangeLinkProps) => (
-    <button
-      {...linkProps}
-      onClick={() => onChangeClick(fieldName, pageIndex)}
-    />
+    <button {...linkProps} onClick={() => onChangeClick(fieldName, pageSlug)} />
   );
   return mount(
     <FormReview
@@ -249,14 +246,22 @@ describe("FormReview - Change links", () => {
     mountView();
 
     cy.get("[data-cy=edit-fullName]").click();
-    cy.get("@onChangeClick").should("have.been.calledWith", "fullName", 0);
+    cy.get("@onChangeClick").should(
+      "have.been.calledWith",
+      "fullName",
+      "your-details"
+    );
     cy.get("[data-cy=edit-street]").click();
-    cy.get("@onChangeClick").should("have.been.calledWith", "street", 1);
+    cy.get("@onChangeClick").should(
+      "have.been.calledWith",
+      "street",
+      "your-history"
+    );
     cy.get("[data-cy=edit-previousRoles-0]").click();
     cy.get("@onChangeClick").should(
       "have.been.calledWith",
       "previousRoles-0",
-      1
+      "your-history"
     );
   });
 });
