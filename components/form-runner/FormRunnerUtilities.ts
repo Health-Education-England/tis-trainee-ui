@@ -15,7 +15,7 @@ export function findByName<T>(
   name: string,
   description: string
 ): T {
-  if (!(name in items)) {
+  if (!Object.prototype.hasOwnProperty.call(items, name)) {
     throw new Error(
       `Note to dev: "${name}" is not ${description}. Use one of: ${Object.keys(
         items

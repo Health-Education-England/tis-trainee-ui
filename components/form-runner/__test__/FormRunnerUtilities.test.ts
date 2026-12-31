@@ -84,6 +84,15 @@ describe("showFormField", () => {
       '"valueInLost" is not a matcher in the form runner. Use one of: valueInList'
     );
   });
+
+  it("does not accept a name that every object has, such as toString", () => {
+    const field = makeField({
+      visibleIf: { matcher: "toString" as any, field: "first", values: [1] }
+    });
+    expect(() => showFormField(field, { first: 1 })).toThrow(
+      '"toString" is not a matcher in the form runner'
+    );
+  });
 });
 
 describe("getFieldWarningMsgs", () => {
