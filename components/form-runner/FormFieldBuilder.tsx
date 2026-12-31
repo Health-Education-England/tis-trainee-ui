@@ -155,7 +155,7 @@ export function FormFieldBuilder({
 
     case "phone":
       return (
-        <Suspense fallback={null}>
+        <Suspense fallback={<div id={name} />}>
           <Phone
             name={name}
             label={label}

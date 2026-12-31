@@ -2,7 +2,11 @@ import { useState } from "react";
 import { mount } from "cypress/react";
 import { FormProvider } from "../../../components/form-runner/FormContext";
 import { FormPage } from "../../../components/form-runner/FormPage";
-import { Form, FormData } from "../../../components/form-runner/FormTypes";
+import {
+  Field,
+  Form,
+  FormData
+} from "../../../components/form-runner/FormTypes";
 import {
   FormDataProbe,
   runnerTestForm,
@@ -276,6 +280,29 @@ describe("FormPage - what it leaves to the app", () => {
       const { top, bottom } = $field[0].getBoundingClientRect();
       expect(bottom).to.be.greaterThan(0);
       expect(top).to.be.lessThan(300);
+    });
+  });
+
+  it("should scroll to a phone field, which loads after the page", () => {
+    const [firstPage, secondPage] = runnerTestForm.pages;
+    const [section] = firstPage.sections;
+    const fields: Field[] = [
+      ...section.fields,
+      { name: "mobile", label: "Mobile", type: "phone", visible: true }
+    ];
+    const formWithPhone = {
+      ...runnerTestForm,
+      pages: [{ ...firstPage, sections: [{ ...section, fields }] }, secondPage]
+    };
+    cy.viewport(500, 300);
+    mountPage(validRunnerData, { initialField: "mobile" }, formWithPhone);
+
+    cy.get("[data-cy=mobile-input]").should("exist");
+    cy.wait(1000);
+    cy.get("input#mobile").should($field => {
+      const { top, bottom } = $field[0].getBoundingClientRect();
+      expect(top).to.be.greaterThan(0);
+      expect(bottom).to.be.lessThan(300);
     });
   });
 });

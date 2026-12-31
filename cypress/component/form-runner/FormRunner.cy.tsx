@@ -85,6 +85,18 @@ describe("FormRunner", () => {
     cy.get(saveError).should("not.exist");
   });
 
+  it("should let the user try again when onSave throws straight away", () => {
+    const onSave = cy.stub();
+    onSave.onFirstCall().throws(new Error("save failed"));
+    onSave.onSecondCall().resolves(true);
+    mountRunner({ onSave });
+
+    cy.get("[data-cy=navNext]").click();
+    cy.get(saveError).should("contain.text", "We could not save your form");
+    cy.get("[data-cy=navNext]").should("not.be.disabled").click();
+    cy.get(header).should("contain.text", "Part 2 of 2");
+  });
+
   it("should check the page before saving, unless the button skips the checks", () => {
     mountRunner(
       {

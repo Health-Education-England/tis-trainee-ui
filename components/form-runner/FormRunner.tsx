@@ -73,10 +73,12 @@ export function FormRunner({
     isSavingRef.current = true;
     setSavingButton(buttonName);
     setHasSaveFailed(false);
-    const isSaved = await onSave(formData).catch(error => {
+    let isSaved = false;
+    try {
+      isSaved = await onSave(formData);
+    } catch (error) {
       console.error("Error saving form:", error);
-      return false;
-    });
+    }
     isSavingRef.current = false;
     if (!isMountedRef.current) return;
     flushSync(() => {
