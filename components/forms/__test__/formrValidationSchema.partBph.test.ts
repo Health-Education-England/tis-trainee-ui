@@ -1,4 +1,4 @@
-import { getFormBValidationSchema } from "../form-builder/form-r/part-b-ph/formBValidationSchema";
+import { getFormBValidationSchema } from "../form-r/part-b-ph/formBValidationSchema";
 
 describe("formBValidationSchema - identifier and currentRevalDate validation", () => {
   const validBase = {

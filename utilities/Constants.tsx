@@ -416,8 +416,6 @@ export const localOfficeContacts: localOfficeContactsProps = {
   "Yorkshire and the Humber": "england.tis.yh@nhs.net"
 };
 
-export const strDateRegex = /^\d{4}-\d{2}-\d{2}$/;
-
 // Onboarding Tracker Actions
 const welcomeEmailText =
   "Receive 'Welcome' email 16 weeks prior to starting in post";

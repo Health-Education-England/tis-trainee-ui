@@ -6,12 +6,12 @@ import { Provider } from "react-redux";
 import { Router } from "react-router-dom";
 import { createMemoryHistory } from "history";
 import * as FormBuilderUtilities from "../../../../utilities/FormBuilderUtilities";
-import * as FormRunnerUtilities from "../../form-builder/FormRunnerUtilities";
+import * as FormRunnerUtilities from "../../../form-runner/FormRunnerUtilities";
 import { configureStore } from "@reduxjs/toolkit";
 import { mockLtftFormObjAfterFirstSave } from "../../../../mock-data/mock-ltft-data";
 
 jest.mock("../../../../utilities/FormBuilderUtilities");
-jest.mock("../../form-builder/FormRunnerUtilities");
+jest.mock("../../../form-runner/FormRunnerUtilities");
 jest.mock("../../../../utilities/hooks/useSelectFormData", () => ({
   useSelectFormData: () => ({
     ...mockLtftFormObjAfterFirstSave,
@@ -25,7 +25,7 @@ jest.mock("../../../../utilities/hooks/useSubmitting", () => ({
     isSubmitting: false
   })
 }));
-jest.mock("../../form-builder/FormViewBuilder", () => ({
+jest.mock("../../../form-runner/FormReview", () => ({
   __esModule: true,
   default: () => <div>Form Builder</div>
 }));

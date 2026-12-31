@@ -4,7 +4,7 @@ import { Router } from "react-router-dom";
 import store from "../../redux/store/store";
 import history from "../../components/navigation/history";
 import { FormsService } from "../../services/FormsService";
-import { FormRHome } from "../../components/forms/form-builder/form-r/FormRHome";
+import { FormRHome } from "../../components/forms/form-r/FormRHome";
 import { useLtftHomeStartover } from "../hooks/useLtftHomeStartover";
 import { checkPush } from "../FormBuilderUtilities";
 import { LifeCycleState } from "../../models/LifeCycleState";

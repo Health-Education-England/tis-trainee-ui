@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Router, Switch } from "react-router-dom";
 import { Provider } from "react-redux";
 import store from "../../../../redux/store/store";
 import history from "../../../../components/navigation/history";
-import { FormRView } from "../../../../components/forms/form-builder/form-r/FormRView";
+import { FormRView } from "../../../../components/forms/form-r/FormRView";
 import { submittedFormRPartAs } from "../../../../mock-data/submitted-formr-parta";
 import { formASavedDraft } from "../../../../mock-data/draft-formr-parta";
 import {

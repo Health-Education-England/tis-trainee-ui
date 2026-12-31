@@ -16,7 +16,7 @@ import {
   ltftDiscussionText2,
   ltftReasonsText1,
   ltftTier2VisaImportantText1
-} from "../../../../components/forms/form-builder/form-sections/ImportantText";
+} from "../../../../components/common/ImportantText";
 import { LtftObjNew } from "../../../../models/LtftTypes";
 import { makeValidProgrammeOptions } from "../../../../utilities/ltftUtilities";
 import {
@@ -103,6 +103,7 @@ describe("LtftForm - draft", () => {
     cy.get("#wte-error").contains(
       "The proposed percentage of full time hours cannot be zero"
     );
+    cy.get(".field-warning-container").should("not.exist");
     cy.clearAndType('[data-cy="wte-input"]', "1");
     cy.get(".field-warning-container").should("exist");
     cy.get(".field-warning-msg").contains(

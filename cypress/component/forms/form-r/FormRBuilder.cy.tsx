@@ -7,14 +7,11 @@ import { updatedTraineeProfileData } from "../../../../redux/slices/traineeProfi
 import {
   FormProvider,
   useFormContext
-} from "../../../../components/forms/form-builder/FormContext";
-import { FormRBuilder } from "../../../../components/forms/form-builder/form-r/FormRBuilder";
-import {
-  Form,
-  FormData
-} from "../../../../components/forms/form-builder/FormBuilder";
-import formAJson from "../../../../components/forms/form-builder/form-r/part-a/formA.json";
-import { formAValidationSchema } from "../../../../components/forms/form-builder/form-r/part-a/formAValidationSchema";
+} from "../../../../components/form-runner/FormContext";
+import { FormRBuilder } from "../../../../components/forms/form-r/FormRBuilder";
+import { Form, FormData } from "../../../../components/form-runner/FormTypes";
+import formAJson from "../../../../components/forms/form-r/part-a/formA.json";
+import { formAValidationSchema } from "../../../../components/forms/form-r/part-a/formAValidationSchema";
 import { stubFormSaves } from "../../../support/stubFormSaves";
 import { LifeCycleState } from "../../../../models/LifeCycleState";
 import {

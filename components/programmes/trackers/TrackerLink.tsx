@@ -3,7 +3,7 @@ import { LinkType } from "../../../utilities/Constants";
 import { resolveInternalTrackerLink } from "../../../utilities/NotificationsUtilities";
 import { NotificationSubjectType } from "../../../models/Notifications";
 import { TrackerActionType } from "../../../models/Tracker";
-import { FormRPrefillLink } from "../../forms/form-builder/form-r/FormRPrefillLink";
+import { FormRPrefillLink } from "../../forms/form-r/FormRPrefillLink";
 
 type TrackerLinkProps = {
   textLink: LinkType;

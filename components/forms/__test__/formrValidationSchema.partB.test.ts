@@ -1,4 +1,4 @@
-import { getFormBValidationSchema } from "../form-builder/form-r/part-b/formBValidationSchema";
+import { getFormBValidationSchema } from "../form-r/part-b/formBValidationSchema";
 
 describe("formBValidationSchema - work site validation", () => {
   const schema = getFormBValidationSchema(false);

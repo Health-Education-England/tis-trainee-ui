@@ -3,7 +3,7 @@ import store from "../../redux/store/store";
 import history from "../../components/navigation/history";
 import { FormRPartA } from "../../models/FormRPartA";
 import { FormRPartB } from "../../models/FormRPartB";
-import { Form } from "../../components/forms/form-builder/FormBuilder";
+import { AppForm } from "../../models/FormName";
 import { LifeCycleState } from "../../models/LifeCycleState";
 
 jest.mock("../../redux/store/store", () => ({
@@ -67,17 +67,21 @@ describe("saveDraftForm integration tests", () => {
     jest.clearAllMocks();
   });
 
-  const formAJson: Form = {
+  const formAJson: AppForm = {
     name: "formA",
     pages: [],
     declarations: []
-  } as Form;
-  const formBJson: Form = {
+  } as AppForm;
+  const formBJson: AppForm = {
     name: "formB",
     pages: [],
     declarations: []
-  } as Form;
-  const ltftJson: Form = { name: "ltft", pages: [], declarations: [] } as Form;
+  } as AppForm;
+  const ltftJson: AppForm = {
+    name: "ltft",
+    pages: [],
+    declarations: []
+  } as AppForm;
 
   describe("Form A tests", () => {
     it("should call updateFormA when form has an existing ID", async () => {

@@ -6,13 +6,10 @@ import {
 } from "../../../redux/slices/ltftSlice";
 import { useFormLoad } from "../../../utilities/hooks/useFormLoad";
 import { useSelectFormData } from "../../../utilities/hooks/useSelectFormData";
-import {
-  Form as FormType,
-  FormErrors,
-  FormName
-} from "../form-builder/FormBuilder";
+import { FormErrors } from "../../form-runner/FormErrors";
+import { AppForm, FormName } from "../../../models/FormName";
 import ltftJson from "./ltft.json";
-import FormViewBuilder from "../form-builder/FormViewBuilder";
+import FormReview from "../../form-runner/FormReview";
 import { useState } from "react";
 import {
   Button,
@@ -25,8 +22,8 @@ import {
 } from "nhsuk-react-components";
 import Declarations from "../Declarations";
 import { StartOverButton } from "../StartOverButton";
+import { EditFieldLink } from "../EditFieldLink";
 import { saveDraftForm } from "../../../utilities/FormBuilderUtilities";
-import { computedValueGenerators } from "../form-builder/FormRunnerUtilities";
 import { useFormReviewErrors } from "../../../utilities/hooks/useFormReviewErrors";
 import { useSubmitting } from "../../../utilities/hooks/useSubmitting";
 import TextInputField from "../TextInputField";
@@ -56,7 +53,7 @@ export const LtftFormView = () => {
   const loadStatus = useFormLoad("ltft", "view");
   const canEditStatus = isLtftEditable(formData);
 
-  const formJson = ltftJson as FormType;
+  const formJson = ltftJson as AppForm;
   const [canSubmit, setCanSubmit] = useState(false);
   const [showModal, setShowModal] = useState(false);
 
@@ -150,10 +147,14 @@ export const LtftFormView = () => {
         Review & submit your LTFT training application
       </h2>
       {hasErrors && <FormErrors formErrors={errors} />}
-      <FormViewBuilder
+      <FormReview
         jsonForm={formJson}
         formData={formData}
-        canEdit={canEditStatus}
+        renderChangeLink={
+          canEditStatus
+            ? props => <EditFieldLink formName={formJson.name} {...props} />
+            : undefined
+        }
         formErrors={errors}
       />
       <LtftChangeSummaryCard formData={formData} />
@@ -283,7 +284,7 @@ function StartDateSummaryValue({
   // Note: 16 weeks notice date that will be stamped on submission (if no compliant start date is set)
   const derivedStartDate =
     formData.canGiveCompliantStartDate === false && !formData.startDate
-      ? computedValueGenerators.ltft16WeeksNoticeDate()
+      ? dayjs().add(16, "week")
       : null;
 
   if (derivedStartDate) {

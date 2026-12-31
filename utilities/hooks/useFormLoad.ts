@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { FormName } from "../../components/forms/form-builder/FormBuilder";
+import { FormName } from "../../models/FormName";
 import history from "../../components/navigation/history";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks/hooks";
 import { loadSavedFormA } from "../../redux/slices/formASlice";

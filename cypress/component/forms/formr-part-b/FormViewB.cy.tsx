@@ -2,7 +2,7 @@ import { mount } from "cypress/react";
 import { MemoryRouter, Route } from "react-router-dom";
 import { Provider } from "react-redux";
 import store from "../../../../redux/store/store";
-import { FormRView } from "../../../../components/forms/form-builder/form-r/FormRView";
+import { FormRView } from "../../../../components/forms/form-r/FormRView";
 import {
   draftFormRPartB,
   mockCovidDto

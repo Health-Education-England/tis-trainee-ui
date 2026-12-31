@@ -4,7 +4,7 @@ import { Router } from "react-router-dom";
 import store from "../../../../redux/store/store";
 import history from "../../../../components/navigation/history";
 import { updatedTraineeProfileData } from "../../../../redux/slices/traineeProfileSlice";
-import SubmittedFormRList from "../../../../components/forms/form-builder/form-r/SubmittedFormRList";
+import SubmittedFormRList from "../../../../components/forms/form-r/SubmittedFormRList";
 import { IFormR } from "../../../../models/IFormR";
 import { LifeCycleState } from "../../../../models/LifeCycleState";
 import {

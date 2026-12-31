@@ -2,7 +2,7 @@ import { mount } from "cypress/react";
 import { Provider } from "react-redux";
 import { MemoryRouter } from "react-router-dom";
 import store from "../../../../redux/store/store";
-import { FormRHome } from "../../../../components/forms/form-builder/form-r/FormRHome";
+import { FormRHome } from "../../../../components/forms/form-r/FormRHome";
 import { submittedFormRPartAs } from "../../../../mock-data/submitted-formr-parta";
 import { submittedFormRPartBs } from "../../../../mock-data/submitted-formr-partb";
 

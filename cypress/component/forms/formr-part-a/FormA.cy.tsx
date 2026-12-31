@@ -7,7 +7,7 @@ import { MemoryRouter, Route, Router, Switch } from "react-router-dom";
 import dayjs from "dayjs";
 import { Provider } from "react-redux";
 import store from "../../../../redux/store/store";
-import { FormRForm } from "../../../../components/forms/form-builder/form-r/FormRForm";
+import { FormRForm } from "../../../../components/forms/form-r/FormRForm";
 import {
   mockPersonalDetails,
   mockProgrammesForLinkerTest

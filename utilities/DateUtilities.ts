@@ -18,6 +18,7 @@ export const dateMoreThanYearAgo = day()
   .subtract(1, "year")
   .subtract(1, "day")
   .toDate();
+export const strDateRegex = /^\d{4}-\d{2}-\d{2}$/;
 export type DateType = Date | string | null | undefined;
 export type DateUnitType =
   | "millisecond"
@@ -214,6 +215,15 @@ export const twelveWeeksAheadPlusOneDay = day(twelveWeeksAhead)
 
 export function isPastIt(date: DateType): boolean {
   return day(date).format("YYYY-MM-DD") < today;
+}
+
+export function isDateWithin16WeeksOfFirstDate(
+  dateVal: Date | string,
+  firstDate: Date | string = new Date()
+): boolean {
+  const subDate = day(firstDate).startOf("day");
+  const inputDate = day(dateVal).startOf("day");
+  return inputDate.isBefore(subDate.add(16, "week"));
 }
 
 export function isCurrentDateBoxed(dateBoxed: ProfilePanelDefaults): boolean {

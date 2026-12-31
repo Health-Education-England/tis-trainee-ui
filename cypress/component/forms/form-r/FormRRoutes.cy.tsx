@@ -3,7 +3,7 @@ import { Provider } from "react-redux";
 import { Router } from "react-router-dom";
 import store from "../../../../redux/store/store";
 import history from "../../../../components/navigation/history";
-import FormA from "../../../../components/forms/form-builder/form-r/part-a/FormRPartA";
+import FormA from "../../../../components/forms/form-r/part-a/FormRPartA";
 import { FormsService } from "../../../../services/FormsService";
 import { stubFormSaves } from "../../../support/stubFormSaves";
 import {

@@ -1,4 +1,4 @@
-import { FormData } from "../components/forms/form-builder/FormBuilder";
+import { FormData } from "../components/form-runner/FormTypes";
 import {
   CctAssumedFullTimePeriod,
   CctCalculatedChange,

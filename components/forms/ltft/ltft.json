@@ -3,8 +3,6 @@
   "pages": [
     {
       "pageName": "Your Programme",
-      "importantTxtName": "",
-      "expanderLinkName": "",
       "sections": [
         {
           "sectionHeader": "Your Programme",
@@ -23,8 +21,6 @@
     },
     {
       "pageName": "Working hours before change",
-      "importantTxtName": "",
-      "expanderLinkName": "",
       "sections": [
         {
           "sectionHeader": "Working hours before change",
@@ -46,8 +42,6 @@
     },
     {
       "pageName": "Proposed change to your working hours",
-      "importantTxtName": "",
-      "expanderLinkName": "",
       "sections": [
         {
           "sectionHeader": "Proposed change to your working hours",
@@ -63,7 +57,8 @@
               "maxDigits": 3,
               "warnings": [
                 {
-                  "matcher": "ltftStandardWteTest",
+                  "matcher": "valueNotInList",
+                  "values": [0, 50, 60, 70, 80, 100],
                   "msgText": "Warning: A bespoke working hours arrangement (i.e. other than 100%, 80%, 70%, 60% or 50%) will require Dean approval."
                 }
               ]
@@ -74,8 +69,7 @@
     },
     {
       "pageName": "Start date",
-      "importantTxtName": "ltftStartDateImportantText",
-      "expanderLinkName": "ltft16WeeksNotice",
+      "content": ["ltftStartDateImportantText", "ltft16WeeksNotice"],
       "sections": [
         {
           "sectionHeader": "Start date for change to your working hours",
@@ -98,7 +92,7 @@
                 "field": "canGiveCompliantStartDate",
                 "values": [true]
               },
-              "computedValue": "ltft16WeeksNoticeDate"
+              "computedValue": { "weeksFromToday": 16 }
             },
             {
               "name": "startDate",
@@ -129,7 +123,7 @@
                   "values": [null, ""]
                 }
               ],
-              "computedValue": "ltft16WeeksNoticeDate"
+              "computedValue": { "weeksFromToday": 16 }
             },
             {
               "name": "exceptionalReasons",
@@ -162,8 +156,7 @@
     },
     {
       "pageName": "Reason(s) for applying",
-      "importantTxtName": "ltftReasonsInstructions",
-      "expanderLinkName": "",
+      "content": ["ltftReasonsInstructions"],
       "sections": [
         {
           "sectionHeader": "Reason(s) for applying",
@@ -197,8 +190,6 @@
     },
     {
       "pageName": "Supporting information",
-      "importantTxtName": "",
-      "expanderLinkName": "",
       "sections": [
         {
           "sectionHeader": "Supporting information",
@@ -217,8 +208,7 @@
     },
     {
       "pageName": "Pre-approver discussions",
-      "importantTxtName": "ltftDiscussionInstructions",
-      "expanderLinkName": "preApproverInfo",
+      "content": ["ltftDiscussionInstructions", "preApproverInfo"],
       "sections": [
         {
           "sectionHeader": "Your pre-approver details",
@@ -243,8 +233,7 @@
     },
     {
       "pageName": "Other discussions",
-      "importantTxtName": "ltftOtherDiscussionsInstructions",
-      "expanderLinkName": "",
+      "content": ["ltftOtherDiscussionsInstructions"],
       "sections": [
         {
           "sectionHeader": "Other discussions (if applicable)",
@@ -286,8 +275,7 @@
     },
     {
       "pageName": "Skilled Worker visa status",
-      "importantTxtName": "ltftTier2VisaImportantText",
-      "expanderLinkName": "",
+      "content": ["ltftTier2VisaImportantText"],
       "sections": [
         {
           "sectionHeader": "Skilled Worker visa status",
@@ -305,8 +293,7 @@
     },
     {
       "pageName": "Personal Details",
-      "importantTxtName": "personalDetailsCheckText",
-      "expanderLinkName": "dataSource",
+      "content": ["personalDetailsCheckText", "dataSource"],
       "sections": [
         {
           "sectionHeader": "Personal Details",
