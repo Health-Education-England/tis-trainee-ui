@@ -13,7 +13,6 @@ import {
   createColumnHelper,
   flexRender,
   getCoreRowModel,
-  getPaginationRowModel,
   getSortedRowModel,
   HeaderContext,
   SortingState,
@@ -74,7 +73,7 @@ const SubmittedFormRList = ({
     props: CellContext<IFormR, Date | string | null | undefined>
   ) => (
     <time
-      dateTime={`props.renderValue()`}
+      dateTime={props.renderValue()?.toString()}
       data-tooltip={dayjs(props.renderValue() as Date | string).toString()}
     >
       {dayjs(props.renderValue() as Date | string).format("DD/MM/YYYY")}
@@ -135,12 +134,10 @@ const SubmittedFormRList = ({
     columns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     state: {
       sorting
     },
-    onSortingChange: setSorting,
-    autoResetPageIndex: false
+    onSortingChange: setSorting
   });
 
   let content: JSX.Element | JSX.Element[];

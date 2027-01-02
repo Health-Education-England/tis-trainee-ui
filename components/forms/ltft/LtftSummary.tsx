@@ -3,7 +3,6 @@ import {
   getCoreRowModel,
   getSortedRowModel,
   getFilteredRowModel,
-  getPaginationRowModel,
   flexRender,
   SortingState,
   createColumnHelper,
@@ -141,7 +140,7 @@ const LtftSummary = ({
   );
   const renderDayValue = (props: { renderValue: () => ReactNode }) => (
     <time
-      dateTime={`props.renderValue()`}
+      dateTime={props.renderValue()?.toString()}
       data-tooltip={dayjs(props.renderValue() as Date | string).toString()}
     >
       {dayjs(props.renderValue() as Date | string).format("D MMM YYYY")}
@@ -299,12 +298,10 @@ const LtftSummary = ({
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     state: {
       sorting
     },
-    onSortingChange: setSorting,
-    autoResetPageIndex: false
+    onSortingChange: setSorting
   });
 
   let statusFilters: LtftFormStatusSub[] = [];
