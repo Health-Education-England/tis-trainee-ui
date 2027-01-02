@@ -175,12 +175,12 @@ describe.each(forms)(
         const { result } = renderAt("new", page, locationState);
         expect(result.current).toBe("new");
 
-        const meta = { requestId: "first-save", arg: { isAutoSave: true } };
+        const meta = { requestId: "first-save", arg: { isQuiet: true } };
         act(() => {
           store.dispatch({ type: saving, meta });
           store.dispatch({
             type: saved,
-            payload: { data: savedForm, isAutoSave: true, isSubmit: false },
+            payload: { data: savedForm, isQuiet: true, isSubmit: false },
             meta
           });
         });

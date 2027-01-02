@@ -2,7 +2,7 @@ import { mount } from "cypress/react";
 import { Provider } from "react-redux";
 import { Route, Router, Switch } from "react-router-dom";
 import store from "../../../../redux/store/store";
-import { FormRPrefillLink } from "../../../../components/forms/form-builder/form-r/FormRPrefillLink";
+import { FormRPrefillLink } from "../../../../components/forms/form-r/FormRPrefillLink";
 import {
   mockPersonalDetails,
   mockProgrammesForLinkerTest

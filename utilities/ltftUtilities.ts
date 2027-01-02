@@ -8,7 +8,6 @@ import { unsubmitLtftForm, withdrawLtftForm } from "../redux/slices/ltftSlice";
 import store from "../redux/store/store";
 import { ACTION_REASONS, LTFT_ROTATION_WINDOW_URLS } from "./Constants";
 import { isFormDeleted } from "./FormBuilderUtilities";
-import { computedValueGenerators } from "../components/forms/form-builder/FormRunnerUtilities";
 import { findLinkedProgramme } from "./ProfileUtilities";
 import { ActionState } from "./hooks/useActionState";
 
@@ -352,17 +351,6 @@ export function findLtftRotationWindowUrl(
   return Object.entries(LTFT_ROTATION_WINDOW_URLS).find(([deanery]) =>
     managingDeanery.includes(deanery)
   )?.[1];
-}
-
-// Note: A date stamped by a previous submission is kept and only cleared if the trainee revisits Start date page while editing unsubmitted.
-export function stampLtftStartDateOnSubmit(formData: LtftObjNew): LtftObjNew {
-  if (formData.canGiveCompliantStartDate !== false || formData.startDate) {
-    return formData;
-  }
-  return {
-    ...formData,
-    startDate: computedValueGenerators.ltft16WeeksNoticeDate()
-  };
 }
 
 export function buildLtftCctSnapshot(

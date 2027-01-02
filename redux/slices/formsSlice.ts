@@ -17,7 +17,6 @@ interface IForms {
   status: string;
   error: any;
   draftFormProps: DraftFormProps | null;
-  formsRefreshNeeded?: boolean;
 }
 
 export const initialState: IForms = {
@@ -25,8 +24,7 @@ export const initialState: IForms = {
   submittedForms: [],
   status: "idle",
   error: "",
-  draftFormProps: null,
-  formsRefreshNeeded: false
+  draftFormProps: null
 };
 
 export const fetchForms = createAsyncThunk(
@@ -52,9 +50,6 @@ const formsSlice = createSlice({
       action: PayloadAction<DraftFormProps | null>
     ) => {
       return { ...state, draftFormProps: action.payload };
-    },
-    updatedFormsRefreshNeeded: (state, action: PayloadAction<boolean>) => {
-      return { ...state, formsRefreshNeeded: action.payload };
     }
   },
   extraReducers(builder) {
@@ -84,8 +79,7 @@ const formsSlice = createSlice({
 
 export default formsSlice.reducer;
 
-export const { updatedDraftFormProps, updatedFormsRefreshNeeded } =
-  formsSlice.actions;
+export const { updatedDraftFormProps } = formsSlice.actions;
 
 export const selectAllforms = (state: { forms: IForms }) => state.forms.forms;
 export const selectAllSubmittedforms = (state: { forms: IForms }) =>

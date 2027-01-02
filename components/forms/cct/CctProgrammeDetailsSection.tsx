@@ -6,7 +6,7 @@ import {
   SummaryList,
   WarningCallout
 } from "nhsuk-react-components";
-import { FormData } from "../form-builder/FormBuilder";
+import { FormData } from "../../form-runner/FormTypes";
 import {
   CctProgrammeDetails,
   CctResult,

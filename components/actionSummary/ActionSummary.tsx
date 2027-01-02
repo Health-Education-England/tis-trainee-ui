@@ -13,7 +13,7 @@ import { resetMfaJourney } from "../../redux/slices/userSlice";
 import { TraineeAction } from "../../models/TraineeAction";
 import { useTraineeActions } from "../../utilities/hooks/useTraineeActions";
 import { setActionsRefreshNeeded } from "../../redux/slices/traineeActionsSlice";
-import { FormRPrefillLink } from "../forms/form-builder/form-r/FormRPrefillLink";
+import { FormRPrefillLink } from "../forms/form-r/FormRPrefillLink";
 
 export default function ActionSummary() {
   const dispatch = useAppDispatch();

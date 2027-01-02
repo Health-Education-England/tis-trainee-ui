@@ -5,6 +5,7 @@ import { listenForLeaveConfirmation } from "../navigation/history";
 
 type LeavePageGuardProps = {
   hasUnsavedChanges: boolean;
+  isSaving?: boolean;
 };
 
 const leaveWarning = "If you leave this page, your changes will be lost.";
@@ -12,14 +13,16 @@ const leaveWarning = "If you leave this page, your changes will be lost.";
 const warnBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
 
 export function LeavePageGuard({
-  hasUnsavedChanges
+  hasUnsavedChanges,
+  isSaving = false
 }: Readonly<LeavePageGuardProps>) {
   const history = useHistory();
   const confirmRef = useRef<(ok: boolean) => void>();
   const [isAsking, setIsAsking] = useState(false);
+  const isGuarding = hasUnsavedChanges || isSaving;
 
   useEffect(() => {
-    if (!hasUnsavedChanges) return;
+    if (!isGuarding) return;
     const unblock = history.block((location, action) => {
       if (
         !confirmRef.current &&
@@ -27,7 +30,7 @@ export function LeavePageGuard({
           location.pathname === history.location.pathname)
       )
         return undefined;
-      return leaveWarning;
+      return isSaving ? false : leaveWarning;
     });
     const stopListening = listenForLeaveConfirmation(confirm => {
       confirmRef.current = confirm;
@@ -37,13 +40,13 @@ export function LeavePageGuard({
       unblock();
       stopListening();
     };
-  }, [hasUnsavedChanges, history]);
+  }, [isGuarding, isSaving, history]);
 
   useEffect(() => {
-    if (!hasUnsavedChanges) return;
+    if (!isGuarding) return;
     window.addEventListener("beforeunload", warnBeforeUnload);
     return () => window.removeEventListener("beforeunload", warnBeforeUnload);
-  }, [hasUnsavedChanges]);
+  }, [isGuarding]);
 
   if (!isAsking) return null;
 

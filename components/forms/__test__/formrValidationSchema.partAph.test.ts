@@ -1,4 +1,4 @@
-import { formAValidationSchema } from "../form-builder/form-r/part-a-ph/formAValidationSchema";
+import { formAValidationSchema } from "../form-r/part-a-ph/formAValidationSchema";
 
 describe("formAValidationSchema - identifier validation", () => {
   const validBase = {

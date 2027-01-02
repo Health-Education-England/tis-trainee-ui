@@ -7,8 +7,7 @@ import { LtftSummaryList, LtftSummaryObj } from "../../models/LtftTypes";
 export const initialState: LtftSummaryList = {
   ltftList: [],
   status: "idle",
-  error: "",
-  ltftFormsRefreshNeeded: false
+  error: ""
 };
 
 export const fetchLtftSummaryList = createAsyncThunk(
@@ -32,9 +31,6 @@ export const ltftSummaryListSlice = createSlice({
     },
     updatedLtftSummaryListStatus: (state, action) => {
       state.status = action.payload;
-    },
-    updatedLtftFormsRefreshNeeded: (state, action) => {
-      state.ltftFormsRefreshNeeded = action.payload;
     }
   },
   extraReducers(builder) {
@@ -58,10 +54,7 @@ export const ltftSummaryListSlice = createSlice({
   }
 });
 
-export const {
-  updatedLtftSummaryList,
-  updatedLtftSummaryListStatus,
-  updatedLtftFormsRefreshNeeded
-} = ltftSummaryListSlice.actions;
+export const { updatedLtftSummaryList, updatedLtftSummaryListStatus } =
+  ltftSummaryListSlice.actions;
 
 export default ltftSummaryListSlice.reducer;

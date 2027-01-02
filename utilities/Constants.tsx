@@ -416,8 +416,6 @@ export const localOfficeContacts: localOfficeContactsProps = {
   "Yorkshire and the Humber": "england.tis.yh@nhs.net"
 };
 
-export const strDateRegex = /^\d{4}-\d{2}-\d{2}$/;
-
 // Onboarding Tracker Actions
 const welcomeEmailText =
   "Receive 'Welcome' email 16 weeks prior to starting in post";
@@ -917,6 +915,8 @@ export const formRLoadErrorWarningText =
 export const PROG_LINK_PAGE_NAME = "Programme Linkage";
 
 export const LTFT_PROGRAMME_PAGE_NAME = "Your Programme";
+
+export const LTFT_START_DATE_PAGE_NAME = "Start date";
 
 export const LTFT_ROTATION_WINDOW_URLS: Record<string, string> = {
   London:

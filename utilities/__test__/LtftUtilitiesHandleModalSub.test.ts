@@ -1,5 +1,5 @@
 import { ActionType } from "../../components/common/ActionModal";
-import { FormName } from "../../components/forms/form-builder/FormBuilder";
+import { FormName } from "../../models/FormName";
 import {
   unsubmitLtftForm,
   withdrawLtftForm

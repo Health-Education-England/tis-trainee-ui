@@ -1,6 +1,10 @@
 import dayjs from "dayjs";
 import { mockPlacements } from "../../mock-data/trainee-profile";
-import { DateUtilities, isWithinRange } from "../DateUtilities";
+import {
+  DateUtilities,
+  isDateWithin16WeeksOfFirstDate,
+  isWithinRange
+} from "../DateUtilities";
 
 describe("DateUtilities", () => {
   const now = dayjs();
@@ -202,4 +206,54 @@ describe("DateUtilities", () => {
 
   // Note: Some test conditions covered by cypress comp tests so tried not to duplicate.
   // See coverage.json generated on PR or locally via 'npm run local:report-combined' for more info.
+});
+
+describe("isDateWithin16WeeksOfFirstDate", () => {
+  const referenceDate = new Date("2023-10-01");
+
+  it("should return true when the date is the same as the start date", () => {
+    expect(isDateWithin16WeeksOfFirstDate(referenceDate, referenceDate)).toBe(
+      true
+    );
+  });
+
+  it("should return true when the date is 15 weeks after the start date", () => {
+    const dateVal = dayjs(referenceDate).add(15, "week").toDate();
+    expect(isDateWithin16WeeksOfFirstDate(dateVal, referenceDate)).toBe(true);
+  });
+
+  it("should return true when the date is just before 16 weeks after the start date", () => {
+    const dateVal = dayjs(referenceDate)
+      .add(16, "week")
+      .subtract(1, "day")
+      .toDate();
+    expect(isDateWithin16WeeksOfFirstDate(dateVal, referenceDate)).toBe(true);
+  });
+
+  it("should return false when the date is exactly 16 weeks after the start date", () => {
+    const dateVal = dayjs(referenceDate).add(16, "week").toDate();
+    expect(isDateWithin16WeeksOfFirstDate(dateVal, referenceDate)).toBe(false);
+  });
+
+  it("should return false when the date is more than 16 weeks after the start date", () => {
+    const dateVal = dayjs(referenceDate).add(16, "week").add(1, "day").toDate();
+    expect(isDateWithin16WeeksOfFirstDate(dateVal, referenceDate)).toBe(false);
+  });
+
+  it("should default the start date to today if not provided", () => {
+    const today = new Date();
+    expect(isDateWithin16WeeksOfFirstDate(today)).toBe(true);
+
+    const futureDate = dayjs().add(17, "week").toDate();
+    expect(isDateWithin16WeeksOfFirstDate(futureDate)).toBe(false);
+  });
+
+  it("should accept string date inputs", () => {
+    const refStr = "2023-01-01";
+    const validDateStr = "2023-02-01"; // within 16 weeks
+    const invalidDateStr = "2023-06-01"; // after 16 weeks (approx 5 months)
+
+    expect(isDateWithin16WeeksOfFirstDate(validDateStr, refStr)).toBe(true);
+    expect(isDateWithin16WeeksOfFirstDate(invalidDateStr, refStr)).toBe(false);
+  });
 });

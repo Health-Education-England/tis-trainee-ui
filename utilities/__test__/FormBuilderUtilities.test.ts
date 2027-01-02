@@ -20,27 +20,22 @@ import {
   setFormRDataForSubmit,
   transformReferenceData
 } from "../FormBuilderUtilities";
-import formAJson from "../../components/forms/form-builder/form-r/part-a/formA.json";
-import formBJson from "../../components/forms/form-builder/form-r/part-b/formB.json";
+import formAJson from "../../components/forms/form-r/part-a/formA.json";
+import formBJson from "../../components/forms/form-r/part-b/formB.json";
 import { formANew } from "../../mock-data/draft-formr-parta";
 import { draftFormRPartB } from "../../mock-data/draft-formr-partb";
-import {
-  Form,
-  FormName
-} from "../../components/forms/form-builder/FormBuilder";
+import { AppForm, FormName } from "../../models/FormName";
 import { FormRPartA } from "../../models/FormRPartA";
 import { FormRPartB } from "../../models/FormRPartB";
 import history from "../../components/navigation/history";
 import { resetToInitFormA, saveFormA } from "../../redux/slices/formASlice";
 import { resetToInitFormB, saveFormB } from "../../redux/slices/formBSlice";
-import { updatedFormsRefreshNeeded } from "../../redux/slices/formsSlice";
 import {
   resetToInitLtft,
   saveLtft,
   updatedLtft
 } from "../../redux/slices/ltftSlice";
 import { mockLtftNewFormObj } from "../../mock-data/mock-ltft-data";
-import { updatedLtftFormsRefreshNeeded } from "../../redux/slices/ltftSummaryListSlice";
 
 describe("transformReferenceData", () => {
   beforeEach(() => {
@@ -91,7 +86,7 @@ describe("Get the latest 'draft' form version to open ", () => {
 describe("Set formData for submit", () => {
   it("should set user-input hidden form fields to null before submit", () => {
     const result = setFormRDataForSubmit(
-      formAJson as Form,
+      formAJson as AppForm,
       formANew as FormRPartA
     );
     expect((result as FormRPartA).cctSpecialty1).toBeNull();
@@ -116,7 +111,7 @@ describe("For submission, set blank work site data to null", () => {
 
   it("should set blank site details to null before submission", () => {
     const result = setFormRDataForSubmit(
-      formBJson as Form,
+      formBJson as AppForm,
       formBWithBlankSites
     ) as FormRPartB;
     expect(result.work[0].site).toBeNull();
@@ -126,7 +121,7 @@ describe("For submission, set blank work site data to null", () => {
 
   it("should leave non-blank site details untouched before submit", () => {
     const result = setFormRDataForSubmit(
-      formBJson as Form,
+      formBJson as AppForm,
       formBWithBlankSites
     ) as FormRPartB;
     expect(result.work[1]).toEqual(draftFormRPartB.work[1]);
@@ -141,7 +136,7 @@ describe("Set formData programmeName for submit", () => {
   it("should derive programme name and local office from the linked programme before submit", () => {
     const linkedProgramme = mockTraineeProfile.programmeMemberships[0];
     const result = setFormRDataForSubmit(
-      formAJson as Form,
+      formAJson as AppForm,
       {
         ...formANew,
         programmeMembershipId: linkedProgramme.tisId
@@ -161,7 +156,7 @@ describe("Set formData programmeName for submit", () => {
 
   it("should fall back to the saved prog name and local office if the profile no longer has the prog used for the original linkage.", () => {
     const result = setFormRDataForSubmit(
-      formAJson as Form,
+      formAJson as AppForm,
       {
         ...formANew,
         programmeMembershipId: "no-longer-in-the-profile-data",
@@ -290,24 +285,6 @@ describe("checkPush", () => {
     jest.clearAllMocks();
   });
 
-  it("should dispatch updatedFormsRefreshNeeded when btnLocation is formsList and formName is not ltft", () => {
-    const dispatchSpy = jest.spyOn(store, "dispatch");
-
-    checkPush("formA", "formsList");
-
-    expect(dispatchSpy).toHaveBeenCalledWith(updatedFormsRefreshNeeded(true));
-  });
-
-  it("should dispatch updatedLtftFormsRefreshNeeded when btnLocation is formsList and formName is ltft", () => {
-    const dispatchSpy = jest.spyOn(store, "dispatch");
-
-    checkPush("ltft", "formsList");
-
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      updatedLtftFormsRefreshNeeded(true)
-    );
-  });
-
   it.each([
     ["formA", "/formr-a"],
     ["formB", "/formr-b"],
@@ -329,13 +306,13 @@ describe("LTFT form ids", () => {
     pmId: mockTraineeProfile.programmeMemberships[0].tisId as string
   };
   const recordFirstSave = () => {
-    const meta = { requestId: "first-save", arg: { isAutoSave: true } };
+    const meta = { requestId: "first-save", arg: { isQuiet: true } };
     store.dispatch({ type: saveLtft.pending.type, meta });
     store.dispatch({
       type: saveLtft.fulfilled.type,
       payload: {
         data: { ...unsavedCopy, id: savedId, lastModified: new Date() },
-        isAutoSave: true,
+        isQuiet: true,
         isSubmit: false,
         showFailToastOnly: false
       },
@@ -364,15 +341,19 @@ describe("LTFT form ids", () => {
   it("should keep the saved id when the form data being prepped has none", () => {
     recordFirstSave();
 
-    prepLtftFormData(unsavedCopy);
-
-    expect(store.getState().ltft.formData.id).toBe(savedId);
+    expect(prepLtftFormData(unsavedCopy)?.id).toBe(savedId);
   });
 
-  it("should review and edit an unsaved form on the new routes", () => {
-    continueToConfirm("ltft", unsavedCopy);
+  it("should not put the form data being prepped in the store", () => {
+    recordFirstSave();
+    const savedFormData = store.getState().ltft.formData;
 
-    expect(history.push).toHaveBeenCalledWith("/ltft/new/view");
+    prepLtftFormData({ ...unsavedCopy, wte: 55 });
+
+    expect(store.getState().ltft.formData).toEqual(savedFormData);
+  });
+
+  it("should edit an unsaved form on the new route", () => {
     expect(getEditPageLocation("ltft", "wte")).toEqual({
       pathname: "/ltft/new/create",
       state: { fieldName: "wte" }
@@ -382,7 +363,7 @@ describe("LTFT form ids", () => {
   it("should review and edit a saved form on its id routes", () => {
     recordFirstSave();
 
-    continueToConfirm("ltft", unsavedCopy);
+    continueToConfirm("ltft");
 
     expect(history.push).toHaveBeenCalledWith(`/ltft/${savedId}/view`);
     expect(getEditPageLocation("ltft", "wte").pathname).toBe(
@@ -404,34 +385,17 @@ describe("Form R form ids", () => {
   it.each([
     ["formA" as const, "/formr-a", saveFormA],
     ["formB" as const, "/formr-b", saveFormB]
-  ])(
-    "should keep the saved id in the store when %s goes to review",
-    (formName, url, save) => {
-      const unsavedCopy = { forename: "edited" };
-      const meta = { requestId: "first-save", arg: { isAutoSave: false } };
-      store.dispatch({ type: save.pending.type, meta });
-      store.dispatch({
-        type: save.fulfilled.type,
-        payload: { data: { id: savedId }, isAutoSave: false, isSubmit: false },
-        meta
-      });
+  ])("should review a saved %s on its id route", (formName, url, save) => {
+    const meta = { requestId: "first-save", arg: { isQuiet: false } };
+    store.dispatch({ type: save.pending.type, meta });
+    store.dispatch({
+      type: save.fulfilled.type,
+      payload: { data: { id: savedId }, isQuiet: false, isSubmit: false },
+      meta
+    });
 
-      continueToConfirm(formName, unsavedCopy);
+    continueToConfirm(formName);
 
-      expect(store.getState()[formName].formData).toEqual({
-        forename: "edited",
-        id: savedId
-      });
-      expect(history.push).toHaveBeenCalledWith(`${url}/${savedId}/view`);
-    }
-  );
-
-  it.each([
-    ["formA" as const, "/formr-a"],
-    ["formB" as const, "/formr-b"]
-  ])("should review an unsaved %s on the new route", (formName, url) => {
-    continueToConfirm(formName, {});
-
-    expect(history.push).toHaveBeenCalledWith(`${url}/new/view`);
+    expect(history.push).toHaveBeenCalledWith(`${url}/${savedId}/view`);
   });
 });
